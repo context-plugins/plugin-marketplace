@@ -1,0 +1,16 @@
+{
+  "name": "microsoft-defender-for-cloud",
+  "displayName": "Microsoft Defender For Cloud",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Security Center Data Scanners API SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "author": {
+    "name": "APIMatic",
+    "email": "developer@apimatic.io"
+  },
+  "license": "MIT",
+  "skills": [
+    "./skills/dotnet",
+    "./skills/python",
+    "./skills/typescript"
+  ]
+}

@@ -886,6 +886,11 @@
       "name": "search1api",
       "source": "./plugins/search1api",
       "description": "Search the web and news, crawl pages, and take screenshots for AI agents with Search1API."
+    },
+    {
+      "name": "microsoft-defender-for-cloud",
+      "source": "./plugins/microsoft-defender-for-cloud",
+      "description": "Integrate and consume the APIMatic-generated Security Center Data Scanners API SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -1,5 +1,0 @@
-<Solution>
-    <Folder Name="/src/">
-        <Project Path="src/AmazonAppSync/AmazonAppSync.csproj" />
-    </Folder>
-</Solution>

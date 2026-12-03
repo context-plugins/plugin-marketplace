@@ -1,5 +1,0 @@
-<Solution>
-    <Folder Name="/src/">
-        <Project Path="src/GoogleCloudBuild/GoogleCloudBuild.csproj" />
-    </Folder>
-</Solution>

@@ -3,15 +3,6 @@
   "notGrouped": "bottom",
   "groupings": [
     {
-      "title": "Adyen",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/adyen/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-adyen",
-        "python-integrate-adyen",
-        "typescript-integrate-adyen"
-      ]
-    },
-    {
       "title": "Alpaca",
       "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/alpaca/skills/<dotnet|python|typescript>",
       "skills": [
@@ -36,24 +27,6 @@
         "dotnet-integrate-coin-gecko",
         "python-integrate-coin-gecko",
         "typescript-integrate-coin-gecko"
-      ]
-    },
-    {
-      "title": "Deepgram",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/deepgram/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-deepgram",
-        "python-integrate-deepgram",
-        "typescript-integrate-deepgram"
-      ]
-    },
-    {
-      "title": "Discourse",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/discourse/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-discourse",
-        "python-integrate-discourse",
-        "typescript-integrate-discourse"
       ]
     },
     {
@@ -84,24 +57,6 @@
       ]
     },
     {
-      "title": "Google Maps",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/google-maps/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-google-maps-platform",
-        "python-integrate-google-maps-platform",
-        "typescript-integrate-google-maps-platform"
-      ]
-    },
-    {
-      "title": "Maxio",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/maxio/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-maxio",
-        "python-integrate-maxio",
-        "typescript-integrate-maxio"
-      ]
-    },
-    {
       "title": "Notion",
       "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/notion/skills/<dotnet|python|typescript>",
       "skills": [
@@ -111,39 +66,12 @@
       ]
     },
     {
-      "title": "New York Times",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/nytimes/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-the-new-york-times-apis",
-        "python-integrate-the-new-york-times-apis",
-        "typescript-integrate-the-new-york-times-apis"
-      ]
-    },
-    {
       "title": "PayPal",
       "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/paypal/skills/<dotnet|python|typescript>",
       "skills": [
         "dotnet-integrate-paypal",
         "python-integrate-paypal",
         "typescript-integrate-paypal"
-      ]
-    },
-    {
-      "title": "Plaid",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/plaid/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-the-plaid-api",
-        "python-integrate-the-plaid-api",
-        "typescript-integrate-the-plaid-api"
-      ]
-    },
-    {
-      "title": "Shutterstock",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/shutterstock/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-shutterstock",
-        "python-integrate-shutterstock",
-        "typescript-integrate-shutterstock"
       ]
     },
     {
@@ -165,15 +93,6 @@
       ]
     },
     {
-      "title": "Spotify",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/spotify/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-spotify-web-api",
-        "python-integrate-spotify-web-api",
-        "typescript-integrate-spotify-web-api"
-      ]
-    },
-    {
       "title": "Square",
       "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/square/skills/<dotnet|python|typescript>",
       "skills": [
@@ -183,39 +102,12 @@
       ]
     },
     {
-      "title": "Tesla",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/tesla/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-tesla",
-        "python-integrate-tesla",
-        "typescript-integrate-tesla"
-      ]
-    },
-    {
       "title": "Twilio",
       "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/twilio/skills/<dotnet|python|typescript>",
       "skills": [
         "dotnet-integrate-twilio",
         "python-integrate-twilio",
         "typescript-integrate-twilio"
-      ]
-    },
-    {
-      "title": "Verizon",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/verizon/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-verizon",
-        "python-integrate-verizon",
-        "typescript-integrate-verizon"
-      ]
-    },
-    {
-      "title": "Vimeo",
-      "description": "npx skills add https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/vimeo/skills/<dotnet|python|typescript>",
-      "skills": [
-        "dotnet-integrate-vimeo",
-        "python-integrate-vimeo",
-        "typescript-integrate-vimeo"
       ]
     }
   ]

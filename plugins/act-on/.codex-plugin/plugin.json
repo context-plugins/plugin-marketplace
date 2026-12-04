@@ -1,0 +1,10 @@
+{
+  "name": "act-on",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Act On SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Act On",
+    "developerName": "APIMatic"
+  }
+}

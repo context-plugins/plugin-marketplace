@@ -141,6 +141,11 @@
       "name": "6sense",
       "source": "./plugins/6sense",
       "description": "Integrate and consume the APIMatic-generated 6sense SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "act-on",
+      "source": "./plugins/act-on",
+      "description": "Integrate and consume the APIMatic-generated Act On SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

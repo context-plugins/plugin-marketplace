@@ -121,6 +121,11 @@
       "name": "alphai",
       "source": "./plugins/alphai",
       "description": "Fetch ticker-linked financial news, stories, earnings history, a US macro-release calendar, and market radar signals from AlphAI."
+    },
+    {
+      "name": "0xarchive",
+      "source": "./plugins/0xarchive",
+      "description": "Integrate and consume the APIMatic-generated 0xarchive SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

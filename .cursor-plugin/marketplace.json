@@ -151,6 +151,11 @@
       "name": "act",
       "source": "./plugins/act",
       "description": "Integrate and consume the APIMatic-generated Act SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "activecampaign",
+      "source": "./plugins/activecampaign",
+      "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

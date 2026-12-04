@@ -146,6 +146,11 @@
       "name": "act-on",
       "source": "./plugins/act-on",
       "description": "Integrate and consume the APIMatic-generated Act On SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "act",
+      "source": "./plugins/act",
+      "description": "Integrate and consume the APIMatic-generated Act SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "name": "addevent",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Addevent SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Addevent",
+    "developerName": "APIMatic"
+  }
+}

@@ -136,6 +136,11 @@
       "name": "1password",
       "source": "./plugins/1password",
       "description": "Integrate and consume the APIMatic-generated 1password SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "6sense",
+      "source": "./plugins/6sense",
+      "description": "Integrate and consume the APIMatic-generated 6sense SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

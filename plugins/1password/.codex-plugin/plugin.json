@@ -1,0 +1,10 @@
+{
+  "name": "1password",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated 1password SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "1password",
+    "developerName": "APIMatic"
+  }
+}

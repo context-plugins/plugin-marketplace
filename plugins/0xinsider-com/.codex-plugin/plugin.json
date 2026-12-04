@@ -1,0 +1,10 @@
+{
+  "name": "0xinsider-com",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated 0xinsider Com SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "0xinsider Com",
+    "developerName": "APIMatic"
+  }
+}

@@ -166,6 +166,11 @@
       "name": "addevent",
       "source": "./plugins/addevent",
       "description": "Integrate and consume the APIMatic-generated Addevent SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "adobe-campaign",
+      "source": "./plugins/adobe-campaign",
+      "description": "Integrate and consume the APIMatic-generated Adobe Campaign SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

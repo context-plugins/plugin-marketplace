@@ -1,0 +1,10 @@
+{
+  "name": "adobe-campaign",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Adobe Campaign SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Adobe Campaign",
+    "developerName": "APIMatic"
+  }
+}

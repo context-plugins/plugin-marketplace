@@ -126,6 +126,11 @@
       "name": "0xarchive",
       "source": "./plugins/0xarchive",
       "description": "Integrate and consume the APIMatic-generated 0xarchive SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "0xinsider-com",
+      "source": "./plugins/0xinsider-com",
+      "description": "Integrate and consume the APIMatic-generated 0xinsider Com SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

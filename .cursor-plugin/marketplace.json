@@ -176,6 +176,11 @@
       "name": "workfront",
       "source": "./plugins/workfront",
       "description": "Integrate and consume the APIMatic-generated Workfront SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "aembit",
+      "source": "./plugins/aembit",
+      "description": "Integrate and consume the APIMatic-generated Aembit SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

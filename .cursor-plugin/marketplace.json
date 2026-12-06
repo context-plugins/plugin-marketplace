@@ -196,6 +196,11 @@
       "name": "agilis-dating",
       "source": "./plugins/agilis-dating",
       "description": "Integrate and consume the APIMatic-generated Agilis Dating SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "ahasend",
+      "source": "./plugins/ahasend",
+      "description": "Integrate and consume the APIMatic-generated Ahasend SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

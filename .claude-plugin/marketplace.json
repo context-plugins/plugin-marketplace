@@ -231,6 +231,11 @@
       "name": "akta-pro",
       "source": "./plugins/akta-pro",
       "description": "Integrate and consume the APIMatic-generated Akta Pro SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "algovoi-co-uk",
+      "source": "./plugins/algovoi-co-uk",
+      "description": "Integrate and consume the APIMatic-generated Algovoi Co Uk SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -186,6 +186,11 @@
       "name": "affiliaterail-com",
       "source": "./plugins/affiliaterail-com",
       "description": "Integrate and consume the APIMatic-generated Affiliaterail Com SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "agendaforge-app",
+      "source": "./plugins/agendaforge-app",
+      "description": "Integrate and consume the APIMatic-generated Agendaforge App SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

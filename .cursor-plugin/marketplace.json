@@ -221,6 +221,11 @@
       "name": "airtable",
       "source": "./plugins/airtable",
       "description": "Integrate and consume the APIMatic-generated Airtable SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "airwallex",
+      "source": "./plugins/airwallex",
+      "description": "Integrate and consume the APIMatic-generated Airwallex SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

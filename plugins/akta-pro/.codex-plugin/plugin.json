@@ -1,0 +1,10 @@
+{
+  "name": "akta-pro",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Akta Pro SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Akta Pro",
+    "developerName": "APIMatic"
+  }
+}

@@ -226,6 +226,11 @@
       "name": "airwallex",
       "source": "./plugins/airwallex",
       "description": "Integrate and consume the APIMatic-generated Airwallex SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "akta-pro",
+      "source": "./plugins/akta-pro",
+      "description": "Integrate and consume the APIMatic-generated Akta Pro SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

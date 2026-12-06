@@ -216,6 +216,11 @@
       "name": "airbyte",
       "source": "./plugins/airbyte",
       "description": "Integrate and consume the APIMatic-generated Airbyte SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "airtable",
+      "source": "./plugins/airtable",
+      "description": "Integrate and consume the APIMatic-generated Airtable SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

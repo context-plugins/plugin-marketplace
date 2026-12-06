@@ -246,6 +246,11 @@
       "name": "amazon-amplify",
       "source": "./plugins/amazon-amplify",
       "description": "Integrate and consume the APIMatic-generated Amazon Amplify SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "aws-api-gateway",
+      "source": "./plugins/aws-api-gateway",
+      "description": "Integrate and consume the APIMatic-generated Aws Api Gateway SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

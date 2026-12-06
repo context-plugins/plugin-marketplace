@@ -1,0 +1,21 @@
+{
+  "name": "aws-api-gateway",
+  "displayName": "Aws Api Gateway",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Aws Api Gateway SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "author": {
+    "name": "APIMatic",
+    "email": "developer@apimatic.io"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/aws-api-gateway",
+  "repository": "https://github.com/context-plugins/plugin-marketplace",
+  "skills": [
+    "./skills/dotnet",
+    "./skills/python",
+    "./skills/typescript"
+  ],
+  "agents": [
+    "./scoped/agents/aws-api-gateway-planner.md"
+  ]
+}

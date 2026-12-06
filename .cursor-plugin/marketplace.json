@@ -206,6 +206,11 @@
       "name": "aicontentdrop-com",
       "source": "./plugins/aicontentdrop-com",
       "description": "Integrate and consume the APIMatic-generated Aicontentdrop Com SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "aidelly-ai",
+      "source": "./plugins/aidelly-ai",
+      "description": "Integrate and consume the APIMatic-generated Aidelly Ai SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -271,6 +271,11 @@
       "name": "amazon-athena",
       "source": "./plugins/amazon-athena",
       "description": "Integrate and consume the APIMatic-generated Amazon Athena SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-audit-manager",
+      "source": "./plugins/amazon-audit-manager",
+      "description": "Integrate and consume the APIMatic-generated Amazon Audit Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

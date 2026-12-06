@@ -266,6 +266,11 @@
       "name": "amazon-appsync",
       "source": "./plugins/amazon-appsync",
       "description": "Integrate and consume the APIMatic-generated Amazon Appsync SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-athena",
+      "source": "./plugins/amazon-athena",
+      "description": "Integrate and consume the APIMatic-generated Amazon Athena SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

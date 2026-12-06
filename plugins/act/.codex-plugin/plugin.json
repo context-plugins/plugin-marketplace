@@ -1,0 +1,10 @@
+{
+  "name": "act",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Act SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Act",
+    "developerName": "APIMatic"
+  }
+}

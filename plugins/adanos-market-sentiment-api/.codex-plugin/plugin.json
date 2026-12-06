@@ -1,0 +1,10 @@
+{
+  "name": "adanos-market-sentiment-api",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Adanos Market Sentiment Api SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Adanos Market Sentiment Api",
+    "developerName": "APIMatic"
+  }
+}

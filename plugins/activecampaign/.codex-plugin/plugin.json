@@ -1,0 +1,10 @@
+{
+  "name": "activecampaign",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Activecampaign",
+    "developerName": "APIMatic"
+  }
+}

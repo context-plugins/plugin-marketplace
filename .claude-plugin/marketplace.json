@@ -251,6 +251,11 @@
       "name": "aws-api-gateway",
       "source": "./plugins/aws-api-gateway",
       "description": "Integrate and consume the APIMatic-generated Aws Api Gateway SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-appflow",
+      "source": "./plugins/amazon-appflow",
+      "description": "Integrate and consume the APIMatic-generated Amazon Appflow SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

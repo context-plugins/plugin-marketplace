@@ -446,6 +446,11 @@
       "name": "amazon-documentdb",
       "source": "./plugins/amazon-documentdb",
       "description": "Integrate and consume the APIMatic-generated Amazon Documentdb SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-dynamodb",
+      "source": "./plugins/amazon-dynamodb",
+      "description": "Integrate and consume the APIMatic-generated Amazon Dynamodb SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

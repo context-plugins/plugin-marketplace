@@ -411,6 +411,11 @@
       "name": "amazon-deadline-cloud",
       "source": "./plugins/amazon-deadline-cloud",
       "description": "Integrate and consume the APIMatic-generated Amazon Deadline Cloud SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-detective",
+      "source": "./plugins/amazon-detective",
+      "description": "Integrate and consume the APIMatic-generated Amazon Detective SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

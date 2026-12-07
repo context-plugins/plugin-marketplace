@@ -171,6 +171,126 @@
       "name": "adobe-campaign",
       "source": "./plugins/adobe-campaign",
       "description": "Integrate and consume the APIMatic-generated Adobe Campaign SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "workfront",
+      "source": "./plugins/workfront",
+      "description": "Integrate and consume the APIMatic-generated Workfront SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "aembit",
+      "source": "./plugins/aembit",
+      "description": "Integrate and consume the APIMatic-generated Aembit SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "affiliaterail-com",
+      "source": "./plugins/affiliaterail-com",
+      "description": "Integrate and consume the APIMatic-generated Affiliaterail Com SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "agendaforge-app",
+      "source": "./plugins/agendaforge-app",
+      "description": "Integrate and consume the APIMatic-generated Agendaforge App SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "agilis-dating",
+      "source": "./plugins/agilis-dating",
+      "description": "Integrate and consume the APIMatic-generated Agilis Dating SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "ahasend",
+      "source": "./plugins/ahasend",
+      "description": "Integrate and consume the APIMatic-generated Ahasend SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "aicontentdrop-com",
+      "source": "./plugins/aicontentdrop-com",
+      "description": "Integrate and consume the APIMatic-generated Aicontentdrop Com SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "aidelly-ai",
+      "source": "./plugins/aidelly-ai",
+      "description": "Integrate and consume the APIMatic-generated Aidelly Ai SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "airbyte",
+      "source": "./plugins/airbyte",
+      "description": "Integrate and consume the APIMatic-generated Airbyte SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "airtable",
+      "source": "./plugins/airtable",
+      "description": "Integrate and consume the APIMatic-generated Airtable SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "airwallex",
+      "source": "./plugins/airwallex",
+      "description": "Integrate and consume the APIMatic-generated Airwallex SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "akta-pro",
+      "source": "./plugins/akta-pro",
+      "description": "Integrate and consume the APIMatic-generated Akta Pro SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "algovoi-co-uk",
+      "source": "./plugins/algovoi-co-uk",
+      "description": "Integrate and consume the APIMatic-generated Algovoi Co Uk SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "alphaloops",
+      "source": "./plugins/alphaloops",
+      "description": "Integrate and consume the APIMatic-generated Alphaloops SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-amplify",
+      "source": "./plugins/amazon-amplify",
+      "description": "Integrate and consume the APIMatic-generated Amazon Amplify SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "aws-api-gateway",
+      "source": "./plugins/aws-api-gateway",
+      "description": "Integrate and consume the APIMatic-generated Aws Api Gateway SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-appflow",
+      "source": "./plugins/amazon-appflow",
+      "description": "Integrate and consume the APIMatic-generated Amazon Appflow SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-application-migration-service",
+      "source": "./plugins/amazon-application-migration-service",
+      "description": "Integrate and consume the APIMatic-generated Amazon Application Migration Service SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-appsync",
+      "source": "./plugins/amazon-appsync",
+      "description": "Integrate and consume the APIMatic-generated Amazon Appsync SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-athena",
+      "source": "./plugins/amazon-athena",
+      "description": "Integrate and consume the APIMatic-generated Amazon Athena SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-audit-manager",
+      "source": "./plugins/amazon-audit-manager",
+      "description": "Integrate and consume the APIMatic-generated Amazon Audit Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-aurora",
+      "source": "./plugins/amazon-aurora",
+      "description": "Integrate and consume the APIMatic-generated Amazon Aurora SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-aurora-dsql",
+      "source": "./plugins/amazon-aurora-dsql",
+      "description": "Integrate and consume the APIMatic-generated Amazon Aurora Dsql SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-b2b-data-interchange",
+      "source": "./plugins/amazon-b2b-data-interchange",
+      "description": "Integrate and consume the APIMatic-generated Amazon B2b Data Interchange SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

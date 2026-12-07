@@ -1,0 +1,10 @@
+{
+  "name": "workfront",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Workfront SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Workfront",
+    "developerName": "APIMatic"
+  }
+}

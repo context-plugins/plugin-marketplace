@@ -1,0 +1,10 @@
+{
+  "name": "amazon-audit-manager",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Audit Manager SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Audit Manager",
+    "developerName": "APIMatic"
+  }
+}

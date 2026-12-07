@@ -1,0 +1,10 @@
+{
+  "name": "aws-api-gateway",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Aws Api Gateway SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Aws Api Gateway",
+    "developerName": "APIMatic"
+  }
+}

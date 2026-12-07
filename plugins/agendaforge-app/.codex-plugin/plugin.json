@@ -1,0 +1,10 @@
+{
+  "name": "agendaforge-app",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Agendaforge App SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Agendaforge App",
+    "developerName": "APIMatic"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "airtable",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Airtable SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Airtable",
+    "developerName": "APIMatic"
+  }
+}

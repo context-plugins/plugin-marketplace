@@ -1,0 +1,10 @@
+{
+  "name": "affiliaterail-com",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Affiliaterail Com SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Affiliaterail Com",
+    "developerName": "APIMatic"
+  }
+}

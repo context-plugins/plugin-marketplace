@@ -1,0 +1,10 @@
+{
+  "name": "airwallex",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Airwallex SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Airwallex",
+    "developerName": "APIMatic"
+  }
+}

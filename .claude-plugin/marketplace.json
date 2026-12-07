@@ -406,6 +406,11 @@
       "name": "amazon-datasync",
       "source": "./plugins/amazon-datasync",
       "description": "Integrate and consume the APIMatic-generated Amazon Datasync SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-deadline-cloud",
+      "source": "./plugins/amazon-deadline-cloud",
+      "description": "Integrate and consume the APIMatic-generated Amazon Deadline Cloud SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

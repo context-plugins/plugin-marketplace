@@ -546,6 +546,11 @@
       "name": "amazon-freertos",
       "source": "./plugins/amazon-freertos",
       "description": "Integrate and consume the APIMatic-generated Amazon Freertos SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-gamelift",
+      "source": "./plugins/amazon-gamelift",
+      "description": "Integrate and consume the APIMatic-generated Amazon Gamelift SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

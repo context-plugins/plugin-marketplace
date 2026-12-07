@@ -486,6 +486,11 @@
       "name": "amazon-eks",
       "source": "./plugins/amazon-eks",
       "description": "Integrate and consume the APIMatic-generated Amazon Eks SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-elastic-load-balancing",
+      "source": "./plugins/amazon-elastic-load-balancing",
+      "description": "Integrate and consume the APIMatic-generated Amazon Elastic Load Balancing SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

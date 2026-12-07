@@ -381,6 +381,11 @@
       "name": "amazon-config",
       "source": "./plugins/amazon-config",
       "description": "Integrate and consume the APIMatic-generated Amazon Config SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-control-tower",
+      "source": "./plugins/amazon-control-tower",
+      "description": "Integrate and consume the APIMatic-generated Amazon Control Tower SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

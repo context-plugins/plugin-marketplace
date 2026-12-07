@@ -376,6 +376,11 @@
       "name": "amazon-compute-optimizer",
       "source": "./plugins/amazon-compute-optimizer",
       "description": "Integrate and consume the APIMatic-generated Amazon Compute Optimizer SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-config",
+      "source": "./plugins/amazon-config",
+      "description": "Integrate and consume the APIMatic-generated Amazon Config SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -421,6 +421,11 @@
       "name": "amazon-device-farm",
       "source": "./plugins/amazon-device-farm",
       "description": "Integrate and consume the APIMatic-generated AWS Device Farm Aws Device Farm API SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-devops-guru",
+      "source": "./plugins/amazon-devops-guru",
+      "description": "Integrate and consume the APIMatic-generated Amazon Devops Guru SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

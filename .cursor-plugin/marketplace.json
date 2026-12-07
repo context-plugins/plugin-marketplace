@@ -541,6 +541,11 @@
       "name": "amazon-fraud-detector",
       "source": "./plugins/amazon-fraud-detector",
       "description": "Integrate and consume the APIMatic-generated Amazon Fraud Detector SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-freertos",
+      "source": "./plugins/amazon-freertos",
+      "description": "Integrate and consume the APIMatic-generated Amazon Freertos SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

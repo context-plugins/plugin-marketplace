@@ -426,6 +426,11 @@
       "name": "amazon-devops-guru",
       "source": "./plugins/amazon-devops-guru",
       "description": "Integrate and consume the APIMatic-generated Amazon Devops Guru SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-direct-connect",
+      "source": "./plugins/amazon-direct-connect",
+      "description": "Integrate and consume the APIMatic-generated Amazon Direct Connect SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

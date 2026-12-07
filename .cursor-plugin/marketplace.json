@@ -401,6 +401,11 @@
       "name": "amazon-data-pipeline",
       "source": "./plugins/amazon-data-pipeline",
       "description": "Integrate and consume the APIMatic-generated Amazon Data Pipeline SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-datasync",
+      "source": "./plugins/amazon-datasync",
+      "description": "Integrate and consume the APIMatic-generated Amazon Datasync SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

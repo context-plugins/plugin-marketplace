@@ -301,6 +301,11 @@
       "name": "amazon-clean-rooms",
       "source": "./plugins/amazon-clean-rooms",
       "description": "Integrate and consume the APIMatic-generated Amazon Clean Rooms SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloud-map",
+      "source": "./plugins/amazon-cloud-map",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloud Map SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

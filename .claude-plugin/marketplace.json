@@ -296,6 +296,11 @@
       "name": "amazon-certificate-manager",
       "source": "./plugins/amazon-certificate-manager",
       "description": "Integrate and consume the APIMatic-generated Amazon Certificate Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-clean-rooms",
+      "source": "./plugins/amazon-clean-rooms",
+      "description": "Integrate and consume the APIMatic-generated Amazon Clean Rooms SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -391,6 +391,11 @@
       "name": "amazon-data-exchange",
       "source": "./plugins/amazon-data-exchange",
       "description": "Integrate and consume the APIMatic-generated Amazon Data Exchange SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-data-lifecycle-manager",
+      "source": "./plugins/amazon-data-lifecycle-manager",
+      "description": "Integrate and consume the APIMatic-generated Amazon Data Lifecycle Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

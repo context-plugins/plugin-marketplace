@@ -571,6 +571,11 @@
       "name": "amazon-guardduty",
       "source": "./plugins/amazon-guardduty",
       "description": "Integrate and consume the APIMatic-generated Amazon Guardduty SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-health-dashboard",
+      "source": "./plugins/amazon-health-dashboard",
+      "description": "Integrate and consume the APIMatic-generated Amazon Health Dashboard SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -316,6 +316,11 @@
       "name": "amazon-cloud9",
       "source": "./plugins/amazon-cloud9",
       "description": "Integrate and consume the APIMatic-generated Amazon Cloud9 SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloudformation",
+      "source": "./plugins/amazon-cloudformation",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudformation SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

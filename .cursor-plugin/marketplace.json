@@ -361,6 +361,11 @@
       "name": "amazon-codeguru-profiler",
       "source": "./plugins/amazon-codeguru-profiler",
       "description": "Integrate and consume the APIMatic-generated Amazon Codeguru Profiler SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codepipeline",
+      "source": "./plugins/amazon-codepipeline",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codepipeline SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

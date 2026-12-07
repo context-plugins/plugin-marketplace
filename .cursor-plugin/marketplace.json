@@ -536,6 +536,11 @@
       "name": "amazon-forecast",
       "source": "./plugins/amazon-forecast",
       "description": "Integrate and consume the APIMatic-generated Amazon Forecast SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-fraud-detector",
+      "source": "./plugins/amazon-fraud-detector",
+      "description": "Integrate and consume the APIMatic-generated Amazon Fraud Detector SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

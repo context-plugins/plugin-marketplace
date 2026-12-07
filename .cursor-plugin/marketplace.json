@@ -441,6 +441,11 @@
       "name": "amazon-dms",
       "source": "./plugins/amazon-dms",
       "description": "Integrate and consume the APIMatic-generated Amazon Dms SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-documentdb",
+      "source": "./plugins/amazon-documentdb",
+      "description": "Integrate and consume the APIMatic-generated Amazon Documentdb SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

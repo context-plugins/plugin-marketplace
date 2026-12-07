@@ -516,6 +516,11 @@
       "name": "amazon-eventbridge-pipes",
       "source": "./plugins/amazon-eventbridge-pipes",
       "description": "Integrate and consume the APIMatic-generated Amazon Eventbridge Pipes SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-eventbridge-scheduler",
+      "source": "./plugins/amazon-eventbridge-scheduler",
+      "description": "Integrate and consume the APIMatic-generated Amazon Eventbridge Scheduler SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

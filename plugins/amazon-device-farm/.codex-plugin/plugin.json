@@ -1,0 +1,10 @@
+{
+  "name": "amazon-device-farm",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated AWS Device Farm Aws Device Farm API SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Device Farm",
+    "developerName": "APIMatic"
+  }
+}

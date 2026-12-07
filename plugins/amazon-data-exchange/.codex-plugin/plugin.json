@@ -1,0 +1,10 @@
+{
+  "name": "amazon-data-exchange",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Data Exchange SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Data Exchange",
+    "developerName": "APIMatic"
+  }
+}

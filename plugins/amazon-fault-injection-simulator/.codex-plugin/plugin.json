@@ -1,0 +1,10 @@
+{
+  "name": "amazon-fault-injection-simulator",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Fault Injection Simulator SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Fault Injection Simulator",
+    "developerName": "APIMatic"
+  }
+}

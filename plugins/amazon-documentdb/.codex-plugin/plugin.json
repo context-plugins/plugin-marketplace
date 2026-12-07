@@ -1,0 +1,10 @@
+{
+  "name": "amazon-documentdb",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Documentdb SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Documentdb",
+    "developerName": "APIMatic"
+  }
+}

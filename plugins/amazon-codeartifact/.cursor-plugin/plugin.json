@@ -1,0 +1,18 @@
+{
+  "name": "amazon-codeartifact",
+  "displayName": "Amazon Codeartifact",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Codeartifact SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "author": {
+    "name": "APIMatic",
+    "email": "developer@apimatic.io"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/amazon-codeartifact",
+  "repository": "https://github.com/context-plugins/plugin-marketplace",
+  "skills": [
+    "./skills/dotnet",
+    "./skills/python",
+    "./skills/typescript"
+  ]
+}

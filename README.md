@@ -15,7 +15,7 @@ Coding agents hallucinate APIs. They are trained on public code and documentatio
 outdated — and have no awareness of the API version you are actually on, the current SDK, or the
 integration workflow the SDK author recommends.
 
-This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->57<!-- END:PLUGIN_COUNT --> plugins**, one per
+This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->114<!-- END:PLUGIN_COUNT --> plugins**, one per
 API, that give your agent authoritative, version-aware, SDK-native context at the moment it's
 needed. Every plugin is generated from the API's definition and its APIMatic-generated SDKs, so the
 agent is grounded in the real SDK contract instead of guessing from memory.
@@ -73,7 +73,7 @@ Then run `/reload-plugins`, or start a new `claude` session.
 
 ## Available plugins
 
-<!-- BEGIN:PLUGIN_COUNT -->57<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+<!-- BEGIN:PLUGIN_COUNT -->114<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 The **Languages** column is the set of SDK languages that plugin ships skills for.
 
 <!-- This table is generated from plugins/ by .github/scripts/sync_marketplace.py. Do not edit by
@@ -116,6 +116,63 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-aurora`](plugins/amazon-aurora/) | Amazon Aurora | .NET, TS, Python |
 | [`amazon-aurora-dsql`](plugins/amazon-aurora-dsql/) | Amazon Aurora Dsql | .NET, TS, Python |
 | [`amazon-b2b-data-interchange`](plugins/amazon-b2b-data-interchange/) | Amazon B2b Data Interchange | .NET, TS, Python |
+| [`amazon-certificate-manager`](plugins/amazon-certificate-manager/) | Amazon Certificate Manager | .NET, TS, Python |
+| [`amazon-clean-rooms`](plugins/amazon-clean-rooms/) | Amazon Clean Rooms | .NET, TS, Python |
+| [`amazon-cloud-map`](plugins/amazon-cloud-map/) | Amazon Cloud Map | .NET, TS, Python |
+| [`amazon-cloud-wan`](plugins/amazon-cloud-wan/) | Amazon Cloud Wan | .NET, TS, Python |
+| [`amazon-cloud9`](plugins/amazon-cloud9/) | Amazon Cloud9 | .NET, TS, Python |
+| [`amazon-cloudformation`](plugins/amazon-cloudformation/) | Amazon Cloudformation | .NET, TS, Python |
+| [`amazon-cloudhsm`](plugins/amazon-cloudhsm/) | Amazon Cloudhsm | .NET, TS, Python |
+| [`amazon-cloudsearch`](plugins/amazon-cloudsearch/) | Amazon Cloudsearch | .NET, TS, Python |
+| [`amazon-cloudtrail`](plugins/amazon-cloudtrail/) | Amazon Cloudtrail | .NET, TS, Python |
+| [`amazon-codeartifact`](plugins/amazon-codeartifact/) | Amazon Codeartifact | .NET, TS, Python |
+| [`amazon-codecatalyst`](plugins/amazon-codecatalyst/) | Amazon Codecatalyst | .NET, TS, Python |
+| [`amazon-codecommit`](plugins/amazon-codecommit/) | Amazon Codecommit | .NET, TS, Python |
+| [`amazon-codedeploy`](plugins/amazon-codedeploy/) | Amazon Codedeploy | .NET, TS, Python |
+| [`amazon-codeguru-profiler`](plugins/amazon-codeguru-profiler/) | Amazon Codeguru Profiler | .NET, TS, Python |
+| [`amazon-codepipeline`](plugins/amazon-codepipeline/) | Amazon Codepipeline | .NET, TS, Python |
+| [`amazon-comprehend`](plugins/amazon-comprehend/) | Amazon Comprehend | .NET, TS, Python |
+| [`amazon-compute-optimizer`](plugins/amazon-compute-optimizer/) | Amazon Compute Optimizer | .NET, TS, Python |
+| [`amazon-config`](plugins/amazon-config/) | Amazon Config | .NET, TS, Python |
+| [`amazon-control-tower`](plugins/amazon-control-tower/) | Amazon Control Tower | .NET, TS, Python |
+| [`amazon-data-exchange`](plugins/amazon-data-exchange/) | Amazon Data Exchange | .NET, TS, Python |
+| [`amazon-data-lifecycle-manager`](plugins/amazon-data-lifecycle-manager/) | Amazon Data Lifecycle Manager | .NET, TS, Python |
+| [`amazon-data-pipeline`](plugins/amazon-data-pipeline/) | Amazon Data Pipeline | .NET, TS, Python |
+| [`amazon-datasync`](plugins/amazon-datasync/) | Amazon Datasync | .NET, TS, Python |
+| [`amazon-deadline-cloud`](plugins/amazon-deadline-cloud/) | Amazon Deadline Cloud | .NET, TS, Python |
+| [`amazon-detective`](plugins/amazon-detective/) | Amazon Detective | .NET, TS, Python |
+| [`amazon-device-farm`](plugins/amazon-device-farm/) | Amazon Device Farm | .NET, TS, Python |
+| [`amazon-devops-guru`](plugins/amazon-devops-guru/) | Amazon Devops Guru | .NET, TS, Python |
+| [`amazon-direct-connect`](plugins/amazon-direct-connect/) | Amazon Direct Connect | .NET, TS, Python |
+| [`amazon-directory-service`](plugins/amazon-directory-service/) | Amazon Directory Service | .NET, TS, Python |
+| [`amazon-dms`](plugins/amazon-dms/) | Amazon Dms | .NET, TS, Python |
+| [`amazon-documentdb`](plugins/amazon-documentdb/) | Amazon Documentdb | .NET, TS, Python |
+| [`amazon-dynamodb`](plugins/amazon-dynamodb/) | Amazon Dynamodb | .NET, TS, Python |
+| [`amazon-ebs`](plugins/amazon-ebs/) | Amazon Ebs | .NET, TS, Python |
+| [`amazon-ec2-auto-scaling`](plugins/amazon-ec2-auto-scaling/) | Amazon Ec2 Auto Scaling | .NET, TS, Python |
+| [`amazon-ec2-image-builder`](plugins/amazon-ec2-image-builder/) | Amazon Ec2 Image Builder | .NET, TS, Python |
+| [`amazon-ecr`](plugins/amazon-ecr/) | Amazon Ecr | .NET, TS, Python |
+| [`amazon-ecs`](plugins/amazon-ecs/) | Amazon Ecs | .NET, TS, Python |
+| [`amazon-efs`](plugins/amazon-efs/) | Amazon Efs | .NET, TS, Python |
+| [`amazon-eks`](plugins/amazon-eks/) | Amazon Eks | .NET, TS, Python |
+| [`amazon-elastic-load-balancing`](plugins/amazon-elastic-load-balancing/) | Amazon Elastic Load Balancing | .NET, TS, Python |
+| [`amazon-elasticache`](plugins/amazon-elasticache/) | Amazon Elasticache | .NET, TS, Python |
+| [`amazon-emr`](plugins/amazon-emr/) | Amazon Emr | .NET, TS, Python |
+| [`amazon-entity-resolution`](plugins/amazon-entity-resolution/) | Amazon Entity Resolution | .NET, TS, Python |
+| [`amazon-eventbridge`](plugins/amazon-eventbridge/) | Amazon Eventbridge | .NET, TS, Python |
+| [`amazon-eventbridge-pipes`](plugins/amazon-eventbridge-pipes/) | Amazon Eventbridge Pipes | .NET, TS, Python |
+| [`amazon-eventbridge-scheduler`](plugins/amazon-eventbridge-scheduler/) | Amazon Eventbridge Scheduler | .NET, TS, Python |
+| [`amazon-fault-injection-simulator`](plugins/amazon-fault-injection-simulator/) | Amazon Fault Injection Simulator | .NET, TS, Python |
+| [`amazon-firewall-manager`](plugins/amazon-firewall-manager/) | Amazon Firewall Manager | .NET, TS, Python |
+| [`amazon-forecast`](plugins/amazon-forecast/) | Amazon Forecast | .NET, TS, Python |
+| [`amazon-fraud-detector`](plugins/amazon-fraud-detector/) | Amazon Fraud Detector | .NET, TS, Python |
+| [`amazon-freertos`](plugins/amazon-freertos/) | Amazon Freertos | .NET, TS, Python |
+| [`amazon-gamelift`](plugins/amazon-gamelift/) | Amazon Gamelift | .NET, TS, Python |
+| [`amazon-global-accelerator`](plugins/amazon-global-accelerator/) | Amazon Global Accelerator | .NET, TS, Python |
+| [`amazon-glue-databrew`](plugins/amazon-glue-databrew/) | Amazon Glue Databrew | .NET, TS, Python |
+| [`amazon-ground-station`](plugins/amazon-ground-station/) | Amazon Ground Station | .NET, TS, Python |
+| [`amazon-guardduty`](plugins/amazon-guardduty/) | Amazon Guardduty | .NET, TS, Python |
+| [`amazon-health-dashboard`](plugins/amazon-health-dashboard/) | Amazon Health Dashboard | .NET, TS, Python |
 | [`aws-api-gateway`](plugins/aws-api-gateway/) | Aws Api Gateway | .NET, TS, Python |
 | [`binance`](plugins/binance/) | Binance | .NET, TS, Python |
 | [`browser-use`](plugins/browser-use/) | Browser Use | .NET, TS, Python |
@@ -162,7 +219,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->171<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->1,801<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->342<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,682<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

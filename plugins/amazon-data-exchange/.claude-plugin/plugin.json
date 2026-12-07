@@ -1,0 +1,21 @@
+{
+  "name": "amazon-data-exchange",
+  "displayName": "Amazon Data Exchange",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Data Exchange SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "author": {
+    "name": "APIMatic",
+    "email": "developer@apimatic.io"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/amazon-data-exchange",
+  "repository": "https://github.com/context-plugins/plugin-marketplace",
+  "skills": [
+    "./skills/dotnet",
+    "./skills/python",
+    "./skills/typescript"
+  ],
+  "agents": [
+    "./scoped/agents/amazon-data-exchange-planner.md"
+  ]
+}

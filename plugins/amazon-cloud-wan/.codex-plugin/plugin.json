@@ -1,0 +1,10 @@
+{
+  "name": "amazon-cloud-wan",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Cloud Wan SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Cloud Wan",
+    "developerName": "APIMatic"
+  }
+}

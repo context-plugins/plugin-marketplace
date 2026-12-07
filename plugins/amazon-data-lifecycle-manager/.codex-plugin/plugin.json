@@ -1,0 +1,10 @@
+{
+  "name": "amazon-data-lifecycle-manager",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Data Lifecycle Manager SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Data Lifecycle Manager",
+    "developerName": "APIMatic"
+  }
+}

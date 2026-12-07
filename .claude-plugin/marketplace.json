@@ -291,6 +291,291 @@
       "name": "amazon-b2b-data-interchange",
       "source": "./plugins/amazon-b2b-data-interchange",
       "description": "Integrate and consume the APIMatic-generated Amazon B2b Data Interchange SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-certificate-manager",
+      "source": "./plugins/amazon-certificate-manager",
+      "description": "Integrate and consume the APIMatic-generated Amazon Certificate Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-clean-rooms",
+      "source": "./plugins/amazon-clean-rooms",
+      "description": "Integrate and consume the APIMatic-generated Amazon Clean Rooms SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloud-map",
+      "source": "./plugins/amazon-cloud-map",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloud Map SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloud-wan",
+      "source": "./plugins/amazon-cloud-wan",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloud Wan SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloud9",
+      "source": "./plugins/amazon-cloud9",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloud9 SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloudformation",
+      "source": "./plugins/amazon-cloudformation",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudformation SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloudhsm",
+      "source": "./plugins/amazon-cloudhsm",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudhsm SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloudsearch",
+      "source": "./plugins/amazon-cloudsearch",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudsearch SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloudtrail",
+      "source": "./plugins/amazon-cloudtrail",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudtrail SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codeartifact",
+      "source": "./plugins/amazon-codeartifact",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codeartifact SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codecatalyst",
+      "source": "./plugins/amazon-codecatalyst",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codecatalyst SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codecommit",
+      "source": "./plugins/amazon-codecommit",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codecommit SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codedeploy",
+      "source": "./plugins/amazon-codedeploy",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codedeploy SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codeguru-profiler",
+      "source": "./plugins/amazon-codeguru-profiler",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codeguru Profiler SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codepipeline",
+      "source": "./plugins/amazon-codepipeline",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codepipeline SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-comprehend",
+      "source": "./plugins/amazon-comprehend",
+      "description": "Integrate and consume the APIMatic-generated Amazon Comprehend SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-compute-optimizer",
+      "source": "./plugins/amazon-compute-optimizer",
+      "description": "Integrate and consume the APIMatic-generated Amazon Compute Optimizer SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-config",
+      "source": "./plugins/amazon-config",
+      "description": "Integrate and consume the APIMatic-generated Amazon Config SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-control-tower",
+      "source": "./plugins/amazon-control-tower",
+      "description": "Integrate and consume the APIMatic-generated Amazon Control Tower SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-data-exchange",
+      "source": "./plugins/amazon-data-exchange",
+      "description": "Integrate and consume the APIMatic-generated Amazon Data Exchange SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-data-lifecycle-manager",
+      "source": "./plugins/amazon-data-lifecycle-manager",
+      "description": "Integrate and consume the APIMatic-generated Amazon Data Lifecycle Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-data-pipeline",
+      "source": "./plugins/amazon-data-pipeline",
+      "description": "Integrate and consume the APIMatic-generated Amazon Data Pipeline SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-datasync",
+      "source": "./plugins/amazon-datasync",
+      "description": "Integrate and consume the APIMatic-generated Amazon Datasync SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-deadline-cloud",
+      "source": "./plugins/amazon-deadline-cloud",
+      "description": "Integrate and consume the APIMatic-generated Amazon Deadline Cloud SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-detective",
+      "source": "./plugins/amazon-detective",
+      "description": "Integrate and consume the APIMatic-generated Amazon Detective SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-device-farm",
+      "source": "./plugins/amazon-device-farm",
+      "description": "Integrate and consume the APIMatic-generated AWS Device Farm Aws Device Farm API SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-devops-guru",
+      "source": "./plugins/amazon-devops-guru",
+      "description": "Integrate and consume the APIMatic-generated Amazon Devops Guru SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-direct-connect",
+      "source": "./plugins/amazon-direct-connect",
+      "description": "Integrate and consume the APIMatic-generated Amazon Direct Connect SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-directory-service",
+      "source": "./plugins/amazon-directory-service",
+      "description": "Integrate and consume the APIMatic-generated Amazon Directory Service SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-dms",
+      "source": "./plugins/amazon-dms",
+      "description": "Integrate and consume the APIMatic-generated Amazon Dms SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-documentdb",
+      "source": "./plugins/amazon-documentdb",
+      "description": "Integrate and consume the APIMatic-generated Amazon Documentdb SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-dynamodb",
+      "source": "./plugins/amazon-dynamodb",
+      "description": "Integrate and consume the APIMatic-generated Amazon Dynamodb SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ebs",
+      "source": "./plugins/amazon-ebs",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ebs SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ec2-auto-scaling",
+      "source": "./plugins/amazon-ec2-auto-scaling",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ec2 Auto Scaling SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ec2-image-builder",
+      "source": "./plugins/amazon-ec2-image-builder",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ec2 Image Builder SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ecr",
+      "source": "./plugins/amazon-ecr",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ecr SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ecs",
+      "source": "./plugins/amazon-ecs",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ecs SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-efs",
+      "source": "./plugins/amazon-efs",
+      "description": "Integrate and consume the APIMatic-generated Amazon Efs SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-eks",
+      "source": "./plugins/amazon-eks",
+      "description": "Integrate and consume the APIMatic-generated Amazon Eks SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-elastic-load-balancing",
+      "source": "./plugins/amazon-elastic-load-balancing",
+      "description": "Integrate and consume the APIMatic-generated Amazon Elastic Load Balancing SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-elasticache",
+      "source": "./plugins/amazon-elasticache",
+      "description": "Integrate and consume the APIMatic-generated Amazon Elasticache SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-emr",
+      "source": "./plugins/amazon-emr",
+      "description": "Integrate and consume the APIMatic-generated Amazon Emr SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-entity-resolution",
+      "source": "./plugins/amazon-entity-resolution",
+      "description": "Integrate and consume the APIMatic-generated Amazon Entity Resolution SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-eventbridge",
+      "source": "./plugins/amazon-eventbridge",
+      "description": "Integrate and consume the APIMatic-generated Amazon Eventbridge SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-eventbridge-pipes",
+      "source": "./plugins/amazon-eventbridge-pipes",
+      "description": "Integrate and consume the APIMatic-generated Amazon Eventbridge Pipes SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-eventbridge-scheduler",
+      "source": "./plugins/amazon-eventbridge-scheduler",
+      "description": "Integrate and consume the APIMatic-generated Amazon Eventbridge Scheduler SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-fault-injection-simulator",
+      "source": "./plugins/amazon-fault-injection-simulator",
+      "description": "Integrate and consume the APIMatic-generated Amazon Fault Injection Simulator SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-firewall-manager",
+      "source": "./plugins/amazon-firewall-manager",
+      "description": "Integrate and consume the APIMatic-generated Amazon Firewall Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-forecast",
+      "source": "./plugins/amazon-forecast",
+      "description": "Integrate and consume the APIMatic-generated Amazon Forecast SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-fraud-detector",
+      "source": "./plugins/amazon-fraud-detector",
+      "description": "Integrate and consume the APIMatic-generated Amazon Fraud Detector SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-freertos",
+      "source": "./plugins/amazon-freertos",
+      "description": "Integrate and consume the APIMatic-generated Amazon Freertos SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-gamelift",
+      "source": "./plugins/amazon-gamelift",
+      "description": "Integrate and consume the APIMatic-generated Amazon Gamelift SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-global-accelerator",
+      "source": "./plugins/amazon-global-accelerator",
+      "description": "Integrate and consume the APIMatic-generated Amazon Global Accelerator SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-glue-databrew",
+      "source": "./plugins/amazon-glue-databrew",
+      "description": "Integrate and consume the APIMatic-generated Amazon Glue Databrew SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ground-station",
+      "source": "./plugins/amazon-ground-station",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ground Station SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-guardduty",
+      "source": "./plugins/amazon-guardduty",
+      "description": "Integrate and consume the APIMatic-generated Amazon Guardduty SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-health-dashboard",
+      "source": "./plugins/amazon-health-dashboard",
+      "description": "Integrate and consume the APIMatic-generated Amazon Health Dashboard SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

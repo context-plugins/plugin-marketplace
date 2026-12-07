@@ -501,6 +501,11 @@
       "name": "amazon-emr",
       "source": "./plugins/amazon-emr",
       "description": "Integrate and consume the APIMatic-generated Amazon Emr SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-entity-resolution",
+      "source": "./plugins/amazon-entity-resolution",
+      "description": "Integrate and consume the APIMatic-generated Amazon Entity Resolution SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

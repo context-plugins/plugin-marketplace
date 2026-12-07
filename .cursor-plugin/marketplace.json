@@ -471,6 +471,11 @@
       "name": "amazon-ecr",
       "source": "./plugins/amazon-ecr",
       "description": "Integrate and consume the APIMatic-generated Amazon Ecr SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ecs",
+      "source": "./plugins/amazon-ecs",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ecs SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

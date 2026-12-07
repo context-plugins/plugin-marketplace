@@ -331,6 +331,11 @@
       "name": "amazon-cloudsearch",
       "source": "./plugins/amazon-cloudsearch",
       "description": "Integrate and consume the APIMatic-generated Amazon Cloudsearch SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloudtrail",
+      "source": "./plugins/amazon-cloudtrail",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudtrail SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

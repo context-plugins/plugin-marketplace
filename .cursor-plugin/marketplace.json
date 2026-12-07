@@ -341,6 +341,11 @@
       "name": "amazon-codeartifact",
       "source": "./plugins/amazon-codeartifact",
       "description": "Integrate and consume the APIMatic-generated Amazon Codeartifact SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-codecatalyst",
+      "source": "./plugins/amazon-codecatalyst",
+      "description": "Integrate and consume the APIMatic-generated Amazon Codecatalyst SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

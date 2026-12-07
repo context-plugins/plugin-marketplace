@@ -561,6 +561,11 @@
       "name": "amazon-glue-databrew",
       "source": "./plugins/amazon-glue-databrew",
       "description": "Integrate and consume the APIMatic-generated Amazon Glue Databrew SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ground-station",
+      "source": "./plugins/amazon-ground-station",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ground Station SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

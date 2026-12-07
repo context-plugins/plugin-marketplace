@@ -556,6 +556,11 @@
       "name": "amazon-global-accelerator",
       "source": "./plugins/amazon-global-accelerator",
       "description": "Integrate and consume the APIMatic-generated Amazon Global Accelerator SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-glue-databrew",
+      "source": "./plugins/amazon-glue-databrew",
+      "description": "Integrate and consume the APIMatic-generated Amazon Glue Databrew SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

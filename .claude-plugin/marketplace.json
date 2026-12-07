@@ -461,6 +461,11 @@
       "name": "amazon-ec2-auto-scaling",
       "source": "./plugins/amazon-ec2-auto-scaling",
       "description": "Integrate and consume the APIMatic-generated Amazon Ec2 Auto Scaling SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ec2-image-builder",
+      "source": "./plugins/amazon-ec2-image-builder",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ec2 Image Builder SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

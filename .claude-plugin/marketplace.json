@@ -531,6 +531,11 @@
       "name": "amazon-firewall-manager",
       "source": "./plugins/amazon-firewall-manager",
       "description": "Integrate and consume the APIMatic-generated Amazon Firewall Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-forecast",
+      "source": "./plugins/amazon-forecast",
+      "description": "Integrate and consume the APIMatic-generated Amazon Forecast SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

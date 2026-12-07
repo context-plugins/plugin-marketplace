@@ -431,6 +431,11 @@
       "name": "amazon-direct-connect",
       "source": "./plugins/amazon-direct-connect",
       "description": "Integrate and consume the APIMatic-generated Amazon Direct Connect SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-directory-service",
+      "source": "./plugins/amazon-directory-service",
+      "description": "Integrate and consume the APIMatic-generated Amazon Directory Service SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

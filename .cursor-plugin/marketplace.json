@@ -466,6 +466,11 @@
       "name": "amazon-ec2-image-builder",
       "source": "./plugins/amazon-ec2-image-builder",
       "description": "Integrate and consume the APIMatic-generated Amazon Ec2 Image Builder SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ecr",
+      "source": "./plugins/amazon-ecr",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ecr SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

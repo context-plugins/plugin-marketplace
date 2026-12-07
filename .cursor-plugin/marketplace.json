@@ -436,6 +436,11 @@
       "name": "amazon-directory-service",
       "source": "./plugins/amazon-directory-service",
       "description": "Integrate and consume the APIMatic-generated Amazon Directory Service SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-dms",
+      "source": "./plugins/amazon-dms",
+      "description": "Integrate and consume the APIMatic-generated Amazon Dms SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

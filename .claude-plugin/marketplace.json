@@ -601,6 +601,11 @@
       "name": "amazon-healthomics",
       "source": "./plugins/amazon-healthomics",
       "description": "Integrate and consume the APIMatic-generated Amazon Healthomics SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iam",
+      "source": "./plugins/amazon-iam",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iam SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

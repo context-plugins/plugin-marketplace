@@ -586,6 +586,11 @@
       "name": "amazon-datazone",
       "source": "./plugins/amazon-datazone",
       "description": "Integrate and consume the APIMatic-generated Amazon Datazone SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ec2",
+      "source": "./plugins/amazon-ec2",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ec2 SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

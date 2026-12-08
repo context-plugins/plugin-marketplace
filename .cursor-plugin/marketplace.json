@@ -576,6 +576,11 @@
       "name": "amazon-cognito",
       "source": "./plugins/amazon-cognito",
       "description": "Integrate and consume the APIMatic-generated Amazon Cognito SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-connect",
+      "source": "./plugins/amazon-connect",
+      "description": "Integrate and consume the APIMatic-generated Amazon Connect SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

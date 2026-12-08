@@ -656,6 +656,11 @@
       "name": "amazon-iot-greengrass",
       "source": "./plugins/amazon-iot-greengrass",
       "description": "Integrate and consume the APIMatic-generated Amazon Iot Greengrass SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-sitewise",
+      "source": "./plugins/amazon-iot-sitewise",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Sitewise SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

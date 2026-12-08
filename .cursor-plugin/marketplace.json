@@ -636,6 +636,11 @@
       "name": "amazon-iot-core",
       "source": "./plugins/amazon-iot-core",
       "description": "Integrate and consume the APIMatic-generated Amazon Iot Core SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-device-defender",
+      "source": "./plugins/amazon-iot-device-defender",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Device Defender SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

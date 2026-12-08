@@ -15,7 +15,7 @@ Coding agents hallucinate APIs. They are trained on public code and documentatio
 outdated — and have no awareness of the API version you are actually on, the current SDK, or the
 integration workflow the SDK author recommends.
 
-This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->112<!-- END:PLUGIN_COUNT --> plugins**, one per
+This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->113<!-- END:PLUGIN_COUNT --> plugins**, one per
 API, that give your agent authoritative, version-aware, SDK-native context at the moment it's
 needed. Every plugin is generated from the API's definition and its APIMatic-generated SDKs, so the
 agent is grounded in the real SDK contract instead of guessing from memory.
@@ -73,7 +73,7 @@ Then run `/reload-plugins`, or start a new `claude` session.
 
 ## Available plugins
 
-<!-- BEGIN:PLUGIN_COUNT -->112<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+<!-- BEGIN:PLUGIN_COUNT -->113<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 The **Languages** column is the set of SDK languages that plugin ships skills for.
 
 <!-- This table is generated from plugins/ by .github/scripts/sync_marketplace.py. Do not edit by
@@ -123,6 +123,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-cloudhsm`](plugins/amazon-cloudhsm/) | Amazon Cloudhsm | .NET, TS, Python |
 | [`amazon-cloudsearch`](plugins/amazon-cloudsearch/) | Amazon Cloudsearch | .NET, TS, Python |
 | [`amazon-cloudtrail`](plugins/amazon-cloudtrail/) | Amazon Cloudtrail | .NET, TS, Python |
+| [`amazon-cloudwatch`](plugins/amazon-cloudwatch/) | Amazon Cloudwatch | .NET, TS, Python |
 | [`amazon-codeartifact`](plugins/amazon-codeartifact/) | Amazon Codeartifact | .NET, TS, Python |
 | [`amazon-codecatalyst`](plugins/amazon-codecatalyst/) | Amazon Codecatalyst | .NET, TS, Python |
 | [`amazon-codecommit`](plugins/amazon-codecommit/) | Amazon Codecommit | .NET, TS, Python |
@@ -217,7 +218,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->336<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,616<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->339<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,649<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

@@ -1,0 +1,10 @@
+{
+  "name": "amazon-iam-identity-center",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Iam Identity Center SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Iam Identity Center",
+    "developerName": "APIMatic"
+  }
+}

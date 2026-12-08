@@ -641,6 +641,11 @@
       "name": "amazon-iot-device-defender",
       "source": "./plugins/amazon-iot-device-defender",
       "description": "Integrate and consume the APIMatic-generated Amazon Iot Device Defender SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-device-management",
+      "source": "./plugins/amazon-iot-device-management",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Device Management SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

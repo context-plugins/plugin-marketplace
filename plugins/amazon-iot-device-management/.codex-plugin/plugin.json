@@ -1,0 +1,10 @@
+{
+  "name": "amazon-iot-device-management",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Iot Device Management SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Iot Device Management",
+    "developerName": "APIMatic"
+  }
+}

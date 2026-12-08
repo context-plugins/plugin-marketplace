@@ -576,6 +576,11 @@
       "name": "amazon-health-dashboard",
       "source": "./plugins/amazon-health-dashboard",
       "description": "Integrate and consume the APIMatic-generated Amazon Health Dashboard SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "microsoft-defender-for-cloud",
+      "source": "./plugins/microsoft-defender-for-cloud",
+      "description": "Integrate and consume the APIMatic-generated Security Center Data Scanners API SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

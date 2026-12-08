@@ -596,6 +596,11 @@
       "name": "amazon-healthimaging",
       "source": "./plugins/amazon-healthimaging",
       "description": "Integrate and consume the APIMatic-generated Amazon Healthimaging SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-healthomics",
+      "source": "./plugins/amazon-healthomics",
+      "description": "Integrate and consume the APIMatic-generated Amazon Healthomics SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

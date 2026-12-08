@@ -606,6 +606,11 @@
       "name": "amazon-iam",
       "source": "./plugins/amazon-iam",
       "description": "Integrate and consume the APIMatic-generated Amazon Iam SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iam-access-analyzer",
+      "source": "./plugins/amazon-iam-access-analyzer",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iam Access Analyzer SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

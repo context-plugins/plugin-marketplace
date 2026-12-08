@@ -1,0 +1,10 @@
+{
+  "name": "amazon-iam-access-analyzer",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Iam Access Analyzer SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Iam Access Analyzer",
+    "developerName": "APIMatic"
+  }
+}

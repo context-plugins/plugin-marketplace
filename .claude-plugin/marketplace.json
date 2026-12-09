@@ -686,6 +686,11 @@
       "name": "amazon-kinesis-video-streams",
       "source": "./plugins/amazon-kinesis-video-streams",
       "description": "Integrate and consume the APIMatic-generated Amazon Kinesis Video Streams SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-kms",
+      "source": "./plugins/amazon-kms",
+      "description": "Integrate and consume the APIMatic-generated Amazon Kms SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

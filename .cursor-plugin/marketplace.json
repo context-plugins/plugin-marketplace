@@ -776,6 +776,11 @@
       "name": "amazon-msk",
       "source": "./plugins/amazon-msk",
       "description": "Integrate and consume the APIMatic-generated Amazon Msk SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-neptune",
+      "source": "./plugins/amazon-neptune",
+      "description": "Integrate and consume the APIMatic-generated Amazon Neptune SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

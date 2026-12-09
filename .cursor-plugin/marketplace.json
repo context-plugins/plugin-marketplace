@@ -556,6 +556,11 @@
       "name": "oddsrelay",
       "source": "./plugins/oddsrelay",
       "description": "Integrate and consume the APIMatic-generated Oddsrelay SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "sapling",
+      "source": "./plugins/sapling",
+      "description": "Integrate and consume the APIMatic-generated Sapling SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

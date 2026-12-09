@@ -1,5 +1,0 @@
-<Solution>
-    <Folder Name="/src/">
-        <Project Path="src/SerpApi/SerpApi.csproj" />
-    </Folder>
-</Solution>

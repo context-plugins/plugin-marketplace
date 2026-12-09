@@ -68,61 +68,6 @@
       "description": "Create and query Notion pages, databases, blocks, comments, and users."
     },
     {
-      "name": "browser-use",
-      "source": "./plugins/browser-use",
-      "description": "Run Browser Use AI agents and manage cloud browser sessions, profiles, extensions, and integrations."
-    },
-    {
-      "name": "browserstack",
-      "source": "./plugins/browserstack",
-      "description": "Manage BrowserStack Automate builds, sessions, projects, plans, browsers, and access keys."
-    },
-    {
-      "name": "carsxe",
-      "source": "./plugins/carsxe",
-      "description": "Decode VINs and license plates and get vehicle specs, market values, history, recalls, and images from CarsXE."
-    },
-    {
-      "name": "cloro",
-      "source": "./plugins/cloro",
-      "description": "Monitor ChatGPT, Gemini, and Grok answers and run async AI search scraping tasks with Cloro."
-    },
-    {
-      "name": "compabase",
-      "source": "./plugins/compabase",
-      "description": "Search companies and people, financial statements, registers, tenders, and news with Compabase."
-    },
-    {
-      "name": "cosmic",
-      "source": "./plugins/cosmic",
-      "description": "Model and manage Cosmic CMS content: objects, object types, media, revisions, and blocks."
-    },
-    {
-      "name": "oddsrelay",
-      "source": "./plugins/oddsrelay",
-      "description": "Get matched sportsbook odds boards, coverage, and discovery data from OddsRelay."
-    },
-    {
-      "name": "sapling",
-      "source": "./plugins/sapling",
-      "description": "Detect AI-generated text, proofread, classify, and extract structured data with Sapling."
-    },
-    {
-      "name": "serpapi",
-      "source": "./plugins/serpapi",
-      "description": "Fetch real-time Google, Bing, YouTube, and other search engine results with SerpApi."
-    },
-    {
-      "name": "shortcut",
-      "source": "./plugins/shortcut",
-      "description": "Manage Shortcut stories, epics, iterations, objectives, documents, and workflows."
-    },
-    {
-      "name": "alphai",
-      "source": "./plugins/alphai",
-      "description": "Fetch ticker-linked financial news, stories, earnings history, a US macro-release calendar, and market radar signals from AlphAI."
-    },
-    {
       "name": "0xarchive",
       "source": "./plugins/0xarchive",
       "description": "Integrate and consume the APIMatic-generated 0xarchive SDK — bundled skills for C#/.NET, Python, TypeScript."

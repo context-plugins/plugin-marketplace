@@ -1,0 +1,10 @@
+{
+  "name": "shortcut",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Shortcut Software SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Shortcut",
+    "developerName": "APIMatic"
+  }
+}

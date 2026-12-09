@@ -526,6 +526,11 @@
       "name": "browserstack",
       "source": "./plugins/browserstack",
       "description": "Integrate and consume the APIMatic-generated Browserstack SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "carsxe",
+      "source": "./plugins/carsxe",
+      "description": "Integrate and consume the APIMatic-generated Carsxe SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

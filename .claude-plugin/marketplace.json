@@ -506,6 +506,61 @@
       "name": "amazon-health-dashboard",
       "source": "./plugins/amazon-health-dashboard",
       "description": "Integrate and consume the APIMatic-generated Amazon Health Dashboard SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "serpapi",
+      "source": "./plugins/serpapi",
+      "description": "Integrate and consume the APIMatic-generated Serpapi SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "alphai",
+      "source": "./plugins/alphai",
+      "description": "Integrate and consume the APIMatic-generated Alphaai SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "browser-use",
+      "source": "./plugins/browser-use",
+      "description": "Integrate and consume the APIMatic-generated Browser Use SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "browserstack",
+      "source": "./plugins/browserstack",
+      "description": "Integrate and consume the APIMatic-generated Browserstack SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "carsxe",
+      "source": "./plugins/carsxe",
+      "description": "Integrate and consume the APIMatic-generated Carsxe SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "compabase",
+      "source": "./plugins/compabase",
+      "description": "Integrate and consume the APIMatic-generated Compabase SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "cosmic",
+      "source": "./plugins/cosmic",
+      "description": "Integrate and consume the APIMatic-generated Cosmicjs Com SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "shortcut",
+      "source": "./plugins/shortcut",
+      "description": "Integrate and consume the APIMatic-generated Shortcut Software SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "cloro",
+      "source": "./plugins/cloro",
+      "description": "Integrate and consume the APIMatic-generated Cloro Dev SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "oddsrelay",
+      "source": "./plugins/oddsrelay",
+      "description": "Integrate and consume the APIMatic-generated Oddsrelay SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "sapling",
+      "source": "./plugins/sapling",
+      "description": "Integrate and consume the APIMatic-generated Sapling SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

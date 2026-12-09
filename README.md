@@ -15,7 +15,7 @@ Coding agents hallucinate APIs. They are trained on public code and documentatio
 outdated — and have no awareness of the API version you are actually on, the current SDK, or the
 integration workflow the SDK author recommends.
 
-This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->100<!-- END:PLUGIN_COUNT --> plugins**, one per
+This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->111<!-- END:PLUGIN_COUNT --> plugins**, one per
 API, that give your agent authoritative, version-aware, SDK-native context at the moment it's
 needed. Every plugin is generated from the API's definition and its APIMatic-generated SDKs, so the
 agent is grounded in the real SDK contract instead of guessing from memory.
@@ -73,7 +73,7 @@ Then run `/reload-plugins`, or start a new `claude` session.
 
 ## Available plugins
 
-<!-- BEGIN:PLUGIN_COUNT -->100<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+<!-- BEGIN:PLUGIN_COUNT -->111<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 The **Languages** column is the set of SDK languages that plugin ships skills for.
 
 <!-- This table is generated from plugins/ by .github/scripts/sync_marketplace.py. Do not edit by
@@ -102,6 +102,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`airwallex`](plugins/airwallex/) | Airwallex | .NET, TS, Python |
 | [`akta-pro`](plugins/akta-pro/) | Akta Pro | .NET, TS, Python |
 | [`alpaca`](plugins/alpaca/) | Alpaca | .NET, TS, Python |
+| [`alphai`](plugins/alphai/) | Alphai | .NET, TS, Python |
 | [`alphaloops`](plugins/alphaloops/) | Alphaloops | .NET, TS, Python |
 | [`amazon-amplify`](plugins/amazon-amplify/) | Amazon Amplify | .NET, TS, Python |
 | [`amazon-appflow`](plugins/amazon-appflow/) | Amazon Appflow | .NET, TS, Python |
@@ -171,12 +172,22 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-health-dashboard`](plugins/amazon-health-dashboard/) | Amazon Health Dashboard | .NET, TS, Python |
 | [`aws-api-gateway`](plugins/aws-api-gateway/) | Aws Api Gateway | .NET, TS, Python |
 | [`binance`](plugins/binance/) | Binance | .NET, TS, Python |
+| [`browser-use`](plugins/browser-use/) | Browser Use | .NET, TS, Python |
+| [`browserstack`](plugins/browserstack/) | Browserstack | .NET, TS, Python |
+| [`carsxe`](plugins/carsxe/) | Carsxe | .NET, TS, Python |
+| [`cloro`](plugins/cloro/) | Cloro | .NET, TS, Python |
 | [`coingecko`](plugins/coingecko/) | Coin Gecko | .NET, TS, Python |
+| [`compabase`](plugins/compabase/) | Compabase | .NET, TS, Python |
+| [`cosmic`](plugins/cosmic/) | Cosmic | .NET, TS, Python |
 | [`finnhub`](plugins/finnhub/) | Finnhub API | .NET, TS, Python |
 | [`firecrawl`](plugins/firecrawl/) | Firecrawl API | .NET, TS, Python |
 | [`frankfurter`](plugins/frankfurter/) | Frankfurter API | .NET, TS, Python |
 | [`notion`](plugins/notion/) | Notion API | .NET, TS, Python |
+| [`oddsrelay`](plugins/oddsrelay/) | Oddsrelay | .NET, TS, Python |
 | [`paypal`](plugins/paypal/) | PayPal | .NET, TS, Python |
+| [`sapling`](plugins/sapling/) | Sapling | .NET, TS, Python |
+| [`serpapi`](plugins/serpapi/) | Serpapi | .NET, TS, Python |
+| [`shortcut`](plugins/shortcut/) | Shortcut | .NET, TS, Python |
 | [`slack`](plugins/slack/) | Slack Web API | .NET, TS, Python |
 | [`sportsdata`](plugins/sportsdata/) | SportsDataIO | .NET, TS, Python |
 | [`square`](plugins/square/) | Square | .NET, TS, Python |
@@ -205,7 +216,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->300<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,253<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->333<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,616<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

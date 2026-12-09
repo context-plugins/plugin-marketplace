@@ -801,6 +801,11 @@
       "name": "amazon-outposts",
       "source": "./plugins/amazon-outposts",
       "description": "Integrate and consume the APIMatic-generated Amazon Outposts SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-parallel-computing-service",
+      "source": "./plugins/amazon-parallel-computing-service",
+      "description": "Integrate and consume the APIMatic-generated Amazon Parallel Computing Service SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

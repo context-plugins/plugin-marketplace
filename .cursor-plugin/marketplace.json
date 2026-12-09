@@ -561,6 +561,126 @@
       "name": "sapling",
       "source": "./plugins/sapling",
       "description": "Integrate and consume the APIMatic-generated Sapling SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-billing-and-cost-management",
+      "source": "./plugins/amazon-billing-and-cost-management",
+      "description": "Integrate and consume the APIMatic-generated Amazon Billing And Cost Management SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cloudwatch",
+      "source": "./plugins/amazon-cloudwatch",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudwatch SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-cognito",
+      "source": "./plugins/amazon-cognito",
+      "description": "Integrate and consume the APIMatic-generated Amazon Cognito SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-connect",
+      "source": "./plugins/amazon-connect",
+      "description": "Integrate and consume the APIMatic-generated Amazon Connect SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-datazone",
+      "source": "./plugins/amazon-datazone",
+      "description": "Integrate and consume the APIMatic-generated Amazon Datazone SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-ec2",
+      "source": "./plugins/amazon-ec2",
+      "description": "Integrate and consume the APIMatic-generated Amazon Ec2 SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-healthimaging",
+      "source": "./plugins/amazon-healthimaging",
+      "description": "Integrate and consume the APIMatic-generated Amazon Healthimaging SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-healthomics",
+      "source": "./plugins/amazon-healthomics",
+      "description": "Integrate and consume the APIMatic-generated Amazon Healthomics SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iam",
+      "source": "./plugins/amazon-iam",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iam SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iam-access-analyzer",
+      "source": "./plugins/amazon-iam-access-analyzer",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iam Access Analyzer SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iam-identity-center",
+      "source": "./plugins/amazon-iam-identity-center",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iam Identity Center SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-incident-manager",
+      "source": "./plugins/amazon-incident-manager",
+      "description": "Integrate and consume the APIMatic-generated Amazon Incident Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-inspector",
+      "source": "./plugins/amazon-inspector",
+      "description": "Integrate and consume the APIMatic-generated Amazon Inspector SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-interactive-video-service",
+      "source": "./plugins/amazon-interactive-video-service",
+      "description": "Integrate and consume the APIMatic-generated Amazon Interactive Video Service SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-core",
+      "source": "./plugins/amazon-iot-core",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Core SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-device-defender",
+      "source": "./plugins/amazon-iot-device-defender",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Device Defender SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-device-management",
+      "source": "./plugins/amazon-iot-device-management",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Device Management SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-fleetwise",
+      "source": "./plugins/amazon-iot-fleetwise",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Fleetwise SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-greengrass",
+      "source": "./plugins/amazon-iot-greengrass",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Greengrass SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-sitewise",
+      "source": "./plugins/amazon-iot-sitewise",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Sitewise SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-iot-twinmaker",
+      "source": "./plugins/amazon-iot-twinmaker",
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Twinmaker SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-kendra",
+      "source": "./plugins/amazon-kendra",
+      "description": "Integrate and consume the APIMatic-generated Amazon Kendra SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-keyspaces",
+      "source": "./plugins/amazon-keyspaces",
+      "description": "Integrate and consume the APIMatic-generated Amazon Keyspaces SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-kinesis-firehose",
+      "source": "./plugins/amazon-kinesis-firehose",
+      "description": "Integrate and consume the APIMatic-generated Amazon Kinesis Firehose SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

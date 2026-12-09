@@ -1,0 +1,10 @@
+{
+  "name": "amazon-ec2",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Ec2 SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Ec2",
+    "developerName": "APIMatic"
+  }
+}

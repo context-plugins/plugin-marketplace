@@ -15,7 +15,7 @@ Coding agents hallucinate APIs. They are trained on public code and documentatio
 outdated — and have no awareness of the API version you are actually on, the current SDK, or the
 integration workflow the SDK author recommends.
 
-This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->111<!-- END:PLUGIN_COUNT --> plugins**, one per
+This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->135<!-- END:PLUGIN_COUNT --> plugins**, one per
 API, that give your agent authoritative, version-aware, SDK-native context at the moment it's
 needed. Every plugin is generated from the API's definition and its APIMatic-generated SDKs, so the
 agent is grounded in the real SDK contract instead of guessing from memory.
@@ -73,7 +73,7 @@ Then run `/reload-plugins`, or start a new `claude` session.
 
 ## Available plugins
 
-<!-- BEGIN:PLUGIN_COUNT -->111<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+<!-- BEGIN:PLUGIN_COUNT -->135<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 The **Languages** column is the set of SDK languages that plugin ships skills for.
 
 <!-- This table is generated from plugins/ by .github/scripts/sync_marketplace.py. Do not edit by
@@ -113,6 +113,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-aurora`](plugins/amazon-aurora/) | Amazon Aurora | .NET, TS, Python |
 | [`amazon-aurora-dsql`](plugins/amazon-aurora-dsql/) | Amazon Aurora Dsql | .NET, TS, Python |
 | [`amazon-b2b-data-interchange`](plugins/amazon-b2b-data-interchange/) | Amazon B2b Data Interchange | .NET, TS, Python |
+| [`amazon-billing-and-cost-management`](plugins/amazon-billing-and-cost-management/) | Amazon Billing And Cost Management | .NET, TS, Python |
 | [`amazon-certificate-manager`](plugins/amazon-certificate-manager/) | Amazon Certificate Manager | .NET, TS, Python |
 | [`amazon-clean-rooms`](plugins/amazon-clean-rooms/) | Amazon Clean Rooms | .NET, TS, Python |
 | [`amazon-cloud-map`](plugins/amazon-cloud-map/) | Amazon Cloud Map | .NET, TS, Python |
@@ -122,20 +123,24 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-cloudhsm`](plugins/amazon-cloudhsm/) | Amazon Cloudhsm | .NET, TS, Python |
 | [`amazon-cloudsearch`](plugins/amazon-cloudsearch/) | Amazon Cloudsearch | .NET, TS, Python |
 | [`amazon-cloudtrail`](plugins/amazon-cloudtrail/) | Amazon Cloudtrail | .NET, TS, Python |
+| [`amazon-cloudwatch`](plugins/amazon-cloudwatch/) | Amazon Cloudwatch | .NET, TS, Python |
 | [`amazon-codeartifact`](plugins/amazon-codeartifact/) | Amazon Codeartifact | .NET, TS, Python |
 | [`amazon-codecatalyst`](plugins/amazon-codecatalyst/) | Amazon Codecatalyst | .NET, TS, Python |
 | [`amazon-codecommit`](plugins/amazon-codecommit/) | Amazon Codecommit | .NET, TS, Python |
 | [`amazon-codedeploy`](plugins/amazon-codedeploy/) | Amazon Codedeploy | .NET, TS, Python |
 | [`amazon-codeguru-profiler`](plugins/amazon-codeguru-profiler/) | Amazon Codeguru Profiler | .NET, TS, Python |
 | [`amazon-codepipeline`](plugins/amazon-codepipeline/) | Amazon Codepipeline | .NET, TS, Python |
+| [`amazon-cognito`](plugins/amazon-cognito/) | Amazon Cognito | .NET, TS, Python |
 | [`amazon-comprehend`](plugins/amazon-comprehend/) | Amazon Comprehend | .NET, TS, Python |
 | [`amazon-compute-optimizer`](plugins/amazon-compute-optimizer/) | Amazon Compute Optimizer | .NET, TS, Python |
 | [`amazon-config`](plugins/amazon-config/) | Amazon Config | .NET, TS, Python |
+| [`amazon-connect`](plugins/amazon-connect/) | Amazon Connect | .NET, TS, Python |
 | [`amazon-control-tower`](plugins/amazon-control-tower/) | Amazon Control Tower | .NET, TS, Python |
 | [`amazon-data-exchange`](plugins/amazon-data-exchange/) | Amazon Data Exchange | .NET, TS, Python |
 | [`amazon-data-lifecycle-manager`](plugins/amazon-data-lifecycle-manager/) | Amazon Data Lifecycle Manager | .NET, TS, Python |
 | [`amazon-data-pipeline`](plugins/amazon-data-pipeline/) | Amazon Data Pipeline | .NET, TS, Python |
 | [`amazon-datasync`](plugins/amazon-datasync/) | Amazon Datasync | .NET, TS, Python |
+| [`amazon-datazone`](plugins/amazon-datazone/) | Amazon Datazone | .NET, TS, Python |
 | [`amazon-deadline-cloud`](plugins/amazon-deadline-cloud/) | Amazon Deadline Cloud | .NET, TS, Python |
 | [`amazon-detective`](plugins/amazon-detective/) | Amazon Detective | .NET, TS, Python |
 | [`amazon-device-farm`](plugins/amazon-device-farm/) | Amazon Device Farm | .NET, TS, Python |
@@ -146,6 +151,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-documentdb`](plugins/amazon-documentdb/) | Amazon Documentdb | .NET, TS, Python |
 | [`amazon-dynamodb`](plugins/amazon-dynamodb/) | Amazon Dynamodb | .NET, TS, Python |
 | [`amazon-ebs`](plugins/amazon-ebs/) | Amazon Ebs | .NET, TS, Python |
+| [`amazon-ec2`](plugins/amazon-ec2/) | Amazon Ec2 | .NET, TS, Python |
 | [`amazon-ec2-auto-scaling`](plugins/amazon-ec2-auto-scaling/) | Amazon Ec2 Auto Scaling | .NET, TS, Python |
 | [`amazon-ec2-image-builder`](plugins/amazon-ec2-image-builder/) | Amazon Ec2 Image Builder | .NET, TS, Python |
 | [`amazon-ecr`](plugins/amazon-ecr/) | Amazon Ecr | .NET, TS, Python |
@@ -170,6 +176,24 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-ground-station`](plugins/amazon-ground-station/) | Amazon Ground Station | .NET, TS, Python |
 | [`amazon-guardduty`](plugins/amazon-guardduty/) | Amazon Guardduty | .NET, TS, Python |
 | [`amazon-health-dashboard`](plugins/amazon-health-dashboard/) | Amazon Health Dashboard | .NET, TS, Python |
+| [`amazon-healthimaging`](plugins/amazon-healthimaging/) | Amazon Healthimaging | .NET, TS, Python |
+| [`amazon-healthomics`](plugins/amazon-healthomics/) | Amazon Healthomics | .NET, TS, Python |
+| [`amazon-iam`](plugins/amazon-iam/) | Amazon Iam | .NET, TS, Python |
+| [`amazon-iam-access-analyzer`](plugins/amazon-iam-access-analyzer/) | Amazon Iam Access Analyzer | .NET, TS, Python |
+| [`amazon-iam-identity-center`](plugins/amazon-iam-identity-center/) | Amazon Iam Identity Center | .NET, TS, Python |
+| [`amazon-incident-manager`](plugins/amazon-incident-manager/) | Amazon Incident Manager | .NET, TS, Python |
+| [`amazon-inspector`](plugins/amazon-inspector/) | Amazon Inspector | .NET, TS, Python |
+| [`amazon-interactive-video-service`](plugins/amazon-interactive-video-service/) | Amazon Interactive Video Service | .NET, TS, Python |
+| [`amazon-iot-core`](plugins/amazon-iot-core/) | Amazon Iot Core | .NET, TS, Python |
+| [`amazon-iot-device-defender`](plugins/amazon-iot-device-defender/) | Amazon Iot Device Defender | .NET, TS, Python |
+| [`amazon-iot-device-management`](plugins/amazon-iot-device-management/) | Amazon Iot Device Management | .NET, TS, Python |
+| [`amazon-iot-fleetwise`](plugins/amazon-iot-fleetwise/) | Amazon Iot Fleetwise | .NET, TS, Python |
+| [`amazon-iot-greengrass`](plugins/amazon-iot-greengrass/) | Amazon Iot Greengrass | .NET, TS, Python |
+| [`amazon-iot-sitewise`](plugins/amazon-iot-sitewise/) | Amazon Iot Sitewise | .NET, TS, Python |
+| [`amazon-iot-twinmaker`](plugins/amazon-iot-twinmaker/) | Amazon Iot Twinmaker | .NET, TS, Python |
+| [`amazon-kendra`](plugins/amazon-kendra/) | Amazon Kendra | .NET, TS, Python |
+| [`amazon-keyspaces`](plugins/amazon-keyspaces/) | Amazon Keyspaces | .NET, TS, Python |
+| [`amazon-kinesis-firehose`](plugins/amazon-kinesis-firehose/) | Amazon Kinesis Firehose | .NET, TS, Python |
 | [`aws-api-gateway`](plugins/aws-api-gateway/) | Aws Api Gateway | .NET, TS, Python |
 | [`binance`](plugins/binance/) | Binance | .NET, TS, Python |
 | [`browser-use`](plugins/browser-use/) | Browser Use | .NET, TS, Python |
@@ -216,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->333<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,616<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->405<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,408<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

@@ -681,6 +681,11 @@
       "name": "amazon-kinesis-firehose",
       "source": "./plugins/amazon-kinesis-firehose",
       "description": "Integrate and consume the APIMatic-generated Amazon Kinesis Firehose SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-kinesis-video-streams",
+      "source": "./plugins/amazon-kinesis-video-streams",
+      "description": "Integrate and consume the APIMatic-generated Amazon Kinesis Video Streams SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

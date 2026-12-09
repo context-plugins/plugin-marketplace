@@ -1,0 +1,10 @@
+{
+  "name": "cloro",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Cloro Dev SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Cloro",
+    "developerName": "APIMatic"
+  }
+}

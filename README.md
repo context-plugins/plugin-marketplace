@@ -172,7 +172,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-health-dashboard`](plugins/amazon-health-dashboard/) | Amazon Health Dashboard | .NET, TS, Python |
 | [`aws-api-gateway`](plugins/aws-api-gateway/) | Aws Api Gateway | .NET, TS, Python |
 | [`binance`](plugins/binance/) | Binance | .NET, TS, Python |
-| [`browser-use`](plugins/browser-use/) | Browser Use | TS |
+| [`browser-use`](plugins/browser-use/) | Browser Use | .NET, TS, Python |
 | [`browserstack`](plugins/browserstack/) | Browserstack | .NET, TS, Python |
 | [`carsxe`](plugins/carsxe/) | Carsxe | .NET, TS, Python |
 | [`coingecko`](plugins/coingecko/) | Coin Gecko | .NET, TS, Python |
@@ -213,7 +213,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->322<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,495<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->324<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->3,517<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

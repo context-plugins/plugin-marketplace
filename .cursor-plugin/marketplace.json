@@ -520,7 +520,7 @@
     {
       "name": "browser-use",
       "source": "./plugins/browser-use",
-      "description": "Integrate and consume the APIMatic-generated Browser Use SDK — bundled skills for TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Browser Use SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "browserstack",

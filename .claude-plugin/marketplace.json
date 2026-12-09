@@ -696,6 +696,11 @@
       "name": "amazon-lake-formation",
       "source": "./plugins/amazon-lake-formation",
       "description": "Integrate and consume the APIMatic-generated Amazon Lake Formation SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-lex",
+      "source": "./plugins/amazon-lex",
+      "description": "Integrate and consume the APIMatic-generated Amazon Lex SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -721,6 +721,11 @@
       "name": "amazon-macie",
       "source": "./plugins/amazon-macie",
       "description": "Integrate and consume the APIMatic-generated Amazon Macie SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-mainframe-modernization",
+      "source": "./plugins/amazon-mainframe-modernization",
+      "description": "Integrate and consume the APIMatic-generated Amazon Mainframe Modernization SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

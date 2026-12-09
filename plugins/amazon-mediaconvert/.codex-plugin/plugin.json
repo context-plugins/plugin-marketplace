@@ -1,0 +1,10 @@
+{
+  "name": "amazon-mediaconvert",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Mediaconvert SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Mediaconvert",
+    "developerName": "APIMatic"
+  }
+}

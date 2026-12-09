@@ -15,7 +15,7 @@ Coding agents hallucinate APIs. They are trained on public code and documentatio
 outdated — and have no awareness of the API version you are actually on, the current SDK, or the
 integration workflow the SDK author recommends.
 
-This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->135<!-- END:PLUGIN_COUNT --> plugins**, one per
+This repository is the **`context-plugins` marketplace**: a collection of **<!-- BEGIN:PLUGIN_COUNT -->160<!-- END:PLUGIN_COUNT --> plugins**, one per
 API, that give your agent authoritative, version-aware, SDK-native context at the moment it's
 needed. Every plugin is generated from the API's definition and its APIMatic-generated SDKs, so the
 agent is grounded in the real SDK contract instead of guessing from memory.
@@ -73,7 +73,7 @@ Then run `/reload-plugins`, or start a new `claude` session.
 
 ## Available plugins
 
-<!-- BEGIN:PLUGIN_COUNT -->135<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+<!-- BEGIN:PLUGIN_COUNT -->160<!-- END:PLUGIN_COUNT --> plugins, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 The **Languages** column is the set of SDK languages that plugin ships skills for.
 
 <!-- This table is generated from plugins/ by .github/scripts/sync_marketplace.py. Do not edit by
@@ -194,6 +194,31 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-kendra`](plugins/amazon-kendra/) | Amazon Kendra | .NET, TS, Python |
 | [`amazon-keyspaces`](plugins/amazon-keyspaces/) | Amazon Keyspaces | .NET, TS, Python |
 | [`amazon-kinesis-firehose`](plugins/amazon-kinesis-firehose/) | Amazon Kinesis Firehose | .NET, TS, Python |
+| [`amazon-kinesis-video-streams`](plugins/amazon-kinesis-video-streams/) | Amazon Kinesis Video Streams | .NET, TS, Python |
+| [`amazon-kms`](plugins/amazon-kms/) | Amazon Kms | .NET, TS, Python |
+| [`amazon-lake-formation`](plugins/amazon-lake-formation/) | Amazon Lake Formation | .NET, TS, Python |
+| [`amazon-lex`](plugins/amazon-lex/) | Amazon Lex | .NET, TS, Python |
+| [`amazon-license-manager`](plugins/amazon-license-manager/) | Amazon License Manager | .NET, TS, Python |
+| [`amazon-lightsail`](plugins/amazon-lightsail/) | Amazon Lightsail | .NET, TS, Python |
+| [`amazon-location-service`](plugins/amazon-location-service/) | Amazon Location Service | .NET, TS, Python |
+| [`amazon-macie`](plugins/amazon-macie/) | Amazon Macie | .NET, TS, Python |
+| [`amazon-mainframe-modernization`](plugins/amazon-mainframe-modernization/) | Amazon Mainframe Modernization | .NET, TS, Python |
+| [`amazon-managed-apache-flink`](plugins/amazon-managed-apache-flink/) | Amazon Managed Apache Flink | .NET, TS, Python |
+| [`amazon-managed-blockchain`](plugins/amazon-managed-blockchain/) | Amazon Managed Blockchain | .NET, TS, Python |
+| [`amazon-managed-grafana`](plugins/amazon-managed-grafana/) | Amazon Managed Grafana | .NET, TS, Python |
+| [`amazon-managed-prometheus`](plugins/amazon-managed-prometheus/) | Amazon Managed Prometheus | .NET, TS, Python |
+| [`amazon-mediaconnect`](plugins/amazon-mediaconnect/) | Amazon Mediaconnect | .NET, TS, Python |
+| [`amazon-mediaconvert`](plugins/amazon-mediaconvert/) | Amazon Mediaconvert | .NET, TS, Python |
+| [`amazon-medialive`](plugins/amazon-medialive/) | Amazon Medialive | .NET, TS, Python |
+| [`amazon-mediapackage`](plugins/amazon-mediapackage/) | Amazon Mediapackage | .NET, TS, Python |
+| [`amazon-mediatailor`](plugins/amazon-mediatailor/) | Amazon Mediatailor | .NET, TS, Python |
+| [`amazon-msk`](plugins/amazon-msk/) | Amazon Msk | .NET, TS, Python |
+| [`amazon-neptune`](plugins/amazon-neptune/) | Amazon Neptune | .NET, TS, Python |
+| [`amazon-network-firewall`](plugins/amazon-network-firewall/) | Amazon Network Firewall | .NET, TS, Python |
+| [`amazon-opensearch`](plugins/amazon-opensearch/) | Amazon Opensearch | .NET, TS, Python |
+| [`amazon-organizations`](plugins/amazon-organizations/) | Amazon Organizations | .NET, TS, Python |
+| [`amazon-outposts`](plugins/amazon-outposts/) | Amazon Outposts | .NET, TS, Python |
+| [`amazon-parallel-computing-service`](plugins/amazon-parallel-computing-service/) | Amazon Parallel Computing Service | .NET, TS, Python |
 | [`aws-api-gateway`](plugins/aws-api-gateway/) | Aws Api Gateway | .NET, TS, Python |
 | [`binance`](plugins/binance/) | Binance | .NET, TS, Python |
 | [`browser-use`](plugins/browser-use/) | Browser Use | .NET, TS, Python |
@@ -240,7 +265,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->405<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,408<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->480<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->5,233<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

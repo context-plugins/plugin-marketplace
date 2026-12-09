@@ -506,6 +506,11 @@
       "name": "amazon-health-dashboard",
       "source": "./plugins/amazon-health-dashboard",
       "description": "Integrate and consume the APIMatic-generated Amazon Health Dashboard SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "serpapi",
+      "source": "./plugins/serpapi",
+      "description": "Integrate and consume the APIMatic-generated Serpapi SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

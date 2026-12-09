@@ -1,0 +1,10 @@
+{
+  "name": "serpapi",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Serpapi SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Serpapi",
+    "developerName": "APIMatic"
+  }
+}

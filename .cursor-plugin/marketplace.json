@@ -531,6 +531,11 @@
       "name": "carsxe",
       "source": "./plugins/carsxe",
       "description": "Integrate and consume the APIMatic-generated Carsxe SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "compabase",
+      "source": "./plugins/compabase",
+      "description": "Integrate and consume the APIMatic-generated Compabase SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

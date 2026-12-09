@@ -1,0 +1,10 @@
+{
+  "name": "compabase",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Compabase SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Compabase",
+    "developerName": "APIMatic"
+  }
+}

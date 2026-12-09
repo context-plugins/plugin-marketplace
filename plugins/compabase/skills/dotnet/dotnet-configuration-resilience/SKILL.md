@@ -53,96 +53,102 @@ client to change environment.
 
 ## Retries
 
-`RetryOptions` (built on Polly) is set on the options class via `options.Retry`. Defaults:
+`RetryOptions` (`{RootNamespace}.Core.Configuration`) is set on the options class via `options.Retry`; the
+per-attempt timeout is its own option, `options.Timeout`. Defaults:
 
 | Setting | Default |
 | --- | --- |
-| `StatusCodesToRetry` | `408, 429, 500, 502, 503, 504` |
-| `HttpMethodsToRetry` | `GET, HEAD, PUT, OPTIONS` — gates every transient retry trigger, not the OAuth2 `401` re-send (Notes) |
-| `MaxRetries` | `3` |
-| `Delay` | `1s` |
-| `BackOffFactor` | `2` |
-| `UseExponentialBackoff` | `true` |
-| `MaxJitter` | `500ms` |
+| `Retry.StatusCodesToRetry` | `408, 425, 429, 500, 502, 503, 504` |
+| `Retry.IdempotentMethods` | `GET, HEAD, PUT, DELETE, OPTIONS` — gates every retry trigger except `408`, `425`, `429` and `503` (Notes) |
+| `Retry.MaxRetries` | `3` |
+| `Retry.Delay` | `1s` |
+| `Retry.BackoffFactor` | `2` (a `double`; `1` keeps the wait constant) |
+| `Retry.MaxJitter` | `500ms` |
 | `Timeout` | `100s` (**per attempt**) — **too long for any interactive path; set it explicitly** |
-| `OnRetry` | `null` |
 
-**Worst case on the defaults:** up to 4 attempts × `100s` + `1s + 2s + 4s` of backoff ≈ **407s** on a
-retryable verb (`GET`/`HEAD`/`PUT`/`OPTIONS`) — whether the provider hangs (the per-attempt timeout is itself
-retried) or fails retryably — and up to ≈ **9.7 minutes** (`4 × 100s + 3 × 60s`) if every attempt returns a
-large `Retry-After`. Any other verb gets one attempt, ≤ **100s** — two when an OAuth2 `401` is re-sent
-(Notes). The request, a pooled connection and your caller are held open for that whole window, so choose
-every value in this table deliberately; `Timeout` has no safe default for a request-path call.
+**Worst case on the defaults:** up to 4 attempts × `100s` + `1s + 2s + 4s` of backoff ≈ **407s** — on an
+idempotent method whether the provider hangs (a timed-out attempt is itself retried) or fails retryably, and on
+any method when it keeps answering `408`, `425`, `429` or `503` just under the timeout — and up to ≈
+**9.7 minutes** (`4 × 100s + 3 × 60s`) if every attempt returns a large `Retry-After`. An OAuth2 `401` re-send
+adds one more attempt (Notes), and every OAuth2 token request the call triggers adds its own bound on top: each
+is a call of its own under the client's `Timeout` and retries, and a call can trigger more than one (the first
+fetch, and another after a `401`). The request, a pooled connection and your caller are held open for that whole
+window, so choose every value in this table deliberately; `Timeout` has no safe default for a request-path call.
 
-Customize — always by `with` on `Default()`: every `RetryOptions` member is `required`, so a partial
-`new RetryOptions { MaxRetries = 5 }` does not compile:
+Customize with an object initializer — every member has a default, so set only what you change:
 
 ```csharp
 using {RootNamespace}.Core.Configuration;
 
-options.Retry = RetryOptions.Default() with
-{
-    MaxRetries = 5,
-    Timeout = TimeSpan.FromSeconds(30),
-    OnRetry = attempt => Console.WriteLine(
-        $"retry #{attempt.AttemptNumber} after {attempt.Delay}")
-};
+options.Timeout = TimeSpan.FromSeconds(30);                                          // per attempt
+options.Retry = new RetryOptions { MaxRetries = 5, Delay = TimeSpan.FromSeconds(2) };
 ```
 
 Notes:
-- The *n*th retry waits `Delay * BackOffFactor^(n-1) + random(0, MaxJitter)` — so the 1st retry waits
-  `Delay` (1s), the 2nd `Delay * BackOffFactor` (2s), and so on. Set `UseExponentialBackoff = false` for a
-  constant `Delay` between attempts.
-- **`HttpMethodsToRetry` gates every transient trigger** — status, transport fault and timeout alike. With
-  the defaults a `POST`/`PATCH`/`DELETE` is **never** resent on any of them: not on a `503`, not on a
-  connection reset, not on a timeout — which keeps a non-idempotent write from executing twice. The one
-  exception is the OAuth2 `401` re-send in the next note, which this list does not gate. Adding a verb removes
-  that protection for **every** operation using it — read *Making a write safe under retries* below first.
-- **An OAuth2 `401` is re-sent once, on any verb.** A call authenticated by an OAuth2 scheme (alone or in an
-  AND/OR group) that gets a `401` drops the cached token, fetches a new one and is re-sent once — whatever
-  `HttpMethodsToRetry`, `MaxRetries` or `RetryOptions.Disabled()` say. A request whose body cannot be
-  replayed (a binary body, a multipart form with a binary part) is not re-sent: its `401` reaches you, and
-  the next call fetches a fresh token. A static credential's `401` is never re-sent.
-- **On an eligible verb three things trigger a retry:** an `HttpRequestException` (connection reset, DNS
-  failure, dropped socket), the SDK's **own per-attempt `Timeout` firing**, and a status in
-  `StatusCodesToRetry`. A `TaskCanceledException` — from your own `CancellationToken`, or from
-  `HttpClient.Timeout` — is **not** retried and ends the call where it fires.
-- **What reaches your `catch`:** an exhausted per-attempt `Timeout` as `SdkTimeoutException` (`Timeout` is
-  the window that elapsed), a connection reset, DNS failure or dropped socket as `SdkConnectionException`;
-  the raw exception is the `InnerException`, never what you catch. Your own cancellation surfaces unwrapped,
-  as `OperationCanceledException` / `TaskCanceledException`. See **dotnet-error-handling** for the family
-  and its messages.
-- **`Retry-After` overrides the computed backoff.** If the failing response carries a `Retry-After` header
-  (delta-seconds or an HTTP date) that value is used as the delay instead of
-  `Delay × BackOffFactor^n + jitter`. Both paths are then clamped to a hard **60s** ceiling that is not
-  configurable — a provider asking for a 10-minute pause gets 60s, and a large `BackOffFactor` cannot push a
+- The *n*th retry waits `Delay × BackoffFactor^(n-1) + random(0, MaxJitter)` — so the 1st retry waits
+  `Delay` (1s), the 2nd `Delay × BackoffFactor` (2s), and so on. `BackoffFactor = 1` keeps a constant `Delay`
+  between attempts.
+- **Which failure retries on which method.** Only a status in `StatusCodesToRetry` is retried. `408`, `425`,
+  `429` and `503` are retried on **every** method, `POST` and `PATCH` included: with them the server says it
+  did not process the request. Every other listed status, a transport failure (`HttpRequestException`:
+  connection reset, DNS failure, dropped socket) and a timed-out attempt are retried only on a method in
+  `IdempotentMethods`, because the server may already have acted. So with the defaults a `POST`/`PATCH` is
+  never resent on a `500`, a connection reset or a timeout, and is resent on a `503`. Adding a method to
+  `IdempotentMethods` removes that protection for **every** operation using it — read *Making a write safe
+  under retries* below first.
+- **An OAuth2 `401` is re-sent once, on any method.** A call authenticated by an OAuth2 scheme (alone or in an
+  AND/OR group) that gets a `401` drops the cached token, fetches a new one and is re-sent once, without a
+  delay — whatever `IdempotentMethods`, `MaxRetries`, `RetryOptions.Disabled()` or a per-call `MaxRetries` of
+  0 say. It does not spend a retry, so one call sends at most `MaxRetries + 2` requests. A static credential's
+  `401` is never re-sent.
+- **Some requests are never sent twice:** one whose body cannot be replayed — a binary body, or a multipart
+  form with a binary part. No retry, no `401` re-send: its `401` reaches you, and the next call fetches a fresh
+  token. They still get the per-attempt `Timeout`. JSON, form-url-encoded, other multipart and empty-body
+  requests follow the method rule.
+- **Nothing else retries.** Your own `CancellationToken`, and an exception from a hook, a credential provider,
+  an OAuth2 token request or a `DelegatingHandler` (any type but `HttpRequestException`), end the call where
+  they fire.
+- **What reaches your `catch`:** an exhausted per-attempt timeout as `SdkTimeoutException` (`Timeout` is the
+  window that elapsed), a connection reset, DNS failure or dropped socket as `SdkConnectionException`; the raw
+  exception is the `InnerException`, never what you catch. Your own cancellation surfaces unwrapped, as
+  `OperationCanceledException` / `TaskCanceledException`. See **dotnet-error-handling** for the family and
+  its messages.
+- **`Retry-After` overrides the computed backoff.** If the failing response carries a positive `Retry-After`
+  (delta-seconds or an HTTP date), that value is used as the delay instead of the computed backoff above.
+  Both paths are then clamped to a hard **60s** ceiling that is not
+  configurable — a provider asking for a 10-minute pause gets 60s, and a large `BackoffFactor` cannot push a
   single delay past a minute.
-- **Some requests never retry:** one whose binary body is present, or a multipart form with a binary part.
-  They still get the per-attempt `Timeout`. JSON, form-url-encoded, other multipart and empty-body requests
-  follow the verb rule.
-- `Timeout` is nullable: `null` disables the per-attempt timeout. To cap a whole call, use a
-  `CancellationToken` (*Bounding a call* below).
-- `OnRetry`'s `RetryAttempt` also carries `Reason` — `RetryReason.Status(HttpStatusCode)` or
-  `RetryReason.Failure(Exception)` — log it to record *why* each retry fired. The per-attempt `Timeout`
-  firing arrives as `RetryReason.Failure(TimeoutRejectedException)` and a dropped connection as
-  `RetryReason.Failure(HttpRequestException)`, so switch on the exception type to tell them apart.
+- **A bad value fails at construction.** A negative `MaxRetries`, `Delay` or `MaxJitter`, a `BackoffFactor`
+  below 1, or a zero or negative `Timeout` or `StreamReadTimeout` throws `ArgumentOutOfRangeException` naming
+  the option when the client is constructed. `Timeout.InfiniteTimeSpan` disables the per-attempt timeout; to
+  cap a whole call, use a `CancellationToken` (*Bounding a call* below).
+- **Per call:** `new RequestOptions { MaxRetries = 0, Timeout = TimeSpan.FromSeconds(5) }`
+  (`{RootNamespace}.Core`), passed as the `requestOptions` argument, replaces either value for that one call —
+  on a paginated operation, for every page. An OAuth2 token request the call triggers keeps the client's values.
+- **Observing retries:** there is no retry callback. Each retry is logged as a `Warning` before its wait, event
+  1006 (`HttpRetrying`), with `Method`, `Url`, `Delay`, `Retry`, `MaxRetries` and `Reason` (the status, or
+  `SdkConnectionException`/`SdkTimeoutException` with the exception attached) as structured values; the OAuth2
+  `401` re-send logs its own event 1008. Hooks run once per attempt, so `OnResponse` sees each response that
+  led to a retry.
 
 ### Making a write safe under retries
 
-**Start from what the defaults already give you:** the SDK never resends a `POST`, `PATCH` or `DELETE` on a
-transient failure (see Notes). Three gaps remain:
+**Start from what the defaults already give you:** the SDK does not resend a `POST` or `PATCH` on a `500`, a
+transport failure or a timeout (see Notes). Four gaps remain:
 
-- **An OAuth2 `401` is re-sent on every verb.** That write reaches the provider twice. A `401` usually means
+- **`408`, `425`, `429` and `503` are resent on every method.** The SDK takes the status at its word: a
+  provider or a proxy that answers one of them after acting has the write twice.
+- **An OAuth2 `401` is re-sent on every method.** That write reaches the provider twice. A `401` usually means
   the provider did nothing, but a guard or a test that counts sends sees two.
-- **`PUT` *is* in the default list.** Your provider's `PUT` may still carry a per-call side effect — an audit
-  row, an outbound webhook, a metered charge — that a resend duplicates.
+- **`PUT` and `DELETE` *are* in the default list.** Your provider's `PUT` or `DELETE` may still carry a
+  per-call side effect — an audit row, an outbound webhook, a metered charge — that a resend duplicates.
 - **"The SDK did not resend it" is not "the write did not happen."** A transport failure on a write leaves
   the outcome *unknown*: the bytes may have reached the provider before the socket died. No retry setting
   solves that — see *A write whose outcome is unknown*.
 
-**Retries can be turned off per client.** `RetryOptions.Disabled()` is `Default() with { MaxRetries = 0 }`;
-it keeps the per-attempt `Timeout`. The pipeline is built in the client constructor, so this is a
-per-**client** choice, not a per-call one.
+**Retries can be turned off per client or per call.** `RetryOptions.Disabled()` is
+`new RetryOptions { MaxRetries = 0 }`, and `new RequestOptions { MaxRetries = 0 }` does the same for one call.
+Both keep the per-attempt `Timeout` and the OAuth2 `401` re-send.
 
 **Decide which requirement you are meeting before you pick a remedy — they are not interchangeable:**
 
@@ -150,10 +156,10 @@ per-**client** choice, not a per-call one.
   anything counts sends — a side effect the provider records per call, an audit trail, a test asserting
   exactly one upstream write — these do not satisfy it, and nothing about the code will look wrong.
 - *"At most one write may reach the provider"* → option 4. It is the only one that holds the count at one
-  **regardless of configuration**. Two others hold it at one *today* for transient failures, each with its
-  own way of quietly stopping: the default `HttpMethodsToRetry` holds until someone widens the list, and
-  option 3 holds until someone re-enables retries on that client. Neither failure announces itself, and
-  neither stops the OAuth2 `401` re-send.
+  **regardless of configuration**. Option 3 holds it at one *today* for transient failures, and stops quietly
+  when someone re-enables retries on that client or drops the per-call `MaxRetries`; it never stops the
+  OAuth2 `401` re-send. The method list holds nothing at one: the four statuses above are resent on any
+  method.
 
 The four, **weakest guarantee first** — so do not read the numbering as a recommendation order:
 
@@ -171,17 +177,19 @@ The four, **weakest guarantee first** — so do not read the numbering as a reco
    ⚠ **Every non-GET call sends an `Idempotency-Key` header.** Unless the method fills it from the record
    (`new HeaderParam("Idempotency-Key", request.X)`), its value is `Guid.NewGuid()`: stable across the SDK's
    own retries, new on every call you make — so it cannot deduplicate a caller-level retry — and inert
-   unless the provider documents that header. It can sit beside a real `IdempotencyKey` form field under a
-   near-identical name; only the record member counts. Seeing the header on the wire or in a log is not
-   evidence that idempotency is handled: treat it as absent until the provider documents that header name
-   and a record member feeds it.
+   unless the provider documents that header. When it does, adding `HttpMethod.Post` to `IdempotentMethods`
+   lets the SDK resend a `POST` safely; that still leaves every caller-level retry unguarded. It can sit
+   beside a real `IdempotencyKey` form field under a near-identical name; only the record member counts
+   across calls. Seeing the header on the wire or in a log is not evidence that idempotency is handled:
+   treat it as absent until the provider documents that header name.
 2. **Reconcile after a failure** — on a transport failure on a write, re-read provider state to establish
    what actually happened instead of assuming nothing did. (Same reflex as an unreadable write response —
    see `dotnet-error-handling`.) Detects a duplicate; does not prevent one. How: see *A write whose outcome
    is unknown* below.
-3. **A separate client for writes**, built with `Retry = RetryOptions.Disabled()`. Removes the transient
-   resends while keeping the per-attempt `Timeout`; the OAuth2 `401` re-send stays (Notes). Worth doing when you have widened `HttpMethodsToRetry`
-   for the read path and need the write path held at one send regardless.
+3. **Retries off for the write** — `new RequestOptions { MaxRetries = 0 }` on the write call, or a separate
+   client for writes built with `Retry = RetryOptions.Disabled()`. Removes the transient resends while
+   keeping the per-attempt `Timeout`; the OAuth2 `401` re-send stays (Notes). Prefer the per-call form on
+   one write; a separate client is worth it when every write must be held at one send.
 4. **A `DelegatingHandler` that refuses a re-send it did not authorise** — the only option that holds the
    count at one no matter how the client is configured, because a blocked attempt never reaches the
    network. Reach for this whenever a
@@ -261,36 +269,36 @@ limitation does not change that.
 ## Bounding a call — the three layers, and which one is a total
 
 There are three places a bound can live, and **two of the three are per-attempt**: the two knobs named
-"Timeout" are neither of them a call budget — though one comes closer than it looks (below):
+"Timeout" are neither of them a call budget:
 
 | Layer | Scope | Default | Bounds a whole call? |
 | --- | --- | --- | --- |
-| `options.Retry.Timeout` | one attempt | `100s` | **No** — and on a retryable verb its own expiry is retried |
-| `HttpClient.Timeout` | one attempt | `100s` | **No** — same; see below |
+| `options.Timeout` (or `RequestOptions.Timeout` for one call) | one attempt | `100s` | **No** — on an idempotent method its own expiry is retried |
+| `HttpClient.Timeout` | one attempt | `100s` on a client you construct; infinite under `Add{Api}Client` | **No** — same |
 | `CancellationToken` you pass to the call | the whole call | none | **Yes** — the only one |
 
-Both per-attempt timeouts stop when the response headers arrive; reading the body after that is bounded
-only by your `CancellationToken` (on an event stream, also by `StreamReadTimeout`, below).
+**An attempt's window runs until the whole response is received, body included.** A response that stalls
+part-way is a timed-out attempt. The exceptions are a binary download and an event stream: their window
+stops when the headers arrive, after which an event stream's wait for each event is bounded by
+`StreamReadTimeout` (below). Nothing the SDK sets bounds a download's body: the call's token is not tied to
+the returned stream, so pass a token to your own reads, or dispose the `BinaryContent`.
 
-**`HttpClient.Timeout` also applies per attempt** — every retry gets a fresh full window.
+**What runs outside the window is not timed at all:** your credential providers and your hooks. A slow
+provider or hook is never reported as a timeout; only your `CancellationToken` bounds them. An OAuth2 token
+request is not one of them: it is a request of its own, under the client's `Timeout` and retries (Notes).
 
-**On a retryable verb only one of the two per-attempt timeouts ends the call.** `options.Retry.Timeout`
-firing is retried (the ≈407s case); `HttpClient.Timeout` firing is not — it ends the call the first time, on
-any verb — so a `10s` value bounds the wait for the response headers at ≈10s, though a provider failing
-*retryably* just under it on every attempt still costs ≈ `4 × 10s + 7s ≈ 47s`. Both surface as
-`SdkTimeoutException`, whose `Timeout` says which fired. With `options.Retry.Timeout = null` it is the only
-per-attempt bound left. An *infinite* `HttpClient.Timeout` never fires, and a `TaskCanceledException` under one
-passes through unwrapped. A good backstop and the cheapest fix for a hang before the headers; still not a call
-budget.
+**Let `options.Timeout` be the one per-attempt bound.** Both per-attempt timeouts give every retry a fresh full
+window, both surface as `SdkTimeoutException` (whose `Timeout` says which fired), and both are retried on an
+idempotent method. A client you construct yourself keeps `HttpClient.Timeout` at `100s`, which races
+`options.Timeout` and cuts an attempt short whenever it is the shorter; set it to `Timeout.InfiniteTimeSpan`, as
+`Add{Api}Client` does for its own client.
 
-Set all three — they catch different failures. The per-attempt bounds cap one attempt's wait for the headers; the token
-caps the sum, which is the only thing your caller experiences:
+Set the per-attempt timeout and the token — they catch different failures. The per-attempt bound caps one
+attempt; the token caps the sum, which is the only thing your caller experiences:
 
 ```csharp
-using {RootNamespace}.Core.Configuration;
-
-options.Retry = RetryOptions.Default() with { Timeout = TimeSpan.FromSeconds(10) };  // per attempt
-// httpClient.Timeout = TimeSpan.FromSeconds(10);   // per attempt, backstop — see dotnet-client-initialization
+options.Timeout = TimeSpan.FromSeconds(10);              // per attempt
+// httpClient.Timeout = Timeout.InfiniteTimeSpan;        // a client you construct — see dotnet-client-initialization
 
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));  // the whole call — the mechanism;
 var response = await client.{ApiGroup}.{Operation}(request, cancellationToken: cts.Token);  // for WHERE it belongs, see below
@@ -313,7 +321,7 @@ async Task<T> Bounded<T>(Func<CancellationToken, Task<T>> call, CancellationToke
 
 Then every operation goes through `Bounded(...)`, and the budget is one value in one place.
 
-**The check:** `calls in the handler × (attempts × per-attempt timeout + backoff)` must sit below the
+**The check:** `calls in the handler × (attempts × per-attempt timeout + backoff + its token requests)` must sit below the
 deadline your own caller is working to — count loop iterations, not lines of code. A handler that makes
 several SDK calls (a loop over recipients or invoices, a fan-out, a send-then-schedule pair) adds up their
 bounds, and faster when each failure is caught so the work continues; pass one `Bounded` deadline token to
@@ -472,8 +480,9 @@ catch (SdkConnectionException ex)               // the connection dropped mid-st
 }
 ```
 
-**Idle timeout.** `StreamReadTimeout` on `{Api}ClientOptions` (a `TimeSpan?`, default **60 s**, `null` to
-wait indefinitely) bounds the wait **between frames**, never your own processing inside the loop. When it
+**Idle timeout.** `StreamReadTimeout` on `{Api}ClientOptions` (a `TimeSpan`, default **60 s**,
+`Timeout.InfiniteTimeSpan` to wait indefinitely) bounds the wait **between frames**, never your own processing
+inside the loop. When it
 elapses the SDK tears the stream down and the enumeration throws `SdkTimeoutException` with `Timeout` set to
 the window — the same leaf as a per-attempt timeout, so one `catch (SdkTimeoutException)` covers both.
 
@@ -522,7 +531,8 @@ What it emits, and at which level — each row is also filtered by your `ILogger
 | --- | --- | --- |
 | request line — `HTTP {Method} {Url}` | `Information` | yes |
 | response line — `… → {Status} ({ms} ms)` | `Information` on success, `Warning` on failure | yes |
-| retry notice — delay, attempt *n*/*max*, and the reason | `Warning` | yes |
+| retry notice — delay, `retry {Retry}/{MaxRetries}`, and the reason (event 1006) | `Warning` | yes |
+| re-authentication notice — `re-authenticating after 401 Unauthorized` (event 1008, only with an OAuth2 scheme) | `Warning` | yes |
 | terminal failure, with the exception | `Error` | yes |
 | request / response headers | `Debug` | no — `LogRequestHeaders` / `LogResponseHeaders` |
 | request body | `Trace` | no — `LogRequestBody` |
@@ -579,9 +589,9 @@ options.Hooks =
 
 The facts that decide how you use them:
 
-- **They run inside the retry pipeline, once per attempt.** `OnRequest` fires after auth is applied — so
+- **They run once per attempt, outside its timeout window.** `OnRequest` fires after auth is applied — so
   it sees what actually goes out — and `OnResponse` sees every attempt's raw response; "the" observed
-  value is therefore the last attempt's.
+  value is therefore the last attempt's. A slow hook is not timed (see *Bounding a call*).
 - **This is the only supported place the success path exposes status and headers** (`Retry-After`,
   rate-limit budgets, a request-id echo) — the operation's return value carries only the body. A
   per-call hook can close over a local, which puts the observed value in scope in the same method's
@@ -618,10 +628,10 @@ var httpClient = new HttpClient(new LoggingHandler { InnerHandler = new HttpClie
 var client = new {Api}Client(httpClient, options);
 ```
 
-Under `Add{Api}Client`, attach it to the **default (unnamed)** `HttpClient` the extension resolves
-(`services.AddHttpClient(Options.DefaultName).AddHttpMessageHandler<LoggingHandler>()`, with the handler
-registered as transient) — which also affects every other unnamed consumer in the app — or register the
-client over a **named** `HttpClient`; see **dotnet-client-initialization**.
+Under `Add{Api}Client`, chain it on the `IHttpClientBuilder` the extension returns
+(`services.Add{Api}Client(...).AddHttpMessageHandler<LoggingHandler>()`, with the handler registered as
+transient). That builder is the SDK's own named client, so no other `HttpClient` in the app gets the
+handler; see **dotnet-client-initialization**.
 
 ### Verify on the wire (first run of any new integration)
 

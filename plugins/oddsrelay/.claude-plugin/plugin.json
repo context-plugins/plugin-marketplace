@@ -1,14 +1,14 @@
 {
   "name": "oddsrelay",
-  "displayName": "OddsRelay",
+  "displayName": "Oddsrelay",
   "version": "0.1.0",
-  "description": "Get matched sportsbook odds boards, coverage, and discovery data from OddsRelay.",
+  "description": "Integrate and consume the APIMatic-generated Oddsrelay SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
   },
   "license": "MIT",
-  "homepage": "https://context.apimatic.io/",
+  "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/oddsrelay",
   "repository": "https://github.com/context-plugins/plugin-marketplace",
   "skills": [
     "./skills/dotnet",
@@ -16,6 +16,6 @@
     "./skills/typescript"
   ],
   "agents": [
-    "./scoped/agents/odds-relay-planner.md"
+    "./scoped/agents/oddsrelay-planner.md"
   ]
 }

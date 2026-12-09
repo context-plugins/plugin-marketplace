@@ -172,16 +172,20 @@ an error path; it is usually not worth it on values your own code produced.
 
 ## Enums
 
-Enums are type-safe records — `OpenStringEnum<T>` over `string` or `OpenIntEnum<T>` over `long` — never C#
-enums. Use the static constants; they convert implicitly to their underlying value. Reading back: `.Value`
-(or the implicit conversion) yields the raw wire value — but **not** `ToString()`, see the warning below —
-and `==` compares by value, so two instances read from the same wire value are equal.
+Enums are type-safe sealed classes — `OpenStringEnum<T>` over `string` or `OpenIntEnum<T>` over `long` —
+never C# enums. Use the static constants; they convert implicitly to their underlying value. Reading back:
+`.Value` (or the implicit conversion) yields the raw wire value, `ToString()` yields it as text, and `==`
+compares by value, so two instances read from the same wire value are equal.
 
 There is **no public factory**: `{EnumType}.FromValue(...)` does not exist, and an undeclared value cannot
 be constructed in code. Resolve a raw value with `{EnumType}.TryGetKnownValue(value, out var
 known)` — exact, case-sensitive — and guard a received value with `instance.IsKnownValue()`. A server value
 the SDK does not declare still deserializes (enums are open on reads), round-trips unchanged with the
 server's own casing, and compares without constructing one: `instance.Is("raw")` or `instance == "raw"`.
+The exact signature is `public static bool TryGetKnownValue({ValueType}? value, out {EnumType}? result)` —
+`string?` for a string enum — inherited by every enum, so `{EnumType}.TryGetKnownValue(...)` needs no extra
+`using`. This surface is the same in every APIMatic .NET SDK; take it from here and do not open `Core/Enum/`
+to confirm it.
 
 Branch with the generated `Match`, not a `switch`: one `on{Member}` arm per declared value in declaration order,
 then `otherwise`, which receives the raw wire value of anything undeclared. Pass the arms by name — the
@@ -198,22 +202,18 @@ var text = {response}.{EnumProp}.Match(
     otherwise: raw => $"undeclared: {raw}");
 ```
 
-⚠ **`ToString()` does not give you the wire value — it gives the record's debug form.** The base class
-overrides `ToString()` to return the value, but each generated enum is itself a `record`, so the compiler
-synthesises its own `ToString()` that shadows the override:
+`ToString()` returns the value as text, so an enum reads as its wire value in an interpolated string, a
+log line or `string.Format`:
 
 ```csharp
-string a = {EnumType}.SomeConstant.Value;      // "SOME_CONSTANT"  ← the wire value
-string b = {EnumType}.SomeConstant;            // "SOME_CONSTANT"  ← implicit conversion, also fine
-string c = $"{ {EnumType}.SomeConstant }";     // "{EnumType} { Value = SOME_CONSTANT }"  ← NOT the wire value
-string d = {EnumType}.SomeConstant.ToString(); // same debug form
+string a = {EnumType}.SomeConstant.Value;      // "SOME_CONSTANT"
+string b = {EnumType}.SomeConstant;            // "SOME_CONSTANT"  ← implicit conversion
+string c = $"{ {EnumType}.SomeConstant }";     // "SOME_CONSTANT"
+string d = {EnumType}.SomeConstant.ToString(); // "SOME_CONSTANT"
 ```
 
-String interpolation picks `ToString()`, so an enum interpolated into a URL, a log line, or a hand-built
-query string silently carries the debug form — and so does `string.Format`. Concatenation with `+` is safe
-on a **string** enum (the implicit conversion to `string` wins overload resolution) but **not** on an int
-enum: there is no `string + int` operator, so it binds `string + object` and you get the debug form again.
-Use `.Value` explicitly whenever the string leaves your process, and the distinction stops mattering.
+An int enum formats its number as `long.ToString()` does, with the current culture's negative sign. Where a
+negative member's text leaves your process, format `.Value` with `CultureInfo.InvariantCulture`.
 
 A member whose name would collide with the enum's own name, with the inherited or generated surface
 (such as `Value`, `Match` or `IsKnownValue`), or with a member of `object` carries a `Member` suffix — a

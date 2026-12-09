@@ -102,7 +102,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`airwallex`](plugins/airwallex/) | Airwallex | .NET, TS, Python |
 | [`akta-pro`](plugins/akta-pro/) | Akta Pro | .NET, TS, Python |
 | [`alpaca`](plugins/alpaca/) | Alpaca | .NET, TS, Python |
-| [`alphai`](plugins/alphai/) | AlphAI | .NET, TS, Python |
+| [`alphai`](plugins/alphai/) | Alphai | .NET, TS, Python |
 | [`alphaloops`](plugins/alphaloops/) | Alphaloops | .NET, TS, Python |
 | [`amazon-amplify`](plugins/amazon-amplify/) | Amazon Amplify | .NET, TS, Python |
 | [`amazon-appflow`](plugins/amazon-appflow/) | Amazon Appflow | .NET, TS, Python |
@@ -197,8 +197,8 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`aws-api-gateway`](plugins/aws-api-gateway/) | Aws Api Gateway | .NET, TS, Python |
 | [`binance`](plugins/binance/) | Binance | .NET, TS, Python |
 | [`browser-use`](plugins/browser-use/) | Browser Use | .NET, TS, Python |
-| [`browserstack`](plugins/browserstack/) | BrowserStack | .NET, TS, Python |
-| [`carsxe`](plugins/carsxe/) | CarsXE | .NET, TS, Python |
+| [`browserstack`](plugins/browserstack/) | Browserstack | .NET, TS, Python |
+| [`carsxe`](plugins/carsxe/) | Carsxe | .NET, TS, Python |
 | [`cloro`](plugins/cloro/) | Cloro | .NET, TS, Python |
 | [`coingecko`](plugins/coingecko/) | Coin Gecko | .NET, TS, Python |
 | [`compabase`](plugins/compabase/) | Compabase | .NET, TS, Python |
@@ -207,10 +207,10 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`firecrawl`](plugins/firecrawl/) | Firecrawl API | .NET, TS, Python |
 | [`frankfurter`](plugins/frankfurter/) | Frankfurter API | .NET, TS, Python |
 | [`notion`](plugins/notion/) | Notion API | .NET, TS, Python |
-| [`oddsrelay`](plugins/oddsrelay/) | OddsRelay | .NET, TS, Python |
+| [`oddsrelay`](plugins/oddsrelay/) | Oddsrelay | .NET, TS, Python |
 | [`paypal`](plugins/paypal/) | PayPal | .NET, TS, Python |
 | [`sapling`](plugins/sapling/) | Sapling | .NET, TS, Python |
-| [`serpapi`](plugins/serpapi/) | SerpApi | .NET, TS, Python |
+| [`serpapi`](plugins/serpapi/) | Serpapi | .NET, TS, Python |
 | [`shortcut`](plugins/shortcut/) | Shortcut | .NET, TS, Python |
 | [`slack`](plugins/slack/) | Slack Web API | .NET, TS, Python |
 | [`sportsdata`](plugins/sportsdata/) | SportsDataIO | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->405<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,375<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->405<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,408<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

@@ -1,73 +1,69 @@
 ---
 name: "typescript-getting-started"
-description: "Load before answering any AlphAI TypeScript SDK question or writing SDK code — the lookup layer for `alph-ai`: install, imports, environments, auth, and how to read the SDK map that ships in the package (`sdk-map.md`, `map/operations/`). TypeScript/JavaScript only."
+description: "Load before answering any Alphaai TypeScript SDK question or writing SDK code — the lookup layer for `alphaai`: install, imports, environments, auth, and how to read the SDK map that ships in the package (`sdk-map.md`, `map/operations/`). TypeScript/JavaScript only."
 ---
 
-# Getting started with the AlphAI TypeScript SDK
+# Getting started with the Alphaai TypeScript SDK
 
-> **The lookup layer** for AlphAI TypeScript SDK code: ground every contract fact here — in the SDK map and the source files it names — never in recall, and carry those facts onto a contract sheet before you implement. `typescript-integrate-alph-ai` holds the workflow around it.
+> **The lookup layer** for Alphaai TypeScript SDK code: ground every contract fact here — in the SDK map and the source files it names — never in recall, and carry those facts onto a contract sheet before you implement. `typescript-integrate-alphaai` holds the workflow around it.
 
 This page is authoritative for the SDK's identity and surface. The API-agnostic companion skills — `typescript-client-initialization`, `typescript-authentication`, `typescript-calling-endpoints`, `typescript-models`, `typescript-error-handling`, `typescript-configuration-resilience` and `typescript-testing` — are the *usage layer* on top: the way to call each piece and the gotchas a signature cannot show. **Load both:** at each **Integration workflow** step, load the companion it names even after reading the file it covers, and confirm names against the installed package.
 
 ## SDK identity
 
-Verified against `package.json` and `sdk-map.md` of the package at version `1.52.0`. **Re-verify after a version bump** — this page is a snapshot, not a live read.
+Verified against `package.json` and `sdk-map.md` of the package at version `1.0.0`. **Re-verify after a version bump** — this page is a snapshot, not a live read.
 
 | Fact | Value |
 | --- | --- |
-| API | AlphAI |
-| Package name (what you install, and what you import) | `alph-ai` — **not on npm**; it ships in this plugin (see *Install*) |
-| SDK source | `sdk/typescript/` inside this plugin — nothing to clone |
-| Version | `1.52.0` (API spec version `1.52.0`) |
-| Client class | `AlphAiClient` (`src/client.ts`) |
+| API | Alphaai |
+| Package name (what you install, and what you import) | `alphaai` — **not on npm**; built from source (see *Install*) |
+| Source repository | https://github.com/context-plugins/alphai-typescript-sdk (branch `main` — the ref this map documents) |
+| Version | `1.0.0` (API spec version `1.0`) |
+| Client class | `AlphaaiClient` (`src/client.ts`) |
 | Options type | `ClientOptions` (`src/client-options.ts`) |
-| Client construction | `new AlphAiClient(options: ClientOptions = {})` — the argument is optional, as is **every** field on it, so `new AlphAiClient()` compiles. Fields: `serverOptions` · `retry` · `logging` · `hooks` · `fetch` · `apiKey`. `retry` is the `RetryOptions` policy |
+| Client construction | `new AlphaaiClient(options: ClientOptions = {})` — the argument is optional, as is **every** field on it, so `new AlphaaiClient()` compiles. Fields: `serverOptions` · `retry` · `logging` · `hooks` · `fetch` · `apiKey`. `retry` is the `RetryOptions` policy |
 | Auth | **Bearer token** — set `ClientOptions.apiKey` |
-| Environments | no selector — one environment; 1 server group |
-| Base-URL config | `serverOptions.baseUrl` (`src/servers.ts`), defaulting to `https://api.alphai.io` |
-| Log environment variable | `ALPH_AI_LOG` |
+| Environments | no selector — one environment; 2 server groups |
+| Base-URL config | `serverOptions.<group>.baseUrl` (`src/servers.ts`) |
+| Log environment variable | `ALPHAAI_LOG` |
 | Node floor | `>=20.3` (`engines.node`) |
 | Runtime dependency | `zod` (`^4.1.0`) — the only one |
 | Module format | dual ESM + CommonJS folder dialects (`dist/esm`, `dist/commonjs`) behind one export |
 | Typing | the package ships its own `.d.ts` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 26 operations · 6 resources · 91 models · 60 open enums · 42 unions · 26 per-operation error subclasses |
+| Surface | 39 operations · 8 resources · 131 models · 85 open enums · 1 union · 34 per-operation error subclasses |
 
 ## Install
 
-Install the package from the copy that ships inside this plugin, at `sdk/typescript/` relative to the plugin root (the directory holding `skills/`), as it is not published to npm:
+Install the package straight from the repository the plugin records for it, as it is not published to npm:
 
 ```bash
-npm --prefix <plugin-root>/sdk/typescript/ install
-npm --prefix <plugin-root>/sdk/typescript/ run build
-npm install <plugin-root>/sdk/typescript/
+npm install git+https://github.com/context-plugins/alphai-typescript-sdk#main
 ```
 
-**That dependency is local to this machine.** `npm install <directory>` records the package in `package.json` and the lockfile as a `file:` path from your project into this plugin's install directory, and links it in `node_modules` to that directory, so the project installs only where this plugin is installed at that path — a teammate needs the plugin installed and all three commands run against their copy, which ships unbuilt and without its dependencies, and a CI runner without the plugin cannot install it. Say so when you hand the work over. A plugin reinstalled or updated somewhere else replaces that directory, so run all three commands again against the new copy.
-
-The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. The copy ships as source, not pre-built, which is why the commands build it where it sits before installing it.
+The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. **Make sure the installed package is built**, as the source on GitHub is not pre-built.
 
 Do not vendor its `src/` into your project, point `tsconfig` `paths` at a throwaway clone, or import from `dist/` directly: the `exports` map, the shipped `.d.ts` chain, the dual-dialect resolution and the SDK map in `node_modules` all depend on a real install.
 
 ## Imports — one entry, and only one
 
-**Every** public name is re-exported from the package root — the client, `ClientOptions`, 193 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
+**Every** public name is re-exported from the package root — the client, `ClientOptions`, 217 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
 
 ```ts
-import { AlphAiClient, ApiError, AlphAiError } from "alph-ai";
-import type { ClientOptions, AiTradingInsights } from "alph-ai";
+import { AlphaaiClient, ApiError, AlphaaiError } from "alphaai";
+import type { ClientOptions, AiTradingInsights } from "alphaai";
 ```
 
 Things the specifier alone will not tell you:
 
-- **Deep imports do not resolve.** The `exports` map exposes `.` and `./package.json` and nothing else, so `alph-ai/models/…` fails (`TS2307`) even though the file exists in the shipped `src/`. Every `Source` path on the SDK map is where to **read** a shape, never what to import.
-- **⚠ The SDK exports a model type literally named `Error`** (`src/models/error.ts`, schema `errorSchema`). Import it unaliased and it **shadows the global `Error`** for the rest of the file. Alias it: `import type { Error as SdkError } from "alph-ai"`.
-- **From CommonJS**, the typed spelling is `import sdk = require("alph-ai")`. A plain `require` destructure runs but yields `any`. A process that loads both dialects gets two copies of every error class, so `instanceof` fails across them (`typescript-error-handling`).
+- **Deep imports do not resolve.** The `exports` map exposes `.` and `./package.json` and nothing else, so `alphaai/models/…` fails (`TS2307`) even though the file exists in the shipped `src/`. Every `Source` path on the SDK map is where to **read** a shape, never what to import.
+- **⚠ The SDK exports a model type literally named `Error`** (`src/models/error.ts`, schema `errorSchema`). Import it unaliased and it **shadows the global `Error`** for the rest of the file. Alias it: `import type { Error as SdkError } from "alphaai"`.
+- **From CommonJS**, the typed spelling is `import sdk = require("alphaai")`. A plain `require` destructure runs but yields `any`. A process that loads both dialects gets two copies of every error class, so `instanceof` fails across them (`typescript-error-handling`).
 
 Under `verbatimModuleSyntax`, names carrying no runtime value (`ClientOptions`, every model type) must be imported with `import type`. Under `exactOptionalPropertyTypes`, **omit or spread** an absent optional field rather than assigning `undefined` to it.
 
 ## Hosts
 
-This SDK has one environment and so **no environment selector** — there is no `ServerEnvironment` type and no field to set (`src/servers.ts`). The base URL of every server group, the only hosts the SDK knows, is in `sdk-map.md` § *Servers & auth*; reaching any other is a `serverOptions` base-URL override — `serverOptions: { baseUrl: "…" }` — and nothing in the options then records **which** deployment that is, so make the intent explicit where the client is built.
+This SDK has one environment and so **no environment selector** — there is no `ServerEnvironment` type and no field to set (`src/servers.ts`). The base URL of every server group, the only hosts the SDK knows, is in `sdk-map.md` § *Servers & auth*; reaching any other is a `serverOptions` base-URL override — `serverOptions: { default: { baseUrl: "…" } }` — and nothing in the options then records **which** deployment that is, so make the intent explicit where the client is built.
 
 Consequences to state on every contract sheet that touches configuration:
 
@@ -76,14 +72,14 @@ Consequences to state on every contract sheet that touches configuration:
 
 ## Auth pattern (1 scheme)
 
-Authentication is **per operation**: every operation declares the requirement it enforces and the SDK sends exactly that. Each block on a map page carries an **Auth** bullet, `none` included. There is no client-global switch and no per-call override. 26 of the 26 operations declare a requirement and 0 are public.
+Authentication is **per operation**: every operation declares the requirement it enforces and the SDK sends exactly that. Each block on a map page carries an **Auth** bullet, `none` included. There is no client-global switch and no per-call override. 27 of the 39 operations declare a requirement and 12 are public.
 
 | `ClientOptions` field | Scheme kind | What the SDK sends | Read from when unset |
 | --- | --- | --- | --- |
-| `apiKey` | Bearer token | `Authorization: Bearer <token>` | `ALPH_AI_API_KEY` |
+| `apiKey` | Bearer token | `Authorization: Bearer <token>` | `ALPHAAI_API_KEY` |
 
 ```ts
-const client = new AlphAiClient();
+const client = new AlphaaiClient();
 ```
 
 **A field left unset is read from the environment**, from the variables the table names, once, when the client is built; a value passed to the constructor always wins. **Every credential field is optional at construction, and required at the call.** Leave one unset and the client still builds; a call whose operation requires it rejects with `AuthError` naming the field, before anything is sent. So a `401` means the API rejected the credential that went out — check the operation's **Auth** bullet against the fields you set.
@@ -94,7 +90,7 @@ Credential functions, scheme composition, 401 re-authentication: `sdk-map.md` §
 
 Resources are **memoized lazy getters** on the client (`client.<attr>`); reach one only through its getter. Its class is exported for its merged namespace — the per-operation request and error types — and for `instanceof`, not for construction.
 
-6 resources: `sdk-map.md` § *Operations — by resource* names every operation, with the page that documents it.
+8 resources: `sdk-map.md` § *Operations — by resource* names every operation, with the page that documents it.
 
 Every operation has the same call shape — `op(request, options?)`, one **flat, channel-blind** request object first and `RequestOptions` (`{ signal, retry, logging, hooks }`) second — and returns `ApiPromise<T, E>`, or `Pageable<TPage, TItem, E>` for a paged operation. No operation is paged — every one of them is a single request.
 
@@ -108,12 +104,12 @@ The map sits at the package root, the directory holding `package.json` and the `
 Locate the installed package before you rely on a lookup:
 
 ```bash
-node -e "console.log(require.resolve('alph-ai/package.json'))"
+node -e "console.log(require.resolve('alphaai/package.json'))"
 ```
 
-Failing that it is at `node_modules/alph-ai/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK source this plugin ships** — at `sdk/typescript/`. That is the directory you installed from. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
+Failing that it is at `node_modules/alphaai/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK's own repository** — <https://github.com/context-plugins/alphai-typescript-sdk>, branch `main`. A registry id is a claim on a shared index rather than proof of identity, so it can resolve to an unrelated package or to a release predating the map; the repository is the copy that is this SDK by construction. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
 
-Every `Source` path on the map is relative to that package root (`node_modules/alph-ai/`). An import specifier ending `.js` inside that source is the NodeNext spelling of the sibling `.ts` file.
+Every `Source` path on the map is relative to that package root (`node_modules/alphaai/`). An import specifier ending `.js` inside that source is the NodeNext spelling of the sibling `.ts` file.
 
 **Read `sdk-map.md` before any `map/operations/` page.** It states what holds for every operation, and **silence means the default**: a block departs from it only by saying so — a paged operation's **Signature** returns `Pageable` and its **Returns** bullet names the strategy and what ends the walk — so take the default rather than opening the source to confirm it.
 
@@ -123,7 +119,7 @@ Every `Source` path on the map is relative to that package root (`node_modules/a
 
 **The map is the locator; the source files are the shapes.** These are map lookups — don't open a source file for them: an operation's signature and route; its request fields with channel, wire name, required flag and default; its return type; its error subclass and the arms with the status each covers; the `ClientOptions` fields and their defaults; the environments, base URLs and auth wiring; and which file declares a type.
 
-Open the one file the map's **Type sources** table names — never derive the path from the type name — for what the map does not carry: a model's members and whether each is required, optional or nullable, and an enum's members with their wire values — the `as const` object in the enum's own file (for an enum inside a model, the file the model imports it from). The table below covers that, everything else, and the full body behind a map row. Paths are relative to `node_modules/alph-ai/`:
+Open the one file the map's **Type sources** table names — never derive the path from the type name — for what the map does not carry: a model's members and whether each is required, optional or nullable, and an enum's members with their wire values — the `as const` object in the enum's own file (for an enum inside a model, the file the model imports it from). The table below covers that, everything else, and the full body behind a map row. Paths are relative to `node_modules/alphaai/`:
 
 | Question | File |
 | --- | --- |
@@ -164,7 +160,7 @@ Every model's schema const — the value export beside its type — carries `enc
 
 ## Sensitive data — check the request models before you log anything
 
-Whether this API's **request** models carry fields you must never log — card or bank numbers, personal data, message content — is a shape question: each request model's declaring file (the map's **Type sources** table names it) lists every field. If the scope touches such a field: `logRequestBody` stays off, because it logs a JSON request body **verbatim** and masks a form body only by deny-list; no call on those paths passes a per-call `RequestOptions.logging` level, which turns the request body on for that call whatever the client set; `ClientOptions.logging.level` is set explicitly in production, because without a `logger` or a `level` the `ALPH_AI_LOG` environment variable turns logging and both header switches on with no code change; and your own diagnostics never echo a request body on those paths (`typescript-configuration-resilience` has the details).
+Whether this API's **request** models carry fields you must never log — card or bank numbers, personal data, message content — is a shape question: each request model's declaring file (the map's **Type sources** table names it) lists every field. If the scope touches such a field: `logRequestBody` stays off, because it logs a JSON request body **verbatim** and masks a form body only by deny-list; no call on those paths passes a per-call `RequestOptions.logging` level, which turns the request body on for that call whatever the client set; `ClientOptions.logging.level` is set explicitly in production, because without a `logger` or a `level` the `ALPHAAI_LOG` environment variable turns logging and both header switches on with no code change; and your own diagnostics never echo a request body on those paths (`typescript-configuration-resilience` has the details).
 
 The SDK never logs a response body, but your own code may. Responses are often safer — many APIs return masked variants of what requests carry raw — but that too is a model-shape fact: check the response model's file before assuming.
 
@@ -172,30 +168,30 @@ The SDK never logs a response body, but your own code may. Responses are often s
 
 Before you write the code for each step, load the named companion skill — even if you have already read the relevant file. A typical integration reaches them in this order:
 
-1. **Client construction & lifetime** — load **typescript-client-initialization** before you write `new AlphAiClient(…)`. The client is **long-lived and app-scoped**, never rebuilt per request, because the resource getters live on it.
+1. **Client construction & lifetime** — load **typescript-client-initialization** before you write `new AlphaaiClient(…)`. The client is **long-lived and app-scoped**, never rebuilt per request, because the resource getters live on it.
 2. **Authentication** — load **typescript-authentication** before you set credentials. The scheme is `apiKey` on `ClientOptions`. Load secrets from the environment or a secret store, never hardcode.
 3. **Calling an endpoint** — load **typescript-calling-endpoints** before the first `client.<resource>.<operation>(…)` call.
 4. **Models** — load **typescript-models** the moment a request/response member is not a plain string or number.
-5. **Error handling** — load **typescript-error-handling** before you write any `try/catch`. Every operational failure is **one family**, `AlphAiError`, narrowed on `err.kind`.
+5. **Error handling** — load **typescript-error-handling** before you write any `try/catch`. Every operational failure is **one family**, `AlphaaiError`, narrowed on `err.kind`.
 6. **Configuration & resilience** — load **typescript-configuration-resilience** when you set the base URL, timeouts, retries, proxies, TLS, or logging, or walk a paged operation.
 7. **Testing** — load **typescript-testing** before you stub the SDK. The seam is **`ClientOptions.fetch`**.
 
 ## What a contract sheet must carry for this SDK
 
-Beyond the usual signatures and model members, a contract sheet for the AlphAI TypeScript SDK is incomplete without these, because each one is a decision the implementer cannot make correctly from the signature alone.
+Beyond the usual signatures and model members, a contract sheet for the Alphaai TypeScript SDK is incomplete without these, because each one is a decision the implementer cannot make correctly from the signature alone.
 
 1. **Which host each deployment talks to**, and where that is set. Any host but the one this SDK knows is a `serverOptions` base-URL override (see *Hosts*) — give the override path on the sheet.
 2. **no operation resolves to `undefined` — every one of them carries a body** — `await` gives you nothing to inspect, so **`.asApiResult()` is the only way to observe their status and headers** — decide the mode at write time, not by retrofit.
 3. **The exact request type name per operation**, taken from the **Signature** bullet.
 4. **Every request field with its channel, wire name and default**, because the request object is flat and channel-blind and the SDK fans fields out. An omitted field that has a default is still sent with that default, so a defaulted header shapes the response whether or not the sheet mentions it. Every non-GET operation sends an `Idempotency-Key` header, minted once per call and not on the request object, unless it takes that header as a request field — `typescript-configuration-resilience` has what that key does and does not deduplicate. Any caller-supplied idempotency or request-id field is the only idempotency that spans calls, and `RequestOptions` is `{ signal, retry, logging, hooks }` only; a call's `beforeRequest` hook sees the minted key and can replace it.
 5. **Required vs optional vs required-nullable** for every model member the task sets — `f: T` required, `f?: T` omit the key, `f: T | null` required and nullable.
-6. **The error arms for each operation in scope, with the status each covers — and the warning that arm tags are schema-derived, not status codes.** Every operation rejects with its own `ApiError` subclass narrowed on `err.payload.kind`. A tag comes from the arm's body schema and is resolved per operation, so the same tag means different statuses on different operations, and a shared helper that switches on `kind` across operations is a bug — `typescript-error-handling` has the naming rule, the always-present `"undeclared"` arm and the matcher precedence. 26 of 26 operations declare typed error bodies; the rest reject with the base `ApiError`.
+6. **The error arms for each operation in scope, with the status each covers — and the warning that arm tags are schema-derived, not status codes.** Every operation rejects with its own `ApiError` subclass narrowed on `err.payload.kind`. A tag comes from the arm's body schema and is resolved per operation, so the same tag means different statuses on different operations, and a shared helper that switches on `kind` across operations is a bug — `typescript-error-handling` has the naming rule, the always-present `"undeclared"` arm and the matcher precedence. 34 of 39 operations declare typed error bodies; the rest reject with the base `ApiError`.
 7. **That a malformed or drifted 2xx body rejects with `DecodeError`, not `ApiError`, in both response modes** — and the members the implementer has to assert on, because a thin or truncated body decodes without complaint.
 8. **The retry policy this integration needs.** Retrying is on by default — `ClientOptions.retry` sets it for the client and `RequestOptions.retry` overrides it per call — so the sheet says whether the defaults fit, which writes (if any) join `httpMethodsToRetry`, since a write is repeated only when the policy names its method, and the per-attempt timeout.
 9. **The logging this integration needs.** Logging is off by default — `ClientOptions.logging` sets it for the client and `RequestOptions.logging` sets one call's level — so the sheet says whether it stays off and, where it is on, the level, the logger, and whether headers and the request body are logged (**Sensitive data**, above).
 10. **The hooks this integration needs, if any.** There are none by default — `ClientOptions.hooks` runs on every call and `RequestOptions.hooks` adds to them for one call — so the sheet names each header, trace or metric the task puts on the wire or reads off it, which list it goes in (`beforeRequest` or `afterResponse`), and whether it is client-wide or per call.
 11. **That the SDK performs no streaming at all**, and that `ClientOptions.fetch` is the one seam where it can be added — so whatever the task needs there is yours to build or deliberately omit. Say which.
 12. **That no operation is paged** — every call is one request, so any list the task pages is driven by hand, with a bound of its own.
-13. **That `Error` imported from this package is a model type, not the global of that name** — every sheet that references one should carry the alias it will be imported under. The error base is re-exported as `AlphAiError` for the same reason.
+13. **That `Error` imported from this package is a model type, not the global of that name** — every sheet that references one should carry the alias it will be imported under. The error base is re-exported as `AlphaaiError` for the same reason.
 14. A **REQUIRED READING** block naming the `typescript-*` companions that govern the steps, with inline `MUST load` pointers.
 

@@ -16,8 +16,8 @@ Verified against `package.json` and `sdk-map.md` of the package at version `4.0.
 | Fact | Value |
 | --- | --- |
 | API | Browser Use |
-| Package name (what you install, and what you import) | `browser-use` — **not on npm**; it ships in this plugin (see *Install*) |
-| SDK source | `sdk/typescript/` inside this plugin — nothing to clone |
+| Package name (what you install, and what you import) | `browser-use` — **not on npm**; built from source (see *Install*) |
+| Source repository | https://github.com/context-plugins/browser-use-typescript-sdk (branch `main` — the ref this map documents) |
 | Version | `4.0.0` (API spec version `4.0.0`) |
 | Client class | `BrowserUseClient` (`src/client.ts`) |
 | Options type | `ClientOptions` (`src/client-options.ts`) |
@@ -30,27 +30,23 @@ Verified against `package.json` and `sdk-map.md` of the package at version `4.0.
 | Runtime dependency | `zod` (`^4.1.0`) — the only one |
 | Module format | dual ESM + CommonJS folder dialects (`dist/esm`, `dist/commonjs`) behind one export |
 | Typing | the package ships its own `.d.ts` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 50 operations · 8 resources · 77 models · 11 open enums · 69 unions · 50 per-operation error subclasses |
+| Surface | 50 operations · 8 resources · 112 models · 11 open enums · 4 unions · 50 per-operation error subclasses |
 
 ## Install
 
-Install the package from the copy that ships inside this plugin, at `sdk/typescript/` relative to the plugin root (the directory holding `skills/`), as it is not published to npm:
+Install the package straight from the repository the plugin records for it, as it is not published to npm:
 
 ```bash
-npm --prefix <plugin-root>/sdk/typescript/ install
-npm --prefix <plugin-root>/sdk/typescript/ run build
-npm install <plugin-root>/sdk/typescript/
+npm install git+https://github.com/context-plugins/browser-use-typescript-sdk#main
 ```
 
-**That dependency is local to this machine.** `npm install <directory>` records the package in `package.json` and the lockfile as a `file:` path from your project into this plugin's install directory, and links it in `node_modules` to that directory, so the project installs only where this plugin is installed at that path — a teammate needs the plugin installed and all three commands run against their copy, which ships unbuilt and without its dependencies, and a CI runner without the plugin cannot install it. Say so when you hand the work over. A plugin reinstalled or updated somewhere else replaces that directory, so run all three commands again against the new copy.
-
-The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. The copy ships as source, not pre-built, which is why the commands build it where it sits before installing it.
+The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. **Make sure the installed package is built**, as the source on GitHub is not pre-built.
 
 Do not vendor its `src/` into your project, point `tsconfig` `paths` at a throwaway clone, or import from `dist/` directly: the `exports` map, the shipped `.d.ts` chain, the dual-dialect resolution and the SDK map in `node_modules` all depend on a real install.
 
 ## Imports — one entry, and only one
 
-**Every** public name is re-exported from the package root — the client, `ClientOptions`, 157 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
+**Every** public name is re-exported from the package root — the client, `ClientOptions`, 127 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
 
 ```ts
 import { BrowserUseClient, ApiError, BrowserUseError } from "browser-use";
@@ -60,7 +56,6 @@ import type { ClientOptions, ApiKeySpendLimitDetail } from "browser-use";
 Things the specifier alone will not tell you:
 
 - **Deep imports do not resolve.** The `exports` map exposes `.` and `./package.json` and nothing else, so `browser-use/models/…` fails (`TS2307`) even though the file exists in the shipped `src/`. Every `Source` path on the SDK map is where to **read** a shape, never what to import.
-- **⚠ The SDK exports a model type literally named `Error`** (`src/models/unions/error.ts`, schema `errorSchema`). Import it unaliased and it **shadows the global `Error`** for the rest of the file. Alias it: `import type { Error as SdkError } from "browser-use"`.
 - **From CommonJS**, the typed spelling is `import sdk = require("browser-use")`. A plain `require` destructure runs but yields `any`. A process that loads both dialects gets two copies of every error class, so `instanceof` fails across them (`typescript-error-handling`).
 
 Under `verbatimModuleSyntax`, names carrying no runtime value (`ClientOptions`, every model type) must be imported with `import type`. Under `exactOptionalPropertyTypes`, **omit or spread** an absent optional field rather than assigning `undefined` to it.
@@ -111,7 +106,7 @@ Locate the installed package before you rely on a lookup:
 node -e "console.log(require.resolve('browser-use/package.json'))"
 ```
 
-Failing that it is at `node_modules/browser-use/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK source this plugin ships** — at `sdk/typescript/`. That is the directory you installed from. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
+Failing that it is at `node_modules/browser-use/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK's own repository** — <https://github.com/context-plugins/browser-use-typescript-sdk>, branch `main`. A registry id is a claim on a shared index rather than proof of identity, so it can resolve to an unrelated package or to a release predating the map; the repository is the copy that is this SDK by construction. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
 
 Every `Source` path on the map is relative to that package root (`node_modules/browser-use/`). An import specifier ending `.js` inside that source is the NodeNext spelling of the sibling `.ts` file.
 
@@ -196,6 +191,5 @@ Beyond the usual signatures and model members, a contract sheet for the Browser 
 10. **The hooks this integration needs, if any.** There are none by default — `ClientOptions.hooks` runs on every call and `RequestOptions.hooks` adds to them for one call — so the sheet names each header, trace or metric the task puts on the wire or reads off it, which list it goes in (`beforeRequest` or `afterResponse`), and whether it is client-wide or per call.
 11. **That the SDK performs no streaming at all**, and that `ClientOptions.fetch` is the one seam where it can be added — so whatever the task needs there is yours to build or deliberately omit. Say which.
 12. **That no operation is paged** — every call is one request, so any list the task pages is driven by hand, with a bound of its own.
-13. **That `Error` imported from this package is a model type, not the global of that name** — every sheet that references one should carry the alias it will be imported under. The error base is re-exported as `BrowserUseError` for the same reason.
-14. A **REQUIRED READING** block naming the `typescript-*` companions that govern the steps, with inline `MUST load` pointers.
+13. A **REQUIRED READING** block naming the `typescript-*` companions that govern the steps, with inline `MUST load` pointers.
 

@@ -2,13 +2,13 @@
   "name": "cosmic",
   "displayName": "Cosmic",
   "version": "0.1.0",
-  "description": "Model and manage Cosmic CMS content: objects, object types, media, revisions, and blocks.",
+  "description": "Integrate and consume the APIMatic-generated Cosmicjs Com SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
   },
   "license": "MIT",
-  "homepage": "https://context.apimatic.io/",
+  "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/cosmic",
   "repository": "https://github.com/context-plugins/plugin-marketplace",
   "skills": [
     "./skills/dotnet",
@@ -16,6 +16,6 @@
     "./skills/typescript"
   ],
   "agents": [
-    "./scoped/agents/cosmic-planner.md"
+    "./scoped/agents/cosmicjs-com-planner.md"
   ]
 }

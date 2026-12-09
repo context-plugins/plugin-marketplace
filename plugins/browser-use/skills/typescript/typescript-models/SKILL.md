@@ -258,6 +258,9 @@ response compares directly against the member. Member *names*, on the other hand
 identifiers rather than wire values — a number enum's members are named `_0`, `_1`, … — so take the
 names and their values from the `as const` companion in the enum's own file.
 
+`s.enumOf` and `.values` are the same in every APIMatic TypeScript SDK; take them from here and do not
+open `src/core/validation/` to confirm them.
+
 ## JSON key renaming happens invisibly
 
 A model's property names are TypeScript-cased; the wire names may differ. The mapping is a `_keysMap`

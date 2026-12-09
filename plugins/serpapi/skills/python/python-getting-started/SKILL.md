@@ -1,11 +1,11 @@
 ---
 name: "python-getting-started"
-description: "Load before answering any SerpApi Python SDK question or writing Python code against the SDK (Python only). The SDK's lookup layer: install, imports, environments and base URL, auth, the SDK map (`sdk-map.md` + `map/operations/`) and how to read it, and the module that owns each fact the map leaves to the source."
+description: "Load before answering any Serpapi Python SDK question or writing Python code against the SDK (Python only). The SDK's lookup layer: install, imports, environments and base URL, auth, the SDK map (`sdk-map.md` + `map/operations/`) and how to read it, and the module that owns each fact the map leaves to the source."
 ---
 
-# Getting started with the SerpApi Python SDK
+# Getting started with the Serpapi Python SDK
 
-> **Lookup layer** for SerpApi Python SDK code: ground every contract fact here, in the SDK map and in the source modules they name — never in recall — and carry those facts onto a contract sheet before you implement. `python-integrate-serp-api` holds the workflow around it.
+> **Lookup layer** for Serpapi Python SDK code: ground every contract fact here, in the SDK map and in the source modules they name — never in recall — and carry those facts onto a contract sheet before you implement. `python-integrate-serpapi` holds the workflow around it.
 
 This page owns the SDK's *identity and surface* (install, imports, controllers, which module owns which fact). The API-agnostic companion skills own *usage* — `python-client-initialization`, `python-authentication`, `python-calling-endpoints`, `python-models`, `python-error-handling`, `python-configuration-resilience` and `python-testing`; load each at its step (see **Integration workflow**) and confirm names against the installed package.
 
@@ -13,47 +13,48 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 
 | Fact | Value |
 | --- | --- |
-| API | SerpApi |
-| Distribution name (what you install) | `serp-api` — **not on any package index**; installed from source (see *Install*) |
-| Import root (what you import) | `serp_api` — not the string you install |
-| SDK source | `sdk/python/` inside this plugin — generated with it, nothing to clone |
+| API | Serpapi |
+| Distribution name (what you install) | `serpapi` — **not on any package index**; installed from source (see *Install*) |
+| Import root (what you import) | `serpapi` — the same string you install |
+| Source repository | https://github.com/context-plugins/serpapi-python-sdk |
+| Source branch | `main` |
 | Version | `1.0` — re-verify this page after a version bump |
-| Sync client class | `SerpApiClient` (alias `Client`) |
-| Async client class | `AsyncSerpApiClient` (alias `AsyncClient`) |
+| Sync client class | `SerpapiClient` (alias `Client`) |
+| Async client class | `AsyncSerpapiClient` (alias `AsyncClient`) |
 | Client construction | **keyword-only**: `base_url` · `timeout` (default `30.0`) · `retry_options` · `logging_options` · `hooks` · `api_key`, and the transport override — `custom_http_client` on the sync client, `custom_async_http_client` on the async one (the names differ) |
 | Auth | **API key** in the `api_key` query parameter — set `api_key` |
 | Environments | **no environment enum** — one `base_url` string, defaulting to `https://serpapi.com` |
-| Base-URL config | `ServerConfig` (`serp_api/server/server_config.py`) |
+| Base-URL config | `ServerConfig` (`serpapi/server/server_config.py`) |
 | Python floor | **`>=3.10`** (classifiers list `3.10–3.14`) |
 | Runtime dependencies | `httpx2 (>=2.13.1,<3.0.0)` · `certifi (>=2024.7.4)` · `pydantic[email] (>=2.11.0,<3.0.0)` · `typing-extensions (>=4.13.0,<5.0.0)` |
 | Typing | ships `py.typed` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 3 operations across 2 controllers · 2 models · 0 unions · 2 enums · 0 per-operation error unions |
+| Surface | 3 operations across 2 controllers · 2 models · 0 unions · 4 enums · 0 per-operation error unions |
 
-## Install — from the copy in this plugin
+## Install — from source
 
-Into the same environment your project runs in, install the distribution from the copy inside this plugin, at `sdk/python/` relative to the plugin root (the directory holding `skills/`) — it is not published to a package index:
+Into the same environment your project runs in, install the distribution from its repository, <https://github.com/context-plugins/serpapi-python-sdk> — it is not published to a package index:
 
 ```bash
-pip install <plugin-root>/sdk/python/
-python -c "import serp_api, pathlib; print(pathlib.Path(serp_api.__file__).parent)"
+pip install "serpapi @ git+https://github.com/context-plugins/serpapi-python-sdk.git@main"
+python -c "import serpapi, pathlib; print(pathlib.Path(serpapi.__file__).parent)"
 ```
 
 **Run the second line too.** A `pip install` that reports success is not proof the SDK is importable where your project runs. If the probe raises `ModuleNotFoundError`, the install went into a different interpreter: re-run it through the one your project uses (`python -m pip install …`) and probe again. If it prints a path whose contents are not this SDK, what you installed is not this distribution.
 
-Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from the plugin's copy — an editable install points at that directory, so the next regeneration of this plugin, which replaces that directory wholesale, breaks every import.
+Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from a throwaway clone — an editable install points at that directory, so deleting the clone breaks every import.
 
 ## Imports — the package splits its surface across four modules
 
-Python does not re-export child modules transitively, so `from serp_api import models` alone does **not** make enums, error unions, or runtime types reachable. Import each kind of type from the module that owns it.
+Python does not re-export child modules transitively, so `from serpapi import models` alone does **not** make enums, error unions, or runtime types reachable. Import each kind of type from the module that owns it.
 
-`serp_api/__init__.py` exports exactly 5 names beside the `serp_api.models` subpackage it re-exports:
+`serpapi/__init__.py` exports exactly 5 names beside the `serpapi.models` subpackage it re-exports:
 
 ```python
-from serp_api import (
+from serpapi import (
     AsyncClient,
-    AsyncSerpApiClient,
+    AsyncSerpapiClient,
     Client,
-    SerpApiClient,
+    SerpapiClient,
     ServerConfig,
 )
 ```
@@ -62,16 +63,16 @@ Everything else comes from its own subpackage:
 
 | What you need | Where it lives |
 | --- | --- |
-| Domain models, their `…Dict` companions | `serp_api.models` |
-| Enums (and their open `…OrStr` aliases) | `serp_api.models.enums` |
-| `SdkError` · `ApiError` · `RawError` · `ApiResult` · `RequestOptions` · `HttpClient` · `SdkBaseModel` · `UNSET` · `Optional` | `serp_api.core` |
-| Per-operation error *unions* | `serp_api.errors` — *this SDK declares none* |
+| Domain models, their `…Dict` companions | `serpapi.models` |
+| Enums (and their open `…OrStr` aliases) | `serpapi.models.enums` |
+| `SdkError` · `ApiError` · `RawError` · `ApiResult` · `RequestOptions` · `HttpClient` · `SdkBaseModel` · `UNSET` · `Optional` | `serpapi.core` |
+| Per-operation error *unions* | `serpapi.errors` — *this SDK declares none* |
 
-`serp_api.core` re-exports its whole public surface, so import from `…core` rather than from the private modules beneath it (`…core.results`, `…core.exceptions`, `…core.auth.schemes`).
+`serpapi.core` re-exports its whole public surface, so import from `…core` rather than from the private modules beneath it (`…core.results`, `…core.exceptions`, `…core.auth.schemes`).
 
 ## Environments — there is no environment enum
 
-This SDK has **no environment type and no environment constants**. There is one knob: `base_url`, on `ServerConfig` (`serp_api/server/server_config.py`), and its default is **`https://serpapi.com`**:
+This SDK has **no environment type and no environment constants**. There is one knob: `base_url`, on `ServerConfig` (`serpapi/server/server_config.py`), and its default is **`https://serpapi.com`**:
 
 ```python
 base_url: str = "https://serpapi.com"
@@ -85,15 +86,15 @@ Consequences to state on every contract sheet that touches configuration:
 
 ## Auth pattern (one scheme)
 
-An API key sent as the `api_key` query parameter, exposed as the client's `api_key=` keyword taking a plain string.
+An API key sent as the `api_key` query parameter, exposed as the client's `api_key=` keyword taking a plain string, or a function returning one that the SDK calls on every request and that never returns `None`. Left unset in code, it is read from `SERPAPI_API_KEY`.
 
 ```python
-from serp_api import Client
+from serpapi import Client
 
 client = Client(api_key="<api_key>")
 ```
 
-**Every credentials keyword is optional** — omit it and requests go out unauthenticated, with nothing failing at construction; `python-authentication` covers how to catch that, and what a *failed token fetch* raises.
+**Every credentials keyword is optional at construction** — but an operation that requires one you omitted raises `AuthSchemeError` before anything is sent, naming the keyword; only an operation whose map **Auth** bullet says `optional` goes out without it. `python-authentication` covers credential functions, scopes, the one `401` re-send, and what a *failed token fetch* raises.
 
 ## Controllers
 
@@ -101,26 +102,30 @@ client = Client(api_key="<api_key>")
 
 ## SDK map — look up first, open the module second
 
-The SDK ships a generated map at its **root** — the directory holding `pyproject.toml`, the `serp_api/` source directory, and these two entries:
+The SDK ships a generated map at its **root** — the directory holding `pyproject.toml`, the `serpapi/` source directory, and these two entries:
 
 - **`sdk-map.md`** — the index: constructor keywords, the error model (`ApiError` / `ApiResult` / `RawError`, Case A vs Case B), where models, enums and error aliases live, servers and auth, and links to the operations pages.
 - **`map/operations/<controller>.md`** — one `###` block per operation: verb and route, signature, parameter roles and wire names, both return types, error arms with the status each maps from, and a **Type sources** table naming the module of every *generated* type it mentions.
 
-**Installing the distribution does not give you the map.** `pyproject.toml` ships the `serp_api/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, which **ships in this plugin** at `sdk/python/`, beside the source the installed package was built from, in lockstep with the code the map describes — there is nothing to clone.
+**Installing the distribution does not give you the map.** `pyproject.toml` ships the `serpapi/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, at the root of its repository, <https://github.com/context-plugins/serpapi-python-sdk>, in lockstep with the code the map describes — clone it to a temporary directory, outside the project repo:
 
-Confirm the map comes from the release you installed before you read anything out of it: the copy in this plugin was generated in the same pass as these skills; if the plugin has been updated since you installed, re-run `pip install --force-reinstall --no-deps <plugin-root>/sdk/python/` so the installed package matches it. A map read from any other release describes code you do not have.
+```bash
+git clone --depth 1 --branch main https://github.com/context-plugins/serpapi-python-sdk
+```
 
-Every `Source` path on the map is relative to that SDK root, so `serp_api/models/error.py` opens as written from there — and the same path resolves inside the installed package, which is where you read a module's body once the map has named it.
+Confirm the map comes from the release you installed before you read anything out of it: the clone above is pinned to `main`, the branch this SDK is released from — the repository's default branch may carry a different version. A map read from any other release describes code you do not have.
+
+Every `Source` path on the map is relative to that SDK root, so `serpapi/models/error.py` opens as written from there — and the same path resolves inside the installed package, which is where you read a module's body once the map has named it.
 
 **The map is the locator; the source modules are the shapes.** Read the map first — an operation's signature, route, parameter roles and return types, the client's constructor keywords, the `timeout` default, the members of `ApiError` / `Success` / `Failure` / `RawError`, each operation's error union with the status each arm maps from, base-URL and auth wiring, and which module declares a type are all answered there; don't open a module for them. Open the one module the map names only for what it leaves out: a model's members, an enum's values, a field's wire alias. The map says so itself — *"Shapes live only in the source … Never grep for a type."*
 
-**Meaning is not on the map.** When what to pass depends on semantics — values a field accepts beyond its type, a rule that couples two fields, what a defaulted parameter selects — read the operation's docstring in `serp_api/apis/<controller>.py` (or `client.py` where operations sit on the client) and its entry in `api-reference.md` at the SDK root before writing the sheet row, and record what you found — even for a value you think you know.
+**Meaning is not on the map.** When what to pass depends on semantics — values a field accepts beyond its type, a rule that couples two fields, what a defaulted parameter selects — read the operation's docstring in `serpapi/apis/<controller>.py` (or `client.py` where operations sit on the client) and its entry in `api-reference.md` at the SDK root before writing the sheet row, and record what you found — even for a value you think you know.
 
 `sdk-map.md` carries the invariants every operation block assumes, so load it before any `map/operations/` page; the pages are written to be read beside it.
 
 ## Contract facts — the map first, then the module
 
-For everything the map leaves out, and the full body behind a map row, read the one module that owns the fact **inside the installed package** — locate it with the probe from *Install*. Failing that, it is under the project's environment (`.venv/Lib/site-packages/serp_api` on Windows, `.venv/lib/python3.*/site-packages/serp_api` elsewhere). **If the package is not installed, install it first** — see *Install* above; until then mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory. Paths below are relative to that package root:
+For everything the map leaves out, and the full body behind a map row, read the one module that owns the fact **inside the installed package** — locate it with the probe from *Install*. Failing that, it is under the project's environment (`.venv/Lib/site-packages/serpapi` on Windows, `.venv/lib/python3.*/site-packages/serpapi` elsewhere). **If the package is not installed, install it first** — see *Install* above; until then mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory. Paths below are relative to that package root:
 
 | Question | Module |
 | --- | --- |
@@ -175,7 +180,7 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 5. **The `ApiError.error` union** for each operation in scope — no operation in this SDK documents a typed error body, so `.error` is always `RawError`.
 6. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares no required member on any return type, so a truncated body decodes without complaint and the hole surfaces later.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
 7. **Retries are on by default** — the sheet says whether this integration keeps, tunes (`retry_options`) or disables them (`max_retries` set to `0`), and for which methods; a write is retried only when the policy names its method.
-8. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `serp_api` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.
+8. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `serpapi` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.
 9. **What limits a whole call.** `timeout` limits only each wait (`python-configuration-resilience`). In async code, state the budget and the one place `asyncio.wait_for` enforces it for every call, and what the boundary returns for its `asyncio.TimeoutError`; in sync code, say there is none.
 10. **Which host the `base_url` selects**, because omitting it is silently the default.
 11. A **REQUIRED READING** block naming the `python-*` companions that govern the steps, with `MUST load` pointers.

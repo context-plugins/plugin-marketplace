@@ -1,6 +1,6 @@
 ---
 name: "python-integrate-sapling"
-description: "MANDATORY FIRST STEP for Sapling Python SDK work in a Python project (never another language): load before writing code to integrate Sapling in Python — answers 200 while the api process is up — or when a Sapling Python SDK call errors or behaves unexpectedly. Holds the plan-first workflow: the plan file, the contract sheet and its no-edits gate, and which python-* companion skills to load."
+description: "MANDATORY FIRST STEP for Sapling Python SDK work in a Python project (never another language): load before writing code to integrate Sapling in Python — answers 200 while the api process is up; to upgrade existing code to a new Sapling Python SDK version; or when a Sapling Python SDK call errors or behaves unexpectedly. Holds the plan-first workflow: the plan file, the contract sheet and its no-edits gate, and which python-* companion skills to load."
 ---
 
 # Sapling Python SDK — Integration workflow (lookup layer + contract sheet)
@@ -11,7 +11,7 @@ description: "MANDATORY FIRST STEP for Sapling Python SDK work in a Python proje
 
 - **`python-getting-started`** is the entry point for every SDK need: the SDK's identity (distribution name vs import root, version, Python floor, install-from-source), the root package's exports and the modules the surface splits across, environments and the base-URL knob, the auth pattern, the controllers, and a **module table** naming the one file that owns each kind of fact. Load it first, always.
 - **The SDK map** (`sdk-map.md` and `map/operations/`, at the SDK root) is yours to open and read: `sdk-map.md` once, then the one controller page your operations live on.
-- **The installed package is the ground truth; the module table is only the locator.** Confirm the package imports, with the probe in `python-getting-started`, before you rely on a lookup; **if it is not installed, install it first**. Until then mark the fact `UNVERIFIED`, say what would settle it, and do not fill the hole from memory. (The distribution is not on any package index — it ships inside this plugin, at `sdk/python/`, and installs from there; `python-getting-started` carries the command.)
+- **The installed package is the ground truth; the module table is only the locator.** Confirm the package imports, with the probe in `python-getting-started`, before you rely on a lookup; **if it is not installed, install it first**. Until then mark the fact `UNVERIFIED`, say what would settle it, and do not fill the hole from memory. (The distribution is not on any package index — it installs from its repository; `python-getting-started` carries the command.)
 - **Write a contract sheet with no open lookups** before you implement — every in-scope operation in one pass, against the checklist that ends `python-getting-started`.
 
 **Scope:** the Sapling **Python SDK** (import root `sapling`, distribution `sapling`) in **Python projects only**.
@@ -29,6 +29,9 @@ However you start it:
 - **Start it once per integration.** A plan revision is a follow-up message to that same agent; re-start it, carrying the clarification and the plan path, only where your host cannot message it. Never start a second one for the same integration.
 
 ## Workflow
+
+**If the task upgrades existing code to a new SDK version**, load `python-upgrade-sapling` before you edit anything and follow it.
+It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
 **If the user opens with a reported SDK error or unexpected Sapling behaviour** (not new feature work), skip the plan-first flow: load `python-getting-started` and `python-error-handling`, look the failing symbol up in the module the table names, and fix from what you find. Otherwise, for implementation work:
 

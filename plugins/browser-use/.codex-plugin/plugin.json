@@ -1,7 +1,7 @@
 {
   "name": "browser-use",
   "version": "0.1.0",
-  "description": "Run Browser Use AI agents and manage cloud browser sessions, profiles, extensions, and integrations.",
+  "description": "Integrate and consume the APIMatic-generated Browser Use SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "skills": "./skills",
   "interface": {
     "displayName": "Browser Use",

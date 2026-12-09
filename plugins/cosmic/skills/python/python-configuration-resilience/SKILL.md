@@ -124,8 +124,9 @@ A call is repeated only when **all** of these hold:
   multipart file read from an open stream cannot;
 - retries remain.
 
-A `401` is never in the default set; it invalidates the cached credential for the next call instead
-(`python-authentication`). Whatever you add to `status_codes_to_retry` is retried, so leave out
+A `401` is never in the default set. One to a token the SDK issued is re-sent once with a fresh
+token, with no wait and without spending a retry; one to a Basic, bearer or API-key credential is
+returned as it is (`python-authentication`). Whatever you add to `status_codes_to_retry` is retried, so leave out
 statuses that cannot succeed a second time. When the last attempt fails, you see what a single attempt
 would give you: the `ApiError`, the raw response's `Failure`, or `SdkConnectionError` with the HTTP
 library's exception on `__cause__`.
@@ -275,7 +276,7 @@ logging.getLogger("{root_package}").setLevel(logging.INFO)  # INFO: the lines; D
 | Level | What is written |
 |---|---|
 | `INFO` | `HTTP GET https://api.example.com/items?page=2` as each attempt is sent, and `HTTP GET … -> 200 (12 ms)` when its head arrives |
-| `WARNING` | the response line for any status outside 2xx, and `HTTP GET … retrying in 1.0 s (attempt 1/3): 503 Service Unavailable` before each retry |
+| `WARNING` | the response line for any status outside 2xx, and `HTTP GET … retrying in 1.0 s (attempt 1/3): 503 Service Unavailable` before each retry, and `HTTP GET … re-authenticating after 401 Unauthorized` before the one 401 re-send |
 | `ERROR` | `HTTP GET … failed after 6210 ms: ConnectError` when a call ends in an exception, with the exception attached |
 | `DEBUG` | the request headers, the request body and the response headers — each only when its flag below is on |
 

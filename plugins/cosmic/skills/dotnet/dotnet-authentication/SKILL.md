@@ -1,18 +1,18 @@
 ---
 name: "dotnet-authentication"
-description: "Load before wiring credentials into the Cosmic .NET SDK client in C#, or when a call throws AuthSchemeException or comes back 401/403. Covers an API key in a query parameter and a Bearer token: the credential each scheme takes, the CosmicClientOptions property it goes on, the environment variable that fills it when unset, and a startup check that fails fast on a missing secret."
+description: "Load before wiring credentials into the Cosmicjs Com .NET SDK client in C#, or when a call throws AuthSchemeException or comes back 401/403. Covers an API key in a query parameter and a Bearer token: the credential each scheme takes, the CosmicjsComClientOptions property it goes on, the environment variable that fills it when unset, and a startup check that fails fast on a missing secret."
 ---
 
-# Authenticating the Cosmic .NET SDK client
+# Authenticating the Cosmicjs Com .NET SDK client
 
-This API authenticates with an API key in a query parameter and a Bearer token. Each scheme is a **nullable credentials property** on `CosmicClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
+This API authenticates with an API key in a query parameter and a Bearer token. Each scheme is a **nullable credentials property** on `CosmicjsComClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
 
-| Scheme | Property on `CosmicClientOptions` | Credential |
+| Scheme | Property on `CosmicjsComClientOptions` | Credential |
 | --- | --- | --- |
 | API key — `read_key` query parameter | `ReadKey` | `string?` |
 | Bearer token | `WriteKey` | `string?` |
 
-**That table, the provider delegate beside each static credential and the environment variables below are the entire authentication surface of this SDK.** `Cosmic.Core.Authentication` also holds scheme classes this API does not use, so read what is configurable off the properties above rather than off that folder.
+**That table, the provider delegate beside each static credential and the environment variables below are the entire authentication surface of this SDK.** `CosmicjsCom.Core.Authentication` also holds scheme classes this API does not use, so read what is configurable off the properties above rather than off that folder.
 
 ## API key (query parameter)
 
@@ -44,7 +44,7 @@ Sends `Authorization: Bearer ACCESS_TOKEN`.
 
 ## Credential providers
 
-Every static credential above has a companion **provider** property on `CosmicClientOptions`: a delegate the SDK asks on every request, for a secret that rotates while the process runs. Set it instead of the credential — a provider wins over both the credential property and its environment variable.
+Every static credential above has a companion **provider** property on `CosmicjsComClientOptions`: a delegate the SDK asks on every request, for a secret that rotates while the process runs. Set it instead of the credential — a provider wins over both the credential property and its environment variable.
 
 | Credential | Provider | Delegate |
 | --- | --- | --- |
@@ -55,43 +55,43 @@ Every static credential above has a companion **provider** property on `CosmicCl
 options.ReadKeyProvider = async ct => await vault.ReadAsync("api-key", ct);
 ```
 
-- The provider runs inside every attempt, before the request is sent, and counts against the per-attempt `options.Retry.Timeout` — keep it fast, and cache in your own code when the source is slow.
+- The provider runs inside every attempt, before the request is sent, and outside the per-attempt `options.Timeout`, so it is never timed — keep it fast, cache in your own code when the source is slow, and pass a `CancellationToken` to the call if it can hang.
 - A provider that returns `null` means the credential is unavailable for that call: the call fails with `AuthSchemeException` naming the scheme, even on an operation that accepts anonymous callers. Under **OR**, the next configured alternative is tried first.
 - A provider that throws fails the call with `AuthSchemeException` wrapping the exception; an `OperationCanceledException` for the call's own token passes through unwrapped.
 
 ## Combining the schemes
 
-This SDK has more than one credentials property, and its operations compose them; you choose by which properties on `CosmicClientOptions` you set.
+This SDK has more than one credentials property, and its operations compose them; you choose by which properties on `CosmicjsComClientOptions` you set.
 
 ## Operations that need no credentials
 
-Some operations on this API are public: they send no credential, whatever you set on `CosmicClientOptions`. You still construct the same client — there is no separate unauthenticated client — and the credentials you configured are simply not applied to those calls.
+Some operations on this API are public: they send no credential, whatever you set on `CosmicjsComClientOptions`. You still construct the same client — there is no separate unauthenticated client — and the credentials you configured are simply not applied to those calls.
 
 ## Environment variables
 
 A credentials property left `null` is read from an environment variable when the client is constructed — the SDK name in upper snake case, the property name in upper snake case, and for a multi-member credential the member:
 
-| Property on `CosmicClientOptions` | Environment variables |
+| Property on `CosmicjsComClientOptions` | Environment variables |
 | --- | --- |
-| `ReadKey` | `COSMIC_READ_KEY` |
-| `WriteKey` | `COSMIC_WRITE_KEY` |
+| `ReadKey` | `COSMICJS_COM_READ_KEY` |
+| `WriteKey` | `COSMICJS_COM_WRITE_KEY` |
 
 - A value set in code always wins over the environment.
 - A variable that is unset, empty or whitespace counts as not configured.
 - Variables are read once, when the client is constructed. Changing them afterwards has no effect on an existing client.
 
-Binding `CosmicClientOptions` from `IConfiguration` keeps both paths: a property the binding leaves `null` still falls back to its variable. The README's **Credentials from environment variables** section shows the binding.
+Binding `CosmicjsComClientOptions` from `IConfiguration` keeps both paths: a property the binding leaves `null` still falls back to its variable. The README's **Credentials from environment variables** section shows the binding.
 
 ## ⚠ Missing credentials must stop the app from starting
 
-⚠ **Configure nothing and the first call that needs the credential throws.** A credentials property on `CosmicClientOptions` that nothing fills — code, a provider or an environment variable — fails the call with `AuthSchemeException` before anything is sent, naming the scheme. That is a request-time failure for a deployment fault: catch it at startup instead.
+⚠ **Configure nothing and the first call that needs the credential throws.** A credentials property on `CosmicjsComClientOptions` that nothing fills — code, a provider or an environment variable — fails the call with `AuthSchemeException` before anything is sent, naming the scheme. That is a request-time failure for a deployment fault: catch it at startup instead.
 
 **Validate at startup and refuse to boot.** Bind the credentials into your own options type and make the host check it before the app serves anything:
 
 ```csharp
 builder.Services
-    .AddOptions<CosmicClientSettings>()
-    .Bind(builder.Configuration.GetSection("CosmicClient"))
+    .AddOptions<CosmicjsComClientSettings>()
+    .Bind(builder.Configuration.GetSection("CosmicjsComClient"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -101,7 +101,7 @@ builder.Services
 ```csharp
 if (string.IsNullOrWhiteSpace(settings.ReadKey))
     throw new InvalidOperationException(
-        "CosmicClient:ReadKey is not configured. Set it via environment variable, " +
+        "CosmicjsComClient:ReadKey is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
@@ -111,19 +111,19 @@ if (string.IsNullOrWhiteSpace(settings.ReadKey))
 
 Three rules for the message it fails with:
 
-- **Name the missing config key or variable**, so the operator knows what to set — `"CosmicClient:ReadKey is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"CosmicjsComClient:ReadKey is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 
 Check every value the schemes actually need. For this SDK that is:
 
-| Value to validate | Feeds `CosmicClientOptions` property | Or environment variable |
+| Value to validate | Feeds `CosmicjsComClientOptions` property | Or environment variable |
 | --- | --- | --- |
-| `ReadKey` | `ReadKey` | `COSMIC_READ_KEY` |
-| `WriteKey` | `WriteKey` | `COSMIC_WRITE_KEY` |
+| `ReadKey` | `ReadKey` | `COSMICJS_COM_READ_KEY` |
+| `WriteKey` | `WriteKey` | `COSMICJS_COM_WRITE_KEY` |
 
 ## Notes
 
-- Set credentials **before** constructing the client, or inside the `AddCosmicClient(options => ...)` callback when registering via DI. `CosmicClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client. A provider is the one way to change a credential without a new client: the delegate you set before construction is asked on every request, so a rotated secret reaches the next call; assigning a different delegate afterwards has no effect (see **Credential providers**).
-- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddCosmicClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app — or leave the property unset and let the SDK read its environment variable (see **Environment variables**).
+- Set credentials **before** constructing the client, or inside the `AddCosmicjsComClient(options => ...)` callback when registering via DI. `CosmicjsComClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client. A provider is the one way to change a credential without a new client: the delegate you set before construction is asked on every request, so a rotated secret reaches the next call; assigning a different delegate afterwards has no effect (see **Credential providers**).
+- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddCosmicjsComClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app — or leave the property unset and let the SDK read its environment variable (see **Environment variables**).
 

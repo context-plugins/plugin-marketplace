@@ -1,7 +1,7 @@
 {
   "name": "cloro",
   "version": "0.1.0",
-  "description": "Monitor ChatGPT, Gemini, and Grok answers and run async AI search scraping tasks with Cloro.",
+  "description": "Integrate and consume the APIMatic-generated Cloro Dev SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "skills": "./skills",
   "interface": {
     "displayName": "Cloro",

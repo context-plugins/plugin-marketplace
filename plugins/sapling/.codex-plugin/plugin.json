@@ -1,7 +1,7 @@
 {
   "name": "sapling",
   "version": "0.1.0",
-  "description": "Detect AI-generated text, proofread, classify, and extract structured data with Sapling.",
+  "description": "Integrate and consume the APIMatic-generated Sapling SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "skills": "./skills",
   "interface": {
     "displayName": "Sapling",

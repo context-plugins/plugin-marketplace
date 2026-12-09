@@ -137,6 +137,9 @@ match response.{enum_field}:                   # handle the open arm explicitly
 
 An `if/elif` chain over members with no final `else` silently does nothing for an unknown value.
 
+This enum surface (the `Enum` subclass and its `{Enum}OrStr`/`{Enum}OrInt` alias) is the same in every
+APIMatic Python SDK; take it from here and do not open `{root_package}/core/` to confirm it.
+
 **Stringifying differs by enum kind.** On a `(str, Enum)`, `str(member)` and f-string interpolation
 give the **wire value** (`"{wire_value}"`), not `"{Enum}.{MEMBER}"`, so logging and comparison against
 raw strings both behave. On an `(int, Enum)`, `str(member)` raises
@@ -147,34 +150,56 @@ into a log line or an f-string. Use `member.value` (or `int(member)`) instead.
 
 Where a field can be one of several types, APIMatic generates a **type alias** under
 `{root_package}/models/unions/` — re-exported from `{root_package}.models`. There is no union class,
-no factory method and nothing to unwrap: the alias *is* a PEP 604 union of the arms, and you pass a
-variant directly.
+no factory method and nothing to unwrap: the alias *is* a union of the arms, and you pass a variant
+directly. Every alias carries `Unknown` (exported from `{root_package}`) as its last arm, the arm that
+holds a value this SDK version was not generated with.
 
 ```python
-# anyOf — a plain alias, named after its arms
-{Variant1}Or{Variant2}: TypeAlias = {Variant1} | {Variant2}
+# anyOf — a plain alias, named after its arms; the first arm that accepts the value wins
+{Variant1}Or{Variant2}: TypeAlias = Annotated[{Variant1} | {Variant2} | Unknown, Field(union_mode="left_to_right")]
 {Variant1}Or{Variant2}Dict: TypeAlias = {Variant1}Dict | {Variant2}Dict
 
 # oneOf with a discriminator — the same union, tagged by the wire key
 {Union}: TypeAlias = Annotated[
-    Annotated[{Variant1}, Tag("{value1}")] | Annotated[{Variant2}, Tag("{value2}")],
+    Annotated[{Variant1}, Tag("{value1}")] | Annotated[{Variant2}, Tag("{value2}")] | Unknown,
     WireDiscriminator("{tag}"),
 ]
 {Union}Dict: TypeAlias = {Variant1}Dict | {Variant2}Dict
 ```
 
-**Construct** by building the variant you mean; **read back** with `isinstance` (or `match`):
+**Construct** by building the variant you mean; **read back** with `match` (or `isinstance`), and
+handle `Unknown`:
 
 ```python
+from typing_extensions import assert_never
+
+from {root_package} import Unknown
+
 body = {RequestType}({union_field}={Variant1}(...))
 
-if isinstance(response.{union_field}, {Variant1}):
-    ...
-elif isinstance(response.{union_field}, {Variant2}):
-    ...
+match response.{union_field}:
+    case {Variant1}():
+        ...
+    case {Variant2}():
+        ...
+    case Unknown(root=value):
+        ...  # a variant the API added later, or a shape no arm fits: the JSON as it arrived
+    case _:
+        assert_never(response.{union_field})
 ```
 
-Four things the alias does not show:
+Six things the alias does not show:
+
+- **`Unknown` is a received value, never one you build.** A call does not fail on a variant the SDK
+  does not know: it arrives as `Unknown`, its JSON in `.root`. Where the union names the variant in a
+  field, only a tag it does not list is `Unknown` — a missing tag, or a listed tag whose fields do not
+  fit its model, is still an error. An `Unknown` you received can be sent back as it is, but
+  `Unknown(...)` raises `TypeError`; to spell an expected value in a test, use
+  `Unknown.model_validate(...)`. Never `null`: a nullable field is `{Union} | None`.
+- **A plain alias takes the first arm that fits, in the order listed.** Where two arms' shapes overlap,
+  the earlier one wins and the later one's extra keys are kept as additional properties, so check the
+  variant you got rather than assuming the most specific one. A dict you pass must fit a known arm:
+  the `…Dict` companion lists only those, so the type checker refuses one that does not.
 
 - **The tag belongs to the union, not to the variant.** Build the variant you mean and pass it; the
   union writes the tag on the way out. One model can be an arm of several unions that tag it

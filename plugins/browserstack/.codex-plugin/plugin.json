@@ -1,10 +1,10 @@
 {
   "name": "browserstack",
   "version": "0.1.0",
-  "description": "Manage BrowserStack Automate builds, sessions, projects, plans, browsers, and access keys.",
+  "description": "Integrate and consume the APIMatic-generated Browserstack SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "skills": "./skills",
   "interface": {
-    "displayName": "BrowserStack",
+    "displayName": "Browserstack",
     "developerName": "APIMatic"
   }
 }

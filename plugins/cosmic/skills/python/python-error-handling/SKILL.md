@@ -276,6 +276,7 @@ scheme's own failure is `__cause__`, and every failure is in `scheme_failures`:
 | `SdkConnectionError` | the token endpoint could not be reached |
 | `ResponseDecodeError` | the token endpoint answered with a body it should not have |
 | `AnySchemesError` | every configured member of an OR requirement raised |
+| `ValueError` | a credential the operation requires is not configured, in code or the environment (the message names the keyword) |
 | anything else | your own scheme or token source raised it, or a client hook did on the token request (`python-configuration-resilience`) |
 
 Two consequences:
@@ -288,8 +289,10 @@ Two consequences:
 Nothing was ever sent, so it is a configuration fault, not a rejection. The `except AuthSchemeError`
 arm below maps it that way.
 
-**A missing credential raises nothing**: the request goes out without it and the provider answers,
-typically `401` (`python-authentication`).
+**A missing credential raises it too**: an operation that requires a credentials keyword you never set
+raises `AuthSchemeError` before anything is sent, its `__cause__` a `ValueError` naming the keyword.
+Only an operation whose spec also accepts anonymous callers goes out without it
+(`python-authentication`).
 
 ### Your own mistakes
 
@@ -428,8 +431,9 @@ detail. Log the detail, return a message you wrote.
 
 - **Retries are on by default**; what you catch is the last attempt's failure, the same one a single
   attempt would raise (`python-configuration-resilience`).
-- **A `401` drops the cached token without retrying the call** (`python-authentication`): your code
-  sees one `401` — your boundary answers `502` — and the next call fetches a fresh token.
+- **A `401` to an OAuth token the SDK issued is re-sent once** with a fresh token
+  (`python-authentication`), so the `401` you catch means the fresh token was refused too — your
+  boundary answers `502`. A `401` to a Basic, bearer or API-key credential is never re-sent.
 - Every `SdkError` pickles, so it survives crossing a process boundary (a Celery result, a
   multiprocessing queue) with its payload intact; `copy` and `deepcopy` work too.
 - Your own cancellation (`KeyboardInterrupt`, `asyncio.CancelledError`) is never wrapped.

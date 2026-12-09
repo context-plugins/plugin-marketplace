@@ -1,6 +1,6 @@
 ---
 name: "typescript-integrate-browser-use"
-description: "MANDATORY FIRST STEP for Browser Use TypeScript SDK (`browser-use`) work in a TypeScript or JavaScript project: load before writing any code — integrating Browser Use (create browser session browsers post, get browser session browsers session id get, list browser session downloads browsers session id downloads get), or when the SDK errors, fails to compile or behaves unexpectedly. Sets the plan-first workflow, the contract sheet and which companion skills to load. TypeScript/JavaScript only; never load it for another language."
+description: "MANDATORY FIRST STEP for Browser Use TypeScript SDK (`browser-use`) work in a TypeScript or JavaScript project: load before writing any code — integrating Browser Use (create browser session browsers post, get browser session browsers session id get, list browser session downloads browsers session id downloads get), upgrading existing code to a new version of the SDK, or when the SDK errors, fails to compile or behaves unexpectedly. Sets the plan-first workflow, the contract sheet and which companion skills to load. TypeScript/JavaScript only; never load it for another language."
 ---
 
 # Browser Use TypeScript SDK — Integration workflow (lookup layer + contract sheet)
@@ -9,7 +9,7 @@ description: "MANDATORY FIRST STEP for Browser Use TypeScript SDK (`browser-use`
 
 - **`typescript-getting-started`** is the entry point for every SDK need: identity, install, imports, environments, auth, resources, and a **file table** naming the one file that owns each kind of fact. Load it first, always.
 - **The SDK map is your lookup surface.** The SDK ships `sdk-map.md` and `map/operations/` at its package root — and because `package.json`'s `files` list includes them, **installing the package puts the map in `node_modules/browser-use/`**. `typescript-getting-started` tells you how to traverse it: read `sdk-map.md` once, then the one resource page your operations live on.
-- **The installed package is the ground truth; the file table is only the locator.** Confirm it resolves before you rely on a lookup — `node -e "console.log(require.resolve('browser-use/package.json'))"`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK source this plugin ships** — at `sdk/typescript/`. Read it there, and only if neither route yields a map mark the fact `UNVERIFIED` and say what would settle it. This SDK is **not published to a registry**; it ships inside this plugin, at `sdk/typescript/`, and installs from there. `typescript-getting-started`'s *Install* section carries what to run.
+- **The installed package is the ground truth; the file table is only the locator.** Confirm it resolves before you rely on a lookup — `node -e "console.log(require.resolve('browser-use/package.json'))"`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK's own repository** — <https://github.com/context-plugins/browser-use-typescript-sdk>, branch `main`. Read it there, and only if neither route yields a map mark the fact `UNVERIFIED` and say what would settle it. This SDK is **not published to a registry**, so the install is a build from its source — <https://github.com/context-plugins/browser-use-typescript-sdk>. `typescript-getting-started`'s *Install* section carries what to run.
 - **Write a contract sheet with no open lookups** before you implement: exact signatures with the right request type name, every request field with its channel, wire name and default, required-vs-optional-vs-nullable members, the error arms per operation with the status each covers, which operations are paged and the bound each walk takes, and enum members for the operations in scope. `typescript-getting-started` ends with a checklist of what a sheet for this SDK is incomplete without — treat that as the checklist for your own sheet, and collect every in-scope operation in ONE pass rather than re-opening a map page per field.
 
 ## The planner agent
@@ -25,6 +25,9 @@ However you start it:
 - **Start it once per integration.** A plan revision is a follow-up message to that same agent; re-start it, carrying the clarification and the plan path, only where your host cannot message it. Never start a second one for the same integration.
 
 ## Workflow
+
+**If the task upgrades existing code to a new SDK version**, load `typescript-upgrade-browser-use` before you edit anything and follow it.
+It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
 **If the user opens with a reported SDK error, a compile failure, or unexpected Browser Use behaviour** (not new feature work), skip the plan-first flow: load `typescript-getting-started` and `typescript-error-handling`, look the failing symbol up on the map page or in the file the table names, and fix from what you find. Otherwise, for implementation work:
 
@@ -166,5 +169,5 @@ A standalone Browser Use question with no code change: look it up in `typescript
 - **Don't web-search Browser Use topics to find an implementation detail** — the installed package's own map and source are the ground truth, and the file table tells you where to look. Public Browser Use docs describe the HTTP API, not this SDK's generated surface, and the two disagree on names, on which fields are required, and on what the SDK sends by default.
 - **Never introspect the SDK at run time to discover its shape.** `Object.keys`, logging a client instance, or a REPL poke is the TypeScript-flavoured version of decompiling the package: it answers what exists, never what is *supported*, and it invites `#`-private fields and unexported engine types into your code. Read the map, then the file it names.
 - **Don't grep the package to *locate* a type, deep-import from it (`browser-use/models/…`), or vendor its `src/`** — `typescript-getting-started`'s *Contract facts*, *Imports* and *Install* sections say what to do instead.
-- **Don't import `Error` unaliased.** This SDK exports a type named after a TypeScript/DOM global, so importing it plain shadows the global for the whole file. Alias on import from `browser-use`.
+- **Don't assume a name is a global.** The package root re-exports every public type, so an unaliased import shadows any same-named global for the rest of the file — check the name against the map before importing it plain.
 

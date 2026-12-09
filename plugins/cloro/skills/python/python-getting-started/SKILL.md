@@ -1,11 +1,11 @@
 ---
 name: "python-getting-started"
-description: "Load before answering any Cloro Python SDK question or writing Python code against the SDK (Python only). The SDK's lookup layer: install, imports, environments and base URL, auth, the SDK map (`sdk-map.md` + `map/operations/`) and how to read it, and the module that owns each fact the map leaves to the source."
+description: "Load before answering any Cloro Dev Python SDK question or writing Python code against the SDK (Python only). The SDK's lookup layer: install, imports, environments and base URL, auth, the SDK map (`sdk-map.md` + `map/operations/`) and how to read it, and the module that owns each fact the map leaves to the source."
 ---
 
-# Getting started with the Cloro Python SDK
+# Getting started with the Cloro Dev Python SDK
 
-> **Lookup layer** for Cloro Python SDK code: ground every contract fact here, in the SDK map and in the source modules they name — never in recall — and carry those facts onto a contract sheet before you implement. `python-integrate-cloro` holds the workflow around it.
+> **Lookup layer** for Cloro Dev Python SDK code: ground every contract fact here, in the SDK map and in the source modules they name — never in recall — and carry those facts onto a contract sheet before you implement. `python-integrate-cloro-dev` holds the workflow around it.
 
 This page owns the SDK's *identity and surface* (install, imports, controllers, which module owns which fact). The API-agnostic companion skills own *usage* — `python-client-initialization`, `python-authentication`, `python-calling-endpoints`, `python-models`, `python-error-handling`, `python-configuration-resilience` and `python-testing`; load each at its step (see **Integration workflow**) and confirm names against the installed package.
 
@@ -13,48 +13,50 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 
 | Fact | Value |
 | --- | --- |
-| API | Cloro |
-| Distribution name (what you install) | `cloro` — **not on any package index**; installed from source (see *Install*) |
-| Import root (what you import) | `cloro` — the same string you install |
-| SDK source | `sdk/python/` inside this plugin — generated with it, nothing to clone |
+| API | Cloro Dev |
+| Distribution name (what you install) | `cloro-dev` — **not on any package index**; installed from source (see *Install*) |
+| Import root (what you import) | `cloro_dev` — not the string you install |
+| Source repository | https://github.com/context-plugins/cloro-python-sdk |
+| Source branch | `main` |
 | Version | `1.0.0` — re-verify this page after a version bump |
-| Sync client class | `CloroClient` (alias `Client`) |
-| Async client class | `AsyncCloroClient` (alias `AsyncClient`) |
+| Sync client class | `CloroDevClient` (alias `Client`) |
+| Async client class | `AsyncCloroDevClient` (alias `AsyncClient`) |
 | Client construction | **keyword-only**: `base_url` · `timeout` (default `30.0`) · `retry_options` · `logging_options` · `hooks` · `bearer_auth`, and the transport override — `custom_http_client` on the sync client, `custom_async_http_client` on the async one (the names differ) |
 | Auth | **Bearer** token — set `bearer_auth` |
 | Environments | **no environment enum** — one `base_url` string, defaulting to `https://api.cloro.dev` |
-| Base-URL config | `ServerConfig` (`cloro/server/server_config.py`) |
+| Base-URL config | `ServerConfig` (`cloro_dev/server/server_config.py`) |
 | Python floor | **`>=3.10`** (classifiers list `3.10–3.14`) |
 | Runtime dependencies | `httpx2 (>=2.13.1,<3.0.0)` · `certifi (>=2024.7.4)` · `pydantic[email] (>=2.11.0,<3.0.0)` · `typing-extensions (>=4.13.0,<5.0.0)` |
 | Typing | ships `py.typed` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 19 operations across 5 controllers · 367 models · 9 unions · 33 enums · 19 per-operation error unions |
+| Surface | 18 operations across 5 controllers · 414 models · 8 unions · 33 enums · 18 per-operation error unions |
 
-## Install — from the copy in this plugin
+## Install — from source
 
-Into the same environment your project runs in, install the distribution from the copy inside this plugin, at `sdk/python/` relative to the plugin root (the directory holding `skills/`) — it is not published to a package index:
+Into the same environment your project runs in, install the distribution from its repository, <https://github.com/context-plugins/cloro-python-sdk> — it is not published to a package index:
 
 ```bash
-pip install <plugin-root>/sdk/python/
-python -c "import cloro, pathlib; print(pathlib.Path(cloro.__file__).parent)"
+pip install "cloro-dev @ git+https://github.com/context-plugins/cloro-python-sdk.git@main"
+python -c "import cloro_dev, pathlib; print(pathlib.Path(cloro_dev.__file__).parent)"
 ```
 
 **Run the second line too.** A `pip install` that reports success is not proof the SDK is importable where your project runs. If the probe raises `ModuleNotFoundError`, the install went into a different interpreter: re-run it through the one your project uses (`python -m pip install …`) and probe again. If it prints a path whose contents are not this SDK, what you installed is not this distribution.
 
-Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from the plugin's copy — an editable install points at that directory, so the next regeneration of this plugin, which replaces that directory wholesale, breaks every import.
+Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from a throwaway clone — an editable install points at that directory, so deleting the clone breaks every import.
 
 ## Imports — the package splits its surface across four modules
 
-Python does not re-export child modules transitively, so `from cloro import models` alone does **not** make enums, error unions, or runtime types reachable. Import each kind of type from the module that owns it.
+Python does not re-export child modules transitively, so `from cloro_dev import models` alone does **not** make enums, error unions, or runtime types reachable. Import each kind of type from the module that owns it.
 
-`cloro/__init__.py` exports exactly 5 names beside the `cloro.models` subpackage it re-exports:
+`cloro_dev/__init__.py` exports exactly 6 names beside the `cloro_dev.models` subpackage it re-exports:
 
 ```python
-from cloro import (
+from cloro_dev import (
     AsyncClient,
-    AsyncCloroClient,
+    AsyncCloroDevClient,
     Client,
-    CloroClient,
+    CloroDevClient,
     ServerConfig,
+    Unknown,
 )
 ```
 
@@ -62,16 +64,16 @@ Everything else comes from its own subpackage:
 
 | What you need | Where it lives |
 | --- | --- |
-| Domain models, their `…Dict` companions | `cloro.models` |
-| Enums (and their open `…OrStr` aliases) | `cloro.models.enums` |
-| `SdkError` · `ApiError` · `RawError` · `ApiResult` · `RequestOptions` · `HttpClient` · `SdkBaseModel` · `UNSET` · `Optional` | `cloro.core` |
-| Per-operation error *unions* | `cloro.errors` (`ClearAsyncQueueErrorBody`, …) |
+| Domain models, their `…Dict` companions | `cloro_dev.models` |
+| Enums (and their open `…OrStr`/`…OrInt` aliases) | `cloro_dev.models.enums` |
+| `SdkError` · `ApiError` · `RawError` · `ApiResult` · `RequestOptions` · `HttpClient` · `SdkBaseModel` · `UNSET` · `Optional` | `cloro_dev.core` |
+| Per-operation error *unions* | `cloro_dev.errors` (`ClearAsyncQueueErrorBody`, …) |
 
-`cloro.core` re-exports its whole public surface, so import from `…core` rather than from the private modules beneath it (`…core.results`, `…core.exceptions`, `…core.auth.schemes`).
+`cloro_dev.core` re-exports its whole public surface, so import from `…core` rather than from the private modules beneath it (`…core.results`, `…core.exceptions`, `…core.auth.schemes`).
 
 ## Environments — there is no environment enum
 
-This SDK has **no environment type and no environment constants**. There is one knob: `base_url`, on `ServerConfig` (`cloro/server/server_config.py`), and its default is **`https://api.cloro.dev`**:
+This SDK has **no environment type and no environment constants**. There is one knob: `base_url`, on `ServerConfig` (`cloro_dev/server/server_config.py`), and its default is **`https://api.cloro.dev`**:
 
 ```python
 base_url: str = "https://api.cloro.dev"
@@ -85,15 +87,15 @@ Consequences to state on every contract sheet that touches configuration:
 
 ## Auth pattern (one scheme)
 
-A bearer token, exposed as the client's `bearer_auth=` keyword taking a plain string.
+A bearer token, exposed as the client's `bearer_auth=` keyword taking a plain string, or a function returning one that the SDK calls on every request and that never returns `None`. Left unset in code, it is read from `CLORO_DEV_BEARER_AUTH`.
 
 ```python
-from cloro import Client
+from cloro_dev import Client
 
 client = Client(bearer_auth="<bearer_auth>")
 ```
 
-**Every credentials keyword is optional** — omit it and requests go out unauthenticated, with nothing failing at construction; `python-authentication` covers how to catch that, and what a *failed token fetch* raises.
+**Every credentials keyword is optional at construction** — but an operation that requires one you omitted raises `AuthSchemeError` before anything is sent, naming the keyword; only an operation whose map **Auth** bullet says `optional` goes out without it. `python-authentication` covers credential functions, scopes, the one `401` re-send, and what a *failed token fetch* raises.
 
 ## Controllers
 
@@ -101,26 +103,30 @@ client = Client(bearer_auth="<bearer_auth>")
 
 ## SDK map — look up first, open the module second
 
-The SDK ships a generated map at its **root** — the directory holding `pyproject.toml`, the `cloro/` source directory, and these two entries:
+The SDK ships a generated map at its **root** — the directory holding `pyproject.toml`, the `cloro_dev/` source directory, and these two entries:
 
 - **`sdk-map.md`** — the index: constructor keywords, the error model (`ApiError` / `ApiResult` / `RawError`, Case A vs Case B), where models, enums and error aliases live, servers and auth, and links to the operations pages.
 - **`map/operations/<controller>.md`** — one `###` block per operation: verb and route, signature, parameter roles and wire names, both return types, error arms with the status each maps from, and a **Type sources** table naming the module of every *generated* type it mentions.
 
-**Installing the distribution does not give you the map.** `pyproject.toml` ships the `cloro/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, which **ships in this plugin** at `sdk/python/`, beside the source the installed package was built from, in lockstep with the code the map describes — there is nothing to clone.
+**Installing the distribution does not give you the map.** `pyproject.toml` ships the `cloro_dev/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, at the root of its repository, <https://github.com/context-plugins/cloro-python-sdk>, in lockstep with the code the map describes — clone it to a temporary directory, outside the project repo:
 
-Confirm the map comes from the release you installed before you read anything out of it: the copy in this plugin was generated in the same pass as these skills; if the plugin has been updated since you installed, re-run `pip install --force-reinstall --no-deps <plugin-root>/sdk/python/` so the installed package matches it. A map read from any other release describes code you do not have.
+```bash
+git clone --depth 1 --branch main https://github.com/context-plugins/cloro-python-sdk
+```
 
-Every `Source` path on the map is relative to that SDK root, so `cloro/models/about_the_product.py` opens as written from there — and the same path resolves inside the installed package, which is where you read a module's body once the map has named it.
+Confirm the map comes from the release you installed before you read anything out of it: the clone above is pinned to `main`, the branch this SDK is released from — the repository's default branch may carry a different version. A map read from any other release describes code you do not have.
+
+Every `Source` path on the map is relative to that SDK root, so `cloro_dev/models/about_the_product.py` opens as written from there — and the same path resolves inside the installed package, which is where you read a module's body once the map has named it.
 
 **The map is the locator; the source modules are the shapes.** Read the map first — an operation's signature, route, parameter roles and return types, the client's constructor keywords, the `timeout` default, the members of `ApiError` / `Success` / `Failure` / `RawError`, each operation's error union with the status each arm maps from, base-URL and auth wiring, and which module declares a type are all answered there; don't open a module for them. Open the one module the map names only for what it leaves out: a model's members, an enum's values, a field's wire alias. The map says so itself — *"Shapes live only in the source … Never grep for a type."*
 
-**Meaning is not on the map.** When what to pass depends on semantics — values a field accepts beyond its type, a rule that couples two fields, what a defaulted parameter selects — read the operation's docstring in `cloro/apis/<controller>.py` (or `client.py` where operations sit on the client) and its entry in `api-reference.md` at the SDK root before writing the sheet row, and record what you found — even for a value you think you know.
+**Meaning is not on the map.** When what to pass depends on semantics — values a field accepts beyond its type, a rule that couples two fields, what a defaulted parameter selects — read the operation's docstring in `cloro_dev/apis/<controller>.py` (or `client.py` where operations sit on the client) and its entry in `api-reference.md` at the SDK root before writing the sheet row, and record what you found — even for a value you think you know.
 
 `sdk-map.md` carries the invariants every operation block assumes, so load it before any `map/operations/` page; the pages are written to be read beside it.
 
 ## Contract facts — the map first, then the module
 
-For everything the map leaves out, and the full body behind a map row, read the one module that owns the fact **inside the installed package** — locate it with the probe from *Install*. Failing that, it is under the project's environment (`.venv/Lib/site-packages/cloro` on Windows, `.venv/lib/python3.*/site-packages/cloro` elsewhere). **If the package is not installed, install it first** — see *Install* above; until then mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory. Paths below are relative to that package root:
+For everything the map leaves out, and the full body behind a map row, read the one module that owns the fact **inside the installed package** — locate it with the probe from *Install*. Failing that, it is under the project's environment (`.venv/Lib/site-packages/cloro_dev` on Windows, `.venv/lib/python3.*/site-packages/cloro_dev` elsewhere). **If the package is not installed, install it first** — see *Install* above; until then mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory. Paths below are relative to that package root:
 
 | Question | Module |
 | --- | --- |
@@ -173,10 +179,10 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 2. **The keyword-only boundary** for each operation: what is positional (each required parameter without a fixed value, path → query → header → body) and what sits after `*`. Every keyword-only parameter has a real default, so write no defensive `None`s.
 3. **Every operation returns a payload** — no operation in this SDK returns `None`, so the `with_raw_response` peer is needed only where the status code itself matters.
 4. **Required vs `UNSET`** for every model member the task sets.
-5. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **23 typed error bodies** across 19 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
-6. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares at least one required member on 18 return types, so a truncated body fails to decode there and passes silently everywhere else.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
+5. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **11 typed error bodies** across 18 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
+6. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares at least one required member on 17 return types, so a truncated body fails to decode there and passes silently everywhere else.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
 7. **Retries are on by default** — the sheet says whether this integration keeps, tunes (`retry_options`) or disables them (`max_retries` set to `0`), and for which methods; a write is retried only when the policy names its method.
-8. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `cloro` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.
+8. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `cloro_dev` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.
 9. **What limits a whole call.** `timeout` limits only each wait (`python-configuration-resilience`). In async code, state the budget and the one place `asyncio.wait_for` enforces it for every call, and what the boundary returns for its `asyncio.TimeoutError`; in sync code, say there is none.
 10. **Which host the `base_url` selects**, because omitting it is silently the default.
 11. A **REQUIRED READING** block naming the `python-*` companions that govern the steps, with `MUST load` pointers.

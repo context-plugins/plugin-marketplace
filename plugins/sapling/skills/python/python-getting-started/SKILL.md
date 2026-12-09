@@ -16,7 +16,8 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 | API | Sapling |
 | Distribution name (what you install) | `sapling` — **not on any package index**; installed from source (see *Install*) |
 | Import root (what you import) | `sapling` — the same string you install |
-| SDK source | `sdk/python/` inside this plugin — generated with it, nothing to clone |
+| Source repository | https://github.com/context-plugins/sapling-python-sdk |
+| Source branch | `main` |
 | Version | `1.4.3` — re-verify this page after a version bump |
 | Sync client class | `SaplingClient` (alias `Client`) |
 | Async client class | `AsyncSaplingClient` (alias `AsyncClient`) |
@@ -27,26 +28,26 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 | Python floor | **`>=3.10`** (classifiers list `3.10–3.14`) |
 | Runtime dependencies | `httpx2 (>=2.13.1,<3.0.0)` · `certifi (>=2024.7.4)` · `pydantic[email] (>=2.11.0,<3.0.0)` · `typing-extensions (>=4.13.0,<5.0.0)` |
 | Typing | ships `py.typed` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 58 operations across 7 controllers · 184 models · 19 unions · 20 enums · 56 per-operation error unions |
+| Surface | 58 operations across 7 controllers · 154 models · 19 unions · 21 enums · 56 per-operation error unions |
 
-## Install — from the copy in this plugin
+## Install — from source
 
-Into the same environment your project runs in, install the distribution from the copy inside this plugin, at `sdk/python/` relative to the plugin root (the directory holding `skills/`) — it is not published to a package index:
+Into the same environment your project runs in, install the distribution from its repository, <https://github.com/context-plugins/sapling-python-sdk> — it is not published to a package index:
 
 ```bash
-pip install <plugin-root>/sdk/python/
+pip install "sapling @ git+https://github.com/context-plugins/sapling-python-sdk.git@main"
 python -c "import sapling, pathlib; print(pathlib.Path(sapling.__file__).parent)"
 ```
 
 **Run the second line too.** A `pip install` that reports success is not proof the SDK is importable where your project runs. If the probe raises `ModuleNotFoundError`, the install went into a different interpreter: re-run it through the one your project uses (`python -m pip install …`) and probe again. If it prints a path whose contents are not this SDK, what you installed is not this distribution.
 
-Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from the plugin's copy — an editable install points at that directory, so the next regeneration of this plugin, which replaces that directory wholesale, breaks every import.
+Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from a throwaway clone — an editable install points at that directory, so deleting the clone breaks every import.
 
 ## Imports — the package splits its surface across four modules
 
 Python does not re-export child modules transitively, so `from sapling import models` alone does **not** make enums, error unions, or runtime types reachable. Import each kind of type from the module that owns it.
 
-`sapling/__init__.py` exports exactly 5 names beside the `sapling.models` subpackage it re-exports:
+`sapling/__init__.py` exports exactly 6 names beside the `sapling.models` subpackage it re-exports:
 
 ```python
 from sapling import (
@@ -55,6 +56,7 @@ from sapling import (
     Client,
     SaplingClient,
     ServerConfig,
+    Unknown,
 )
 ```
 
@@ -86,7 +88,7 @@ Consequences to state on every contract sheet that touches configuration:
 
 ## Auth pattern (three schemes)
 
-An API key sent as the `key` query parameter, exposed as the client's `api_key_query=` keyword taking a plain string.
+An API key sent as the `key` query parameter, exposed as the client's `api_key_query=` keyword taking a plain string, or a function returning one that the SDK calls on every request and that never returns `None`. Left unset in code, it is read from `SAPLING_API_KEY_QUERY`.
 
 ```python
 from sapling import Client
@@ -94,7 +96,7 @@ from sapling import Client
 client = Client(api_key_query="<api_key_query>")
 ```
 
-A bearer token, exposed as the client's `bearer_auth=` keyword taking a plain string.
+A bearer token, exposed as the client's `bearer_auth=` keyword taking a plain string, or a function returning one that the SDK calls on every request and that never returns `None`. Left unset in code, it is read from `SAPLING_BEARER_AUTH`.
 
 ```python
 from sapling import Client
@@ -115,7 +117,7 @@ client = Client(oauth2=AuthorizationCodeCredentials(client_id="…", client_secr
 client = Client(oauth2={"client_id": "…", "client_secret": "…", "redirect_uri": "…", "prompt_for_authorization_code": prompt})   # equivalent
 ```
 
-**Every credentials keyword is optional** — omit it and requests go out unauthenticated, with nothing failing at construction; `python-authentication` covers how to catch that, and what a *failed token fetch* raises.
+**Every credentials keyword is optional at construction** — but an operation that requires one you omitted raises `AuthSchemeError` before anything is sent, naming the keyword; only an operation whose map **Auth** bullet says `optional` goes out without it. `python-authentication` covers credential functions, scopes, the one `401` re-send, and what a *failed token fetch* raises.
 
 ## Controllers
 
@@ -128,9 +130,13 @@ The SDK ships a generated map at its **root** — the directory holding `pyproje
 - **`sdk-map.md`** — the index: constructor keywords, the error model (`ApiError` / `ApiResult` / `RawError`, Case A vs Case B), where models, enums and error aliases live, servers and auth, and links to the operations pages.
 - **`map/operations/<controller>.md`** — one `###` block per operation: verb and route, signature, parameter roles and wire names, both return types, error arms with the status each maps from, and a **Type sources** table naming the module of every *generated* type it mentions.
 
-**Installing the distribution does not give you the map.** `pyproject.toml` ships the `sapling/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, which **ships in this plugin** at `sdk/python/`, beside the source the installed package was built from, in lockstep with the code the map describes — there is nothing to clone.
+**Installing the distribution does not give you the map.** `pyproject.toml` ships the `sapling/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, at the root of its repository, <https://github.com/context-plugins/sapling-python-sdk>, in lockstep with the code the map describes — clone it to a temporary directory, outside the project repo:
 
-Confirm the map comes from the release you installed before you read anything out of it: the copy in this plugin was generated in the same pass as these skills; if the plugin has been updated since you installed, re-run `pip install --force-reinstall --no-deps <plugin-root>/sdk/python/` so the installed package matches it. A map read from any other release describes code you do not have.
+```bash
+git clone --depth 1 --branch main https://github.com/context-plugins/sapling-python-sdk
+```
+
+Confirm the map comes from the release you installed before you read anything out of it: the clone above is pinned to `main`, the branch this SDK is released from — the repository's default branch may carry a different version. A map read from any other release describes code you do not have.
 
 Every `Source` path on the map is relative to that SDK root, so `sapling/models/active_users.py` opens as written from there — and the same path resolves inside the installed package, which is where you read a module's body once the map has named it.
 
@@ -197,7 +203,7 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 3. **The file positions** — `analysis.sapling_extract_file` · `detection.sapling_aidetect_docx` · `detection.sapling_aidetect_file` · `detection.sapling_aidetect_pdf` · `files.sapling_docx_to_text` · `files.sapling_pdf_to_text` · `generation.sapling_summarize_file`, each annotated `FileInput` on the sync client and `AsyncFileInput` on the async one, with `list[…]` for an array part. What those admit is wider than the annotation shows and **never a `str`**, and the arm you pick decides what stays resident, who closes your handle and what the file is called on the wire — so the sheet cites **python-file-handling** for the row rather than restating it.
 4. **The 3 operations that return `None`** — the map's **Returns (parsed)** bullet says which. Their raw peers are `ApiResult[None, …]`, so `with_raw_response` is the only way to observe the status code.
 5. **Required vs `UNSET`** for every model member the task sets.
-6. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **27 typed error bodies** across 58 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
+6. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **9 typed error bodies** across 58 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
 7. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares no required member on any return type, so a truncated body decodes without complaint and the hole surfaces later.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
 8. **Retries are on by default** — the sheet says whether this integration keeps, tunes (`retry_options`) or disables them (`max_retries` set to `0`), and for which methods; a write is retried only when the policy names its method.
 9. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `sapling` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.

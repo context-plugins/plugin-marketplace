@@ -16,7 +16,8 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 | API | Compabase |
 | Distribution name (what you install) | `compabase` — **not on any package index**; installed from source (see *Install*) |
 | Import root (what you import) | `compabase` — the same string you install |
-| SDK source | `sdk/python/` inside this plugin — generated with it, nothing to clone |
+| Source repository | https://github.com/context-plugins/compabase-python-sdk |
+| Source branch | `main` |
 | Version | `1.0.0` — re-verify this page after a version bump |
 | Sync client class | `CompabaseClient` (alias `Client`) |
 | Async client class | `AsyncCompabaseClient` (alias `AsyncClient`) |
@@ -27,26 +28,26 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 | Python floor | **`>=3.10`** (classifiers list `3.10–3.14`) |
 | Runtime dependencies | `httpx2 (>=2.13.1,<3.0.0)` · `certifi (>=2024.7.4)` · `pydantic[email] (>=2.11.0,<3.0.0)` · `typing-extensions (>=4.13.0,<5.0.0)` |
 | Typing | ships `py.typed` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 45 operations across 9 controllers · 38 models · 0 unions · 12 enums · 44 per-operation error unions |
+| Surface | 58 operations across 9 controllers · 43 models · 0 unions · 33 enums · 52 per-operation error unions |
 
-## Install — from the copy in this plugin
+## Install — from source
 
-Into the same environment your project runs in, install the distribution from the copy inside this plugin, at `sdk/python/` relative to the plugin root (the directory holding `skills/`) — it is not published to a package index:
+Into the same environment your project runs in, install the distribution from its repository, <https://github.com/context-plugins/compabase-python-sdk> — it is not published to a package index:
 
 ```bash
-pip install <plugin-root>/sdk/python/
+pip install "compabase @ git+https://github.com/context-plugins/compabase-python-sdk.git@main"
 python -c "import compabase, pathlib; print(pathlib.Path(compabase.__file__).parent)"
 ```
 
 **Run the second line too.** A `pip install` that reports success is not proof the SDK is importable where your project runs. If the probe raises `ModuleNotFoundError`, the install went into a different interpreter: re-run it through the one your project uses (`python -m pip install …`) and probe again. If it prints a path whose contents are not this SDK, what you installed is not this distribution.
 
-Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from the plugin's copy — an editable install points at that directory, so the next regeneration of this plugin, which replaces that directory wholesale, breaks every import.
+Install it as a package, into site-packages. Do not vendor its source into your project, add its directory to `sys.path`, or install it editable (`-e`) from a throwaway clone — an editable install points at that directory, so deleting the clone breaks every import.
 
 ## Imports — the package splits its surface across four modules
 
 Python does not re-export child modules transitively, so `from compabase import models` alone does **not** make enums, error unions, or runtime types reachable. Import each kind of type from the module that owns it.
 
-`compabase/__init__.py` exports exactly 7 names beside the `compabase.models` and `compabase.webhooks` subpackages it re-exports:
+`compabase/__init__.py` exports exactly 5 names beside the `compabase.models` subpackage it re-exports:
 
 ```python
 from compabase import (
@@ -55,8 +56,6 @@ from compabase import (
     Client,
     CompabaseClient,
     ServerConfig,
-    UnknownPayload,
-    WebhookRequest,
 )
 ```
 
@@ -87,7 +86,7 @@ Consequences to state on every contract sheet that touches configuration:
 
 ## Auth pattern (two schemes)
 
-An API key sent as the `X-API-Key` header, exposed as the client's `api_key_auth=` keyword taking a plain string.
+An API key sent as the `X-API-Key` header, exposed as the client's `api_key_auth=` keyword taking a plain string, or a function returning one that the SDK calls on every request and that never returns `None`. Left unset in code, it is read from `COMPABASE_API_KEY_AUTH`.
 
 ```python
 from compabase import Client
@@ -95,7 +94,7 @@ from compabase import Client
 client = Client(api_key_auth="<api_key_auth>")
 ```
 
-A bearer token, exposed as the client's `bearer_auth=` keyword taking a plain string.
+A bearer token, exposed as the client's `bearer_auth=` keyword taking a plain string, or a function returning one that the SDK calls on every request and that never returns `None`. Left unset in code, it is read from `COMPABASE_BEARER_AUTH`.
 
 ```python
 from compabase import Client
@@ -103,7 +102,7 @@ from compabase import Client
 client = Client(bearer_auth="<bearer_auth>")
 ```
 
-**Every credentials keyword is optional** — omit it and requests go out unauthenticated, with nothing failing at construction; `python-authentication` covers how to catch that, and what a *failed token fetch* raises.
+**Every credentials keyword is optional at construction** — but an operation that requires one you omitted raises `AuthSchemeError` before anything is sent, naming the keyword; only an operation whose map **Auth** bullet says `optional` goes out without it. `python-authentication` covers credential functions, scopes, the one `401` re-send, and what a *failed token fetch* raises.
 
 ## Controllers
 
@@ -116,9 +115,13 @@ The SDK ships a generated map at its **root** — the directory holding `pyproje
 - **`sdk-map.md`** — the index: constructor keywords, the error model (`ApiError` / `ApiResult` / `RawError`, Case A vs Case B), where models, enums and error aliases live, servers and auth, and links to the operations pages.
 - **`map/operations/<controller>.md`** — one `###` block per operation: verb and route, signature, parameter roles and wire names, both return types, error arms with the status each maps from, and a **Type sources** table naming the module of every *generated* type it mentions.
 
-**Installing the distribution does not give you the map.** `pyproject.toml` ships the `compabase/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, which **ships in this plugin** at `sdk/python/`, beside the source the installed package was built from, in lockstep with the code the map describes — there is nothing to clone.
+**Installing the distribution does not give you the map.** `pyproject.toml` ships the `compabase/` package only, so `sdk-map.md` and `map/operations/` are absent from the installed package — they live in the SDK's own source tree, at the root of its repository, <https://github.com/context-plugins/compabase-python-sdk>, in lockstep with the code the map describes — clone it to a temporary directory, outside the project repo:
 
-Confirm the map comes from the release you installed before you read anything out of it: the copy in this plugin was generated in the same pass as these skills; if the plugin has been updated since you installed, re-run `pip install --force-reinstall --no-deps <plugin-root>/sdk/python/` so the installed package matches it. A map read from any other release describes code you do not have.
+```bash
+git clone --depth 1 --branch main https://github.com/context-plugins/compabase-python-sdk
+```
+
+Confirm the map comes from the release you installed before you read anything out of it: the clone above is pinned to `main`, the branch this SDK is released from — the repository's default branch may carry a different version. A map read from any other release describes code you do not have.
 
 Every `Source` path on the map is relative to that SDK root, so `compabase/models/change.py` opens as written from there — and the same path resolves inside the installed package, which is where you read a module's body once the map has named it.
 
@@ -183,7 +186,7 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 2. **The keyword-only boundary** for each operation: what is positional (each required parameter without a fixed value, path → query → header → body) and what sits after `*`. Every keyword-only parameter has a real default, so write no defensive `None`s.
 3. **Every operation returns a payload** — no operation in this SDK returns `None`, so the `with_raw_response` peer is needed only where the status code itself matters.
 4. **Required vs `UNSET`** for every model member the task sets.
-5. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **1 typed error body** across 45 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
+5. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **1 typed error body** across 58 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
 6. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares at least one required member on 8 return types, so a truncated body fails to decode there and passes silently everywhere else.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
 7. **Retries are on by default** — the sheet says whether this integration keeps, tunes (`retry_options`) or disables them (`max_retries` set to `0`), and for which methods; a write is retried only when the policy names its method.
 8. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `compabase` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.

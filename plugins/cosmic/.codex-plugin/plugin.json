@@ -1,7 +1,7 @@
 {
   "name": "cosmic",
   "version": "0.1.0",
-  "description": "Model and manage Cosmic CMS content: objects, object types, media, revisions, and blocks.",
+  "description": "Integrate and consume the APIMatic-generated Cosmicjs Com SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "skills": "./skills",
   "interface": {
     "displayName": "Cosmic",

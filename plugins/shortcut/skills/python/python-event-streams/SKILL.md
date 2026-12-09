@@ -63,7 +63,8 @@ iterating it again raises `ValueError` at the `iter()` call, not at the first `n
 | a `oneOf` with a discriminator | `EventStream[{Union}]` | `match` on the arm's class, or `isinstance` |
 
 A union arrives **already routed** by its wire discriminator, so narrowing is a check on the Python
-type, never on a `type` string.
+type, never on a `type` string. An event whose tag the union does not list arrives as `Unknown`, its JSON in
+`.root`, and the stream goes on — so give the `match` a `case Unknown():` arm.
 
 ⚠️ An `OptionalNullable[T]` member is a **tri-state** (`T | None | UnsetType`), and both `None` and
 `UNSET` are falsy. `x or <default>` narrows to `T`, and so does `isinstance(x, T)`; `if x is not None`

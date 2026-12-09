@@ -1,11 +1,11 @@
 ---
 name: "dotnet-integrate-sapling"
-description: "MANDATORY FIRST STEP for any Sapling .NET SDK work in C#: integrating Sapling, or a Sapling .NET SDK call that errors or behaves unexpectedly. Load it before opening the SDK map or touching any project file — it sets the plan-first workflow (sapling-plan.md before any code) and the map-grounding rules. .NET/C# only; never load it for another language."
+description: "MANDATORY FIRST STEP for any Sapling .NET SDK work in C#: integrating Sapling, upgrading existing code to a new Sapling .NET SDK version, or a Sapling .NET SDK call that errors or behaves unexpectedly. Load it before opening the SDK map or touching any project file — it sets the plan-first workflow (sapling-plan.md before any code) and the map-grounding rules. .NET/C# only; never load it for another language."
 ---
 
 # Sapling .NET SDK — Workflow (map + skills)
 
-You orchestrate this task: the `sapling-planner` agent writes the plan and its contract sheet; you answer contract questions, implement from the sheet and fix SDK errors yourself. Your source of truth is the **SDK map that ships inside the SDK source this plugin carries** (`sdk-map.md` plus its `map/operations/` pages; model, enum and error shapes live in the source files those pages name), obtained per `dotnet-getting-started`, plus the companion `dotnet-*` skills for usage traps. Your training data on this SDK is stale — every fact you emit must come from a map page or a map-named source file you actually read this session, in that same source; you never guess.
+You orchestrate this task: the `sapling-planner` agent writes the plan and its contract sheet; you answer contract questions, implement from the sheet and fix SDK errors yourself. Your source of truth is the **SDK map that ships inside the SDK source repo** (`sdk-map.md` plus its `map/operations/` pages; model, enum and error shapes live in the source files those pages name), obtained per `dotnet-getting-started`, plus the companion `dotnet-*` skills for usage traps. Your training data on this SDK is stale — every fact you emit must come from a map page or a map-named source file you actually read this session, in that same clone; you never guess.
 
 **Scope guard:** the APIMatic-generated Sapling **.NET SDK** (root namespace `Sapling`) in **C#/.NET projects only**. For any other API or language, say so and stop — this skill does not apply.
 
@@ -30,6 +30,9 @@ However you start it:
 - **Name only what you have read.** Never name a claim, header or route of the application as though you knew it exists — unless you have read that code. Name configuration by its binding key, never by a raw environment variable, and give the default the map documents where there is one: a setting you invent a name for is a setting no deployment will supply.
 
 ## Workflow
+
+**If the task upgrades existing code to a new SDK version**, load `dotnet-upgrade-sapling` before you edit anything and follow it.
+It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
 **If the user opens with a reported SDK error or unexpected Sapling behaviour** (not new feature work), go straight to *Step 4 — Fixing SDK errors* below — do not run the plan-first flow for a bug report. Otherwise, for implementation work:
 
@@ -88,7 +91,7 @@ The CONTRACT SHEET also carries a **CROSS-OPERATION INVARIANTS** table, directly
 | # | Concern | The decision the plan must record |
 | --- | --- | --- |
 | 1 | **Credential fail-fast** | Where credentials are bound — code, the SDK's own environment variables, a provider or `IConfiguration` — and that the host refuses to start when one is missing or blank, rather than discovering it as an `AuthSchemeException` on the first call in production. The check follows the source: the SDK's variable itself when that supplies the credential, the provider's own source when a provider does. A multi-part credential needs **every** part checked, because a blank part is not a missing one. |
-| 2 | **Secret sourcing & rotation** | Where the secret comes from, and that the DI registration builds the options object **once at registration** and captures it in the singleton — so a rotated secret does not take effect until the process restarts. If rotation without a restart is required, say how. |
+| 2 | **Secret sourcing & rotation** | Where the secret comes from, and that the DI registration builds the options object **once, when the client is first resolved**, and captures it in the singleton — so a rotated secret does not take effect until the process restarts. If rotation without a restart is required, say how. |
 | 3 | **Total timeout budget** | The number the caller actually gets, not the knob — state the budget and where it is enforced. What `Timeout` bounds, and what bounds a whole call: `dotnet-configuration-resilience`. |
 | 4 | **Write-retry ownership** | Which of the scope's writes the SDK may resend and which it may not — the retried verbs are under *Retries* in `dotnet-configuration-resilience`. |
 | 5 | **Idempotency & ambiguous writes** | For each write in scope: its real key — a member of its request record (*Idempotency* in `dotnet-getting-started`) — or that none exists, and then its reconciliation path. The `Idempotency-Key` header every non-GET call sends is **not** a key and must not be cited as one. |
@@ -130,7 +133,7 @@ Write `TBD` in **Where in the code** while you plan — every row. Once the code
 
 **Where in the code**: that `catch`, or the unknown state and the code that settles it — a re-read helper nothing calls is not addressed. **The test that fails the connection** asserts what follows. Both are `TBD` while you plan, replaced once the code compiles. A `TBD` left behind is not addressed.
 
-Keep the file lean: no copied map pages, no full model dumps, and no path beyond the plugin-relative SDK root — only the operations and fields the scope actually touches.
+Keep the file lean: no copied map pages, no full model dumps, and no clone path — only the operations and fields the scope actually touches.
 
 ### Step 2 — Required reading (do this before you write any code)
 
@@ -158,7 +161,7 @@ Full re-planning only on genuine scope change; for a single missing fact mid-imp
 A compile or runtime error involving an SDK type or member (`CS1061`, `CS0117`, `CS0234`, `CS0104`, `CS1503`, `CS7036`, … on `Sapling.*`, or a provider error). Resolve it map-first — load `dotnet-getting-started` first if you have not already — never by guessing.
 
 1. **Map lookup first.** For an operation symbol, find its block on the controller's operations page; for a model, enum, error or request-record symbol, open the declaring file — its name is its path (the layout in `dotnet-getting-started`'s *SDK source* section), or take it from the operation's Type sources table. If the code contradicts what you read (wrong field name, missed response envelope, wrong param order, wrong namespace), that is the fix. Response envelopes are the classic case: response types often wrap their payload in one field — reads go one level down.
-2. **Go one level deeper on a real gap.** If what you read matches the code, or ambiguity remains, open the operation's own method in the `Api/{Controller}.cs` file the page header names — its `<remarks>` docs and the request it builds — and the per-member docs on its request record, in the SDK source this plugin ships, scoped. Never scan the tree.
+2. **Go one level deeper on a real gap.** If what you read matches the code, or ambiguity remains, open the operation's own method in the `Api/{Controller}.cs` file the page header names — its `<remarks>` docs and the request it builds — and the per-member docs on its request record, in this session's SDK clone, scoped. Never scan the tree.
 3. **Never re-guess** from the knowledge that produced the error: each failing symbol gets a map/source-grounded answer before its line changes; never mutate payloads, field names, or status handling speculatively to "see if it works".
 4. **Fix in place** — edit only the project files involved in the error, grounded in the map row (or the named source file).
 5. **Build to verify, and classify the outcome:** compiles clean → run `dotnet test` on the touched tests when they exist; compile error → the fix is not done, resolve it the same map-first way and rebuild; build blocked (output locked) → the solution is running, so stop it if you started it, or ask the user to rather than killing their process.

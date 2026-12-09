@@ -1,6 +1,6 @@
 ---
 name: python-authentication
-description: Load before setting credentials on an APIMatic-generated Python SDK client, or when a call fails with 401/403 or a token fetch fails. Covers each scheme's constructor keyword in typed or dict form — Basic, bearer, API key and the three OAuth2 grants — the managed token lifecycle and caching, composite schemes, what a failed token fetch raises, and loading secrets.
+description: Load before setting credentials on an APIMatic-generated Python SDK client, or when a call fails with 401/403, a credential is reported as not configured, or a token fetch fails. Covers each scheme's constructor keyword in typed, dict or function form — Basic, bearer, API key and the three OAuth2 grants — the managed token lifecycle, per-operation scopes and caching, the one 401 re-send, composite and optional schemes, what a missing credential and a failed token fetch raise, and loading secrets.
 ---
 
 # Authenticating an APIMatic Python SDK client
@@ -57,9 +57,12 @@ Sends `Authorization: Basic base64(username:password)`. A `:` in the username is
 construction — RFC 7617 encodes `user-id:password`, so a colon in the user-id cannot be decoded
 unambiguously — which surfaces as a `ValidationError` instead of a header the server misreads.
 
+The keyword also takes a function returning `BasicAuthCredentials`; see *Credentials from a function*.
+
 ## Bearer token
 
-The constructor keyword takes the token **as a plain string**, not a model:
+The constructor keyword takes the token **as a plain string**, not a model — or a function
+returning one (*Credentials from a function*):
 
 ```python
 client = {Client}({bearer_auth}="ACCESS_TOKEN")
@@ -80,6 +83,25 @@ client = {Client}({api_key}="API_KEY")
 A query-placed key is percent-encoded exactly as an endpoint's own query parameter; a cookie-placed key
 is sent verbatim.
 
+## Credentials from a function
+
+Basic, bearer and API-key keywords take the value itself **or a function the SDK calls on every
+request**, so a secret that rotates needs no new client:
+
+```python
+def current_token() -> str:
+    return vault.read("{api}/token")   # whatever your secret store offers
+
+client = {Client}({bearer_auth}=current_token)
+```
+
+On the async client the function is an `async def`, awaited on every request — a plain function there
+is a type error. The function must return the credential. One that returns `None` or an empty string
+fails the call with `AuthSchemeError` before anything is sent, as an empty token or key passed directly
+does, and so does one that raises, its exception on `__cause__`. The SDK neither caches
+the answer nor calls the function at construction, so keep it cheap or cache inside it. The OAuth2
+grants take credentials, not functions: the SDK manages their tokens itself.
+
 > **Applies only when the SDK declares an OAuth2 scheme.** The next five sections — the three grants,
 > the managed token lifecycle, and the token-fetch failure mode — describe machinery that exists only
 > if the map's *Servers & auth* section lists an OAuth2 scheme. Where it lists none, skip ahead to
@@ -98,8 +120,12 @@ client = {Client}({oauth2}=ClientCredentials(
 ```
 
 `scopes` is a **list**, and the SDK joins it with the space delimiter RFC 6749 §3.3 requires — never
-pre-join it yourself, or you send one scope literally named `"a b"`. Omit it to get whatever the
-client's default scopes are.
+pre-join it yourself, or you send one scope literally named `"a b"`.
+
+**Omit `scopes` and each operation asks for exactly the scopes its spec lists** — the map's **Auth**
+bullet names them — with one token cached per distinct scope set, so a token issued for `a b` is never
+reused for an operation that asks for `a`. Set `scopes` and every operation uses one token carrying
+your scopes instead; your choice wins.
 
 Where `{root_package}/auth.py` declares a `{Flow}Scope` `Literal` alias, `scopes` is typed by it — so
 a scope the flow does not document fails the type check at the call site instead of the request at the
@@ -131,7 +157,9 @@ def get_code_from_user(authorization_url: str) -> str:
 ```
 
 The SDK exchanges that code for a token and refreshes it when it expires; if the refresh is refused, it
-calls the prompt again to re-authorize. Four things the signature does not show:
+calls the prompt again to re-authorize. Omit `scopes` and the authorization request asks for every
+scope the flow declares, so one consent covers every operation. Four things the signature does not
+show:
 
 - **`state` is pass-through only.** It is sent on the authorization request and never generated or
   validated here — the SDK never sees the redirect, so producing and verifying it are yours alone.
@@ -156,6 +184,10 @@ client = {Client}({oauth2}=PasswordCredentials(
 ))
 ```
 
+The SDK keeps the refresh token the server issues and renews with it, without sending the password
+again; where the server issues none, or refuses the refresh, the password is sent again. Omit
+`scopes` to ask for every scope the flow declares.
+
 ## The managed token lifecycle (all OAuth2 grants)
 
 You never request a token yourself. Set the credentials and the SDK does the rest — but *when* it does
@@ -172,21 +204,29 @@ is the part that matters:
 - A token with an `expires_in` is renewed ~30s before expiry (or at half its lifetime, whichever leaves
   more time, for tokens shorter than a minute). Without an `expires_in` there is no client-side deadline
   and the token is used until the server rejects it.
-- **Refreshing applies only to the authorization-code grant**, where a re-acquisition would run your
-  prompt again. Client-credentials and password re-acquire instead, so the password grant re-sends the
-  resource owner's password at every expiry.
-- **On a `401`, the cached token is invalidated** so the next call re-authenticates — but **the failing
-  request is not retried**. This is deliberate: the caller sees one `401` and then recovery. Do not
-  write a retry loop *just* for this; do expect that a revoked credential surfaces as exactly one
-  failed call.
+- **The authorization-code and password grants refresh** with the refresh token the server issued, so
+  the prompt is not run again and the password is not re-sent at every expiry. A refresh the server
+  refuses falls back once to a full acquisition — the prompt again, or the password again.
+  Client-credentials has nothing to refresh with and re-acquires.
+- **A `401` to a token the SDK issued is re-sent once.** The SDK drops exactly the token that was
+  refused — keeping its refresh token, so the authorization-code grant renews silently — and re-sends
+  the call with a fresh one, once per call, with no wait and without spending a retry. Every other
+  retry, before that re-send or after it, counts against the one `max_retries`, so a call is sent at
+  most `max_retries + 2` times; the log writes the re-send as `re-authenticating after 401 Unauthorized`,
+  never as a retry. A late `401` for a token another call already
+  replaced keeps the newer token and still re-sends. The re-send needs a body that can be sent twice;
+  a one-shot stream gets the `401`. **A `401` to a static credential** (Basic, bearer, API key) is
+  never re-sent: the SDK did not issue it and cannot fix it. Do not write a retry loop *just* for
+  this; a second `401` after the re-send means the credential itself is refused.
 
 ### Overriding token acquisition
 
 Each OAuth grant's credential keyword is joined by `{oauth2}_token_source=`, which replaces how the
 token is obtained — for a token broker, a sidecar, a pre-issued token, or a test double. It takes
-anything satisfying the token-source protocol: `TokenSource` (`fetch(credentials) -> OAuthToken`),
+anything satisfying the token-source protocol: `TokenSource`
+(`fetch(credentials, scopes) -> OAuthToken`, `scopes` being the operation's scope list or `None`),
 `AsyncTokenSource` on the async client, and `RefreshableTokenSource` / `AsyncRefreshableTokenSource`
-(`fetch` plus `refresh`) for the authorization-code grant. Use it rather than reaching into the
+(`fetch` plus `refresh(credentials, refresh_token)`) for the authorization-code and password grants. Use it rather than reaching into the
 scheme's cache, which is private. Your source **must not issue a request that itself uses this scheme**
 — it runs inside that scheme's lock and would deadlock.
 
@@ -206,25 +246,36 @@ it as a failed operation; `python-error-handling` has the ladder.
 When an operation (or the whole API) requires more than one scheme, the client composes them per
 operation for you. You configure it by setting the relevant credentials keywords:
 
-- **AND** (`AllSchemes`) — every *configured* member applies to the request.
+- **AND** (`AllSchemes`) — every member applies to the request, so every member must be configured.
+  One that is not refuses the call before any member is applied, and the `AuthSchemeError` names
+  every missing keyword at once (`the basic_auth and api_key credentials are not configured`).
 - **OR** (`AnySchemes`) — the first *configured* member that applies wins. An unconfigured member is
-  never tried, so one listed first cannot win and send the request unauthenticated, and a configured
-  member that raises yields to the next. Only when every configured member raised does the call raise
-  `AuthSchemeError`, each failure in `scheme_failures`. A failure a later member recovers from is
+  never tried, and a configured member that raises yields to the next. With none configured the call
+  raises `AuthSchemeError` naming every alternative (`none of basic_auth or api_key is configured`);
+  when every configured member raised, it raises `AuthSchemeError` with each failure in
+  `scheme_failures`. A failure a later member recovers from is
   absorbed: the call goes ahead on that member's credential. A failed token request logs its own
   lines (a WARNING where it was refused, an ERROR where it got no response), and those are the signal
   that a fallback credential is in use. The group adds no line of its own; wrap that scheme if you
   want one naming it.
+- **Optional** (`OptionalScheme`) — the spec's empty requirement `{}` beside the others. The call is
+  authenticated when a whole alternative is configured (every member of an AND) and goes out without a
+  credential otherwise. A partly configured AND is not an error: the members you did configure are
+  dropped, not sent. The map's **Auth** bullet says `optional`.
 
-**A missing credential never withholds a request and never raises.** Omitting a credentials keyword is
-legal and silent — the client is built with a no-auth scheme — and an unconfigured composite member
-simply drops out, so the request goes out with whatever *was* configured; with nothing configured at
-all it goes out unauthenticated, and the server decides. Most APIs then answer `401`; an API that
-serves anonymous traffic at all (public endpoints, or a reduced rate limit for keyless callers)
-answers `200` and hides the omission entirely. Because composition is per-operation, one client may
-authenticate different operations with different schemes — so verify every keyword the operations
-your integration calls actually need is set, and on blanket `401`s check that before suspecting the
-credentials themselves.
+**A missing credential fails the call, not the construction.** Omitting a credentials keyword is legal
+at construction, and the client builds. But an operation that requires the credential raises
+`AuthSchemeError` naming the missing keyword (`the bearer_auth credential is not configured`) before
+any hook runs or any request is sent, in both response modes — it is never sent unauthenticated for
+the server to answer `401`. Treat it as a configuration failure, like a failed token fetch. Because
+composition is per-operation, one client may authenticate different operations with different
+schemes — so verify every keyword the operations your integration calls actually need is set.
+
+**Optional authentication.** An operation whose spec also accepts anonymous callers (an empty `{}`
+requirement beside the others — the map's **Auth** bullet ends `optional — sent without a credential
+when none is configured`) sends the credential
+when it is configured and goes out without one otherwise. A configured credential that fails still
+fails the call; only an absent one is skipped.
 
 ## No auth
 
@@ -235,11 +286,22 @@ credentials keywords unset.
 
 Keep credentials out of source and out of logs.
 
+**The client reads its own environment variables.** A credentials keyword left unset is read from
+`{ROOT_PACKAGE}_{KEYWORD}`, and a credentials object from one variable per member —
+`{ROOT_PACKAGE}_{KEYWORD}_CLIENT_ID`, `_CLIENT_SECRET`, `_USERNAME`, `_PASSWORD`, `_SCOPES` (space-separated)
+as the grant needs — once, when the client is built. A blank variable counts as unset, a credentials
+object is read only when every member it requires is set, and a value passed in code always wins. The
+SDK map's *Servers & auth* section names each variable; the authorization-code grant reads none, since
+its prompt is a function. So in a deployment that sets those variables, `{Client}()` needs no
+credentials keyword at all.
+
+To read secrets under your own names instead, pass them in code:
+
 ```python
 import os
 
-client_id = os.environ["{API}_CLIENT_ID"]          # KeyError names the missing var
-client_secret = os.environ["{API}_CLIENT_SECRET"]
+client_id = os.environ["MY_APP_CLIENT_ID"]          # KeyError names the missing var
+client_secret = os.environ["MY_APP_CLIENT_SECRET"]
 ```
 
 Prefer `os.environ[...]` over `os.getenv(...)` at startup: `getenv` returns `None`, which then travels
@@ -262,7 +324,8 @@ Two things that help, both already built in:
 ## Notes
 
 - Set credentials **at construction**; assigning to a private attribute afterwards is not supported.
-  To rotate a credential, build a new client, replace the reference, then close the old one — the
-  token cache is per client instance, so there is no window where calls have no credential.
+  To rotate a Basic, bearer or API-key credential, pass a function (*Credentials from a function*). To
+  rotate OAuth2 client credentials, build a new client, replace the reference, then close the old one
+  — the token cache is per client instance, so there is no window where calls have no credential.
 - A per-call `extra_headers` outranks the credential, so it can override or blank `Authorization` for
   one call (`python-calling-endpoints`).

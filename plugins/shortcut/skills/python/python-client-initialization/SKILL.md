@@ -88,8 +88,9 @@ client = {Api}Client(
 Construction validates `timeout` (`ValueError`) and dict-form credentials (`ValidationError`), but a
 clean construction does not mean a working client: **`base_url` is taken unchecked** — a typo or the
 wrong environment surfaces as a connection error or a `401` at the first call — and **credentials are
-never exercised**: a managed-OAuth token is fetched on the first call, and an omitted credentials
-keyword means no auth (`python-authentication`).
+never exercised**: a managed-OAuth token is fetched on the first call, and a credentials keyword
+omitted in code and unset in the environment fails each operation that requires it with
+`AuthSchemeError` (`python-authentication`).
 
 ### Transport ownership and the close obligation
 
@@ -246,21 +247,21 @@ request `verify` accepted. What it returns depends on whether the spec names an 
 - **It names one**, in a body property or a header. The return is `{Api}WebhookEvent`, a union of:
   - one frozen dataclass per event type, `{Event}WebhookEvent`, whose `type` is that value and whose
     `payload` is its model;
-  - `UnknownWebhookEvent`, whose `type` is any string and whose `payload` is an `UnknownPayload`
-    (`.to_dict()` gives the body back).
+  - `UnknownWebhookEvent`, whose `type` is any string and whose `payload` is an `Unknown`
+    (`.root` gives the body back, as it arrived).
 
-  A type the SDK does not list, and a listed type whose body its model rejects, both parse as
-  `UnknownWebhookEvent` with the type kept, so handle it. Two events that share a type share one class,
+  A type the SDK does not list parses as `UnknownWebhookEvent` with the type kept, so handle it. A
+  listed type whose body its model rejects is malformed and raises `ValueError`. Two events that share a type share one class,
   whose `payload` is the union of their models. Match on the class: comparing `event.type` does not
   narrow `payload`. End the `match` with `case _: assert_never(event)`
   (`typing_extensions.assert_never` before Python 3.11) so the type checker reports an event the SDK
   gains and you do not handle.
-- **It names none.** The return is `{Api}EventPayload | UnknownPayload`: the body decoded as whichever
-  payload model it fits best, or `UnknownPayload` when none accepts it. Events whose bodies share a
+- **It names none.** The return is `{Api}EventPayload`, whose last arm is `Unknown`: the body decoded
+  as the first payload model, in the order listed, that accepts it, or `Unknown` when none does. Events whose bodies share a
   shape cannot be told apart, and a new event whose body fits a known model parses as that model.
 
-Either shape raises `ValueError` for a body that is not a JSON object, or for a delivery without the
-event type the spec names. Build one verifier per process, as you do the client; the parse function
+Either shape raises `ValueError` for a body that is not JSON or is `null`, for a delivery without the
+event type the spec names, or for a listed event type whose body its model rejects. Build one verifier per process, as you do the client; the parse function
 keeps no state.
 
 ```python

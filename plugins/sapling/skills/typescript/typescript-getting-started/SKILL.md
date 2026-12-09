@@ -16,8 +16,8 @@ Verified against `package.json` and `sdk-map.md` of the package at version `1.4.
 | Fact | Value |
 | --- | --- |
 | API | Sapling |
-| Package name (what you install, and what you import) | `sapling` — **not on npm**; it ships in this plugin (see *Install*) |
-| SDK source | `sdk/typescript/` inside this plugin — nothing to clone |
+| Package name (what you install, and what you import) | `sapling` — **not on npm**; built from source (see *Install*) |
+| Source repository | https://github.com/context-plugins/sapling-typescript-sdk (branch `main` — the ref this map documents) |
 | Version | `1.4.3` (API spec version `1.4.3`) |
 | Client class | `SaplingClient` (`src/client.ts`) |
 | Options type | `ClientOptions` (`src/client-options.ts`) |
@@ -30,27 +30,23 @@ Verified against `package.json` and `sdk-map.md` of the package at version `1.4.
 | Runtime dependency | `zod` (`^4.1.0`) — the only one |
 | Module format | dual ESM + CommonJS folder dialects (`dist/esm`, `dist/commonjs`) behind one export |
 | Typing | the package ships its own `.d.ts` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 58 operations · 7 resources · 184 models · 20 open enums · 25 unions · 56 per-operation error subclasses |
+| Surface | 58 operations · 7 resources · 154 models · 21 open enums · 25 unions · 56 per-operation error subclasses |
 
 ## Install
 
-Install the package from the copy that ships inside this plugin, at `sdk/typescript/` relative to the plugin root (the directory holding `skills/`), as it is not published to npm:
+Install the package straight from the repository the plugin records for it, as it is not published to npm:
 
 ```bash
-npm --prefix <plugin-root>/sdk/typescript/ install
-npm --prefix <plugin-root>/sdk/typescript/ run build
-npm install <plugin-root>/sdk/typescript/
+npm install git+https://github.com/context-plugins/sapling-typescript-sdk#main
 ```
 
-**That dependency is local to this machine.** `npm install <directory>` records the package in `package.json` and the lockfile as a `file:` path from your project into this plugin's install directory, and links it in `node_modules` to that directory, so the project installs only where this plugin is installed at that path — a teammate needs the plugin installed and all three commands run against their copy, which ships unbuilt and without its dependencies, and a CI runner without the plugin cannot install it. Say so when you hand the work over. A plugin reinstalled or updated somewhere else replaces that directory, so run all three commands again against the new copy.
-
-The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. The copy ships as source, not pre-built, which is why the commands build it where it sits before installing it.
+The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. **Make sure the installed package is built**, as the source on GitHub is not pre-built.
 
 Do not vendor its `src/` into your project, point `tsconfig` `paths` at a throwaway clone, or import from `dist/` directly: the `exports` map, the shipped `.d.ts` chain, the dual-dialect resolution and the SDK map in `node_modules` all depend on a real install.
 
 ## Imports — one entry, and only one
 
-**Every** public name is re-exported from the package root — the client, `ClientOptions`, 229 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
+**Every** public name is re-exported from the package root — the client, `ClientOptions`, 200 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
 
 ```ts
 import { SaplingClient, ApiError, SaplingError } from "sapling";
@@ -123,7 +119,7 @@ Locate the installed package before you rely on a lookup:
 node -e "console.log(require.resolve('sapling/package.json'))"
 ```
 
-Failing that it is at `node_modules/sapling/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK source this plugin ships** — at `sdk/typescript/`. That is the directory you installed from. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
+Failing that it is at `node_modules/sapling/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK's own repository** — <https://github.com/context-plugins/sapling-typescript-sdk>, branch `main`. A registry id is a claim on a shared index rather than proof of identity, so it can resolve to an unrelated package or to a release predating the map; the repository is the copy that is this SDK by construction. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
 
 Every `Source` path on the map is relative to that package root (`node_modules/sapling/`). An import specifier ending `.js` inside that source is the NodeNext spelling of the sibling `.ts` file.
 

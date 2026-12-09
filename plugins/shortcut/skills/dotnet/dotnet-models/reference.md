@@ -3,11 +3,11 @@
 ## String-enums
 
 Every enum — schema enums under `Models/Enums/` and the server-environment enum under `Servers/` — is a
-`sealed record` with a `private` constructor and a get-only `Value`. There is no public factory.
+`sealed class` with a `private` constructor and a get-only `Value`. There is no public factory.
 
 ```csharp
 [JsonConverter(typeof(StringEnumConverter<{EnumType}>))]
-public sealed record {EnumType} : OpenStringEnum<{EnumType}>
+public sealed class {EnumType} : OpenStringEnum<{EnumType}>
 {
     private {EnumType}(string value) : base(value)
     {
@@ -44,7 +44,7 @@ Same pattern over `long`:
 
 ```csharp
 [JsonConverter(typeof(IntEnumConverter<{EnumType}>))]
-public sealed record {EnumType} : OpenIntEnum<{EnumType}>
+public sealed class {EnumType} : OpenIntEnum<{EnumType}>
 {
     private {EnumType}(long value) : base(value)
     {

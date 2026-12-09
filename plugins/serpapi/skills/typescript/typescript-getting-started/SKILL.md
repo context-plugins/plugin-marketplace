@@ -1,11 +1,11 @@
 ---
 name: "typescript-getting-started"
-description: "Load before answering any SerpApi TypeScript SDK question or writing SDK code — the lookup layer for `serp-api`: install, imports, environments, auth, and how to read the SDK map that ships in the package (`sdk-map.md`, `map/operations/`). TypeScript/JavaScript only."
+description: "Load before answering any Serpapi TypeScript SDK question or writing SDK code — the lookup layer for `serpapi`: install, imports, environments, auth, and how to read the SDK map that ships in the package (`sdk-map.md`, `map/operations/`). TypeScript/JavaScript only."
 ---
 
-# Getting started with the SerpApi TypeScript SDK
+# Getting started with the Serpapi TypeScript SDK
 
-> **The lookup layer** for SerpApi TypeScript SDK code: ground every contract fact here — in the SDK map and the source files it names — never in recall, and carry those facts onto a contract sheet before you implement. `typescript-integrate-serp-api` holds the workflow around it.
+> **The lookup layer** for Serpapi TypeScript SDK code: ground every contract fact here — in the SDK map and the source files it names — never in recall, and carry those facts onto a contract sheet before you implement. `typescript-integrate-serpapi` holds the workflow around it.
 
 This page is authoritative for the SDK's identity and surface. The API-agnostic companion skills — `typescript-client-initialization`, `typescript-authentication`, `typescript-calling-endpoints`, `typescript-models`, `typescript-error-handling`, `typescript-configuration-resilience` and `typescript-testing` — are the *usage layer* on top: the way to call each piece and the gotchas a signature cannot show. **Load both:** at each **Integration workflow** step, load the companion it names even after reading the file it covers, and confirm names against the installed package.
 
@@ -15,53 +15,49 @@ Verified against `package.json` and `sdk-map.md` of the package at version `1.0.
 
 | Fact | Value |
 | --- | --- |
-| API | SerpApi |
-| Package name (what you install, and what you import) | `serp-api` — **not on npm**; it ships in this plugin (see *Install*) |
-| SDK source | `sdk/typescript/` inside this plugin — nothing to clone |
+| API | Serpapi |
+| Package name (what you install, and what you import) | `serpapi` — **not on npm**; built from source (see *Install*) |
+| Source repository | https://github.com/context-plugins/serpapi-typescript-sdk (branch `main` — the ref this map documents) |
 | Version | `1.0.0` (API spec version `1.0`) |
-| Client class | `SerpApiClient` (`src/client.ts`) |
+| Client class | `SerpapiClient` (`src/client.ts`) |
 | Options type | `ClientOptions` (`src/client-options.ts`) |
-| Client construction | `new SerpApiClient(options: ClientOptions = {})` — the argument is optional, as is **every** field on it, so `new SerpApiClient()` compiles. Fields: `serverOptions` · `retry` · `logging` · `hooks` · `fetch` · `apiKey`. `retry` is the `RetryOptions` policy |
+| Client construction | `new SerpapiClient(options: ClientOptions = {})` — the argument is optional, as is **every** field on it, so `new SerpapiClient()` compiles. Fields: `serverOptions` · `retry` · `logging` · `hooks` · `fetch` · `apiKey`. `retry` is the `RetryOptions` policy |
 | Auth | **API key (query)** — set `ClientOptions.apiKey` |
 | Environments | no selector — one environment; 1 server group |
 | Base-URL config | `serverOptions.baseUrl` (`src/servers.ts`), defaulting to `https://serpapi.com` |
-| Log environment variable | `SERP_API_LOG` |
+| Log environment variable | `SERPAPI_LOG` |
 | Node floor | `>=20.3` (`engines.node`) |
 | Runtime dependency | `zod` (`^4.1.0`) — the only one |
 | Module format | dual ESM + CommonJS folder dialects (`dist/esm`, `dist/commonjs`) behind one export |
 | Typing | the package ships its own `.d.ts` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 3 operations · 2 resources · 2 models · 2 open enums · 0 per-operation error subclasses |
+| Surface | 3 operations · 2 resources · 2 models · 4 open enums · 0 per-operation error subclasses |
 
 ## Install
 
-Install the package from the copy that ships inside this plugin, at `sdk/typescript/` relative to the plugin root (the directory holding `skills/`), as it is not published to npm:
+Install the package straight from the repository the plugin records for it, as it is not published to npm:
 
 ```bash
-npm --prefix <plugin-root>/sdk/typescript/ install
-npm --prefix <plugin-root>/sdk/typescript/ run build
-npm install <plugin-root>/sdk/typescript/
+npm install git+https://github.com/context-plugins/serpapi-typescript-sdk#main
 ```
 
-**That dependency is local to this machine.** `npm install <directory>` records the package in `package.json` and the lockfile as a `file:` path from your project into this plugin's install directory, and links it in `node_modules` to that directory, so the project installs only where this plugin is installed at that path — a teammate needs the plugin installed and all three commands run against their copy, which ships unbuilt and without its dependencies, and a CI runner without the plugin cannot install it. Say so when you hand the work over. A plugin reinstalled or updated somewhere else replaces that directory, so run all three commands again against the new copy.
-
-The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. The copy ships as source, not pre-built, which is why the commands build it where it sits before installing it.
+The installed package carries everything its `files` list packs — `src/`, `sdk-map.md` and the pages under `map/operations/` — so **every lookup on this page works as soon as the install finishes**. **Make sure the installed package is built**, as the source on GitHub is not pre-built.
 
 Do not vendor its `src/` into your project, point `tsconfig` `paths` at a throwaway clone, or import from `dist/` directly: the `exports` map, the shipped `.d.ts` chain, the dual-dialect resolution and the SDK map in `node_modules` all depend on a real install.
 
 ## Imports — one entry, and only one
 
-**Every** public name is re-exported from the package root — the client, `ClientOptions`, 4 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
+**Every** public name is re-exported from the package root — the client, `ClientOptions`, 6 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
 
 ```ts
-import { SerpApiClient, ApiError, SerpApiError } from "serp-api";
-import type { ClientOptions, Error } from "serp-api";
+import { SerpapiClient, ApiError, SerpapiError } from "serpapi";
+import type { ClientOptions, Error } from "serpapi";
 ```
 
 Things the specifier alone will not tell you:
 
-- **Deep imports do not resolve.** The `exports` map exposes `.` and `./package.json` and nothing else, so `serp-api/models/…` fails (`TS2307`) even though the file exists in the shipped `src/`. Every `Source` path on the SDK map is where to **read** a shape, never what to import.
-- **⚠ The SDK exports a model type literally named `Error`** (`src/models/error.ts`, schema `errorSchema`). Import it unaliased and it **shadows the global `Error`** for the rest of the file. Alias it: `import type { Error as SdkError } from "serp-api"`.
-- **From CommonJS**, the typed spelling is `import sdk = require("serp-api")`. A plain `require` destructure runs but yields `any`. A process that loads both dialects gets two copies of every error class, so `instanceof` fails across them (`typescript-error-handling`).
+- **Deep imports do not resolve.** The `exports` map exposes `.` and `./package.json` and nothing else, so `serpapi/models/…` fails (`TS2307`) even though the file exists in the shipped `src/`. Every `Source` path on the SDK map is where to **read** a shape, never what to import.
+- **⚠ The SDK exports a model type literally named `Error`** (`src/models/error.ts`, schema `errorSchema`). Import it unaliased and it **shadows the global `Error`** for the rest of the file. Alias it: `import type { Error as SdkError } from "serpapi"`.
+- **From CommonJS**, the typed spelling is `import sdk = require("serpapi")`. A plain `require` destructure runs but yields `any`. A process that loads both dialects gets two copies of every error class, so `instanceof` fails across them (`typescript-error-handling`).
 
 Under `verbatimModuleSyntax`, names carrying no runtime value (`ClientOptions`, every model type) must be imported with `import type`. Under `exactOptionalPropertyTypes`, **omit or spread** an absent optional field rather than assigning `undefined` to it.
 
@@ -80,10 +76,10 @@ Authentication is **per operation**: every operation declares the requirement it
 
 | `ClientOptions` field | Scheme kind | What the SDK sends | Read from when unset |
 | --- | --- | --- | --- |
-| `apiKey` | API key (query) | query `api_key=<key>` | `SERP_API_API_KEY` |
+| `apiKey` | API key (query) | query `api_key=<key>` | `SERPAPI_API_KEY` |
 
 ```ts
-const client = new SerpApiClient();
+const client = new SerpapiClient();
 ```
 
 **A field left unset is read from the environment**, from the variables the table names, once, when the client is built; a value passed to the constructor always wins. **Every credential field is optional at construction, and required at the call.** Leave one unset and the client still builds; a call whose operation requires it rejects with `AuthError` naming the field, before anything is sent. So a `401` means the API rejected the credential that went out — check the operation's **Auth** bullet against the fields you set.
@@ -108,12 +104,12 @@ The map sits at the package root, the directory holding `package.json` and the `
 Locate the installed package before you rely on a lookup:
 
 ```bash
-node -e "console.log(require.resolve('serp-api/package.json'))"
+node -e "console.log(require.resolve('serpapi/package.json'))"
 ```
 
-Failing that it is at `node_modules/serp-api/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK source this plugin ships** — at `sdk/typescript/`. That is the directory you installed from. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
+Failing that it is at `node_modules/serpapi/`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK's own repository** — <https://github.com/context-plugins/serpapi-typescript-sdk>, branch `main`. A registry id is a claim on a shared index rather than proof of identity, so it can resolve to an unrelated package or to a release predating the map; the repository is the copy that is this SDK by construction. Read it there, and if neither route yields a map, mark the fact `UNVERIFIED` and say what would settle it rather than answering from memory.
 
-Every `Source` path on the map is relative to that package root (`node_modules/serp-api/`). An import specifier ending `.js` inside that source is the NodeNext spelling of the sibling `.ts` file.
+Every `Source` path on the map is relative to that package root (`node_modules/serpapi/`). An import specifier ending `.js` inside that source is the NodeNext spelling of the sibling `.ts` file.
 
 **Read `sdk-map.md` before any `map/operations/` page.** It states what holds for every operation, and **silence means the default**: a block departs from it only by saying so — a paged operation's **Signature** returns `Pageable` and its **Returns** bullet names the strategy and what ends the walk — so take the default rather than opening the source to confirm it.
 
@@ -123,7 +119,7 @@ Every `Source` path on the map is relative to that package root (`node_modules/s
 
 **The map is the locator; the source files are the shapes.** These are map lookups — don't open a source file for them: an operation's signature and route; its request fields with channel, wire name, required flag and default; its return type; its error subclass and the arms with the status each covers; the `ClientOptions` fields and their defaults; the environments, base URLs and auth wiring; and which file declares a type.
 
-Open the one file the map's **Type sources** table names — never derive the path from the type name — for what the map does not carry: a model's members and whether each is required, optional or nullable, and an enum's members with their wire values — the `as const` object in the enum's own file (for an enum inside a model, the file the model imports it from). The table below covers that, everything else, and the full body behind a map row. Paths are relative to `node_modules/serp-api/`:
+Open the one file the map's **Type sources** table names — never derive the path from the type name — for what the map does not carry: a model's members and whether each is required, optional or nullable, and an enum's members with their wire values — the `as const` object in the enum's own file (for an enum inside a model, the file the model imports it from). The table below covers that, everything else, and the full body behind a map row. Paths are relative to `node_modules/serpapi/`:
 
 | Question | File |
 | --- | --- |
@@ -164,7 +160,7 @@ Every model's schema const — the value export beside its type — carries `enc
 
 ## Sensitive data — check the request models before you log anything
 
-Whether this API's **request** models carry fields you must never log — card or bank numbers, personal data, message content — is a shape question: each request model's declaring file (the map's **Type sources** table names it) lists every field. If the scope touches such a field: `logRequestBody` stays off, because it logs a JSON request body **verbatim** and masks a form body only by deny-list; no call on those paths passes a per-call `RequestOptions.logging` level, which turns the request body on for that call whatever the client set; `ClientOptions.logging.level` is set explicitly in production, because without a `logger` or a `level` the `SERP_API_LOG` environment variable turns logging and both header switches on with no code change; and your own diagnostics never echo a request body on those paths (`typescript-configuration-resilience` has the details).
+Whether this API's **request** models carry fields you must never log — card or bank numbers, personal data, message content — is a shape question: each request model's declaring file (the map's **Type sources** table names it) lists every field. If the scope touches such a field: `logRequestBody` stays off, because it logs a JSON request body **verbatim** and masks a form body only by deny-list; no call on those paths passes a per-call `RequestOptions.logging` level, which turns the request body on for that call whatever the client set; `ClientOptions.logging.level` is set explicitly in production, because without a `logger` or a `level` the `SERPAPI_LOG` environment variable turns logging and both header switches on with no code change; and your own diagnostics never echo a request body on those paths (`typescript-configuration-resilience` has the details).
 
 The SDK never logs a response body, but your own code may. Responses are often safer — many APIs return masked variants of what requests carry raw — but that too is a model-shape fact: check the response model's file before assuming.
 
@@ -172,17 +168,17 @@ The SDK never logs a response body, but your own code may. Responses are often s
 
 Before you write the code for each step, load the named companion skill — even if you have already read the relevant file. A typical integration reaches them in this order:
 
-1. **Client construction & lifetime** — load **typescript-client-initialization** before you write `new SerpApiClient(…)`. The client is **long-lived and app-scoped**, never rebuilt per request, because the resource getters live on it.
+1. **Client construction & lifetime** — load **typescript-client-initialization** before you write `new SerpapiClient(…)`. The client is **long-lived and app-scoped**, never rebuilt per request, because the resource getters live on it.
 2. **Authentication** — load **typescript-authentication** before you set credentials. The scheme is `apiKey` on `ClientOptions`. Load secrets from the environment or a secret store, never hardcode.
 3. **Calling an endpoint** — load **typescript-calling-endpoints** before the first `client.<resource>.<operation>(…)` call.
 4. **Models** — load **typescript-models** the moment a request/response member is not a plain string or number.
-5. **Error handling** — load **typescript-error-handling** before you write any `try/catch`. Every operational failure is **one family**, `SerpApiError`, narrowed on `err.kind`.
+5. **Error handling** — load **typescript-error-handling** before you write any `try/catch`. Every operational failure is **one family**, `SerpapiError`, narrowed on `err.kind`.
 6. **Configuration & resilience** — load **typescript-configuration-resilience** when you set the base URL, timeouts, retries, proxies, TLS, or logging, or walk a paged operation.
 7. **Testing** — load **typescript-testing** before you stub the SDK. The seam is **`ClientOptions.fetch`**.
 
 ## What a contract sheet must carry for this SDK
 
-Beyond the usual signatures and model members, a contract sheet for the SerpApi TypeScript SDK is incomplete without these, because each one is a decision the implementer cannot make correctly from the signature alone.
+Beyond the usual signatures and model members, a contract sheet for the Serpapi TypeScript SDK is incomplete without these, because each one is a decision the implementer cannot make correctly from the signature alone.
 
 1. **Which host each deployment talks to**, and where that is set. Any host but the one this SDK knows is a `serverOptions` base-URL override (see *Hosts*) — give the override path on the sheet.
 2. **no operation resolves to `undefined` — every one of them carries a body** — `await` gives you nothing to inspect, so **`.asApiResult()` is the only way to observe their status and headers** — decide the mode at write time, not by retrofit.
@@ -196,6 +192,6 @@ Beyond the usual signatures and model members, a contract sheet for the SerpApi 
 10. **The hooks this integration needs, if any.** There are none by default — `ClientOptions.hooks` runs on every call and `RequestOptions.hooks` adds to them for one call — so the sheet names each header, trace or metric the task puts on the wire or reads off it, which list it goes in (`beforeRequest` or `afterResponse`), and whether it is client-wide or per call.
 11. **That the SDK performs no streaming at all**, and that `ClientOptions.fetch` is the one seam where it can be added — so whatever the task needs there is yours to build or deliberately omit. Say which.
 12. **That no operation is paged** — every call is one request, so any list the task pages is driven by hand, with a bound of its own.
-13. **That `Error` imported from this package is a model type, not the global of that name** — every sheet that references one should carry the alias it will be imported under. The error base is re-exported as `SerpApiError` for the same reason.
+13. **That `Error` imported from this package is a model type, not the global of that name** — every sheet that references one should carry the alias it will be imported under. The error base is re-exported as `SerpapiError` for the same reason.
 14. A **REQUIRED READING** block naming the `typescript-*` companions that govern the steps, with inline `MUST load` pointers.
 

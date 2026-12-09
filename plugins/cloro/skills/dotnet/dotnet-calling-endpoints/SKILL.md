@@ -39,9 +39,13 @@ public Task<{ReturnType}> {Operation}(
   name it is `{Operation}OperationRequest`. Take the real name and file from the operation's
   **Type sources** table — never assume it.
 - **`requestOptions` is on every generated operation**, between `request` and `cancellationToken`. It
-  is a `{RootNamespace}.Core.RequestOptions` with two properties — `LogLevel?`, a per-call logging
-  override, and `Hooks`, a per-call `SdkHook` list appended after the client-wide `options.Hooks`
-  (both in **dotnet-configuration-resilience**). You will rarely set it, but you must **count** it: a
+  is a `{RootNamespace}.Core.RequestOptions` with five properties, each `null` by default so the call uses
+  the client's value — `Timeout`, the per-attempt timeout for this call; `MaxRetries`, its retry count
+  (`0` turns retries off for it); `Headers`, `HeaderParam`s that add or replace request headers (a `null`
+  value removes one); `LogLevel`, a per-call logging override; and `Hooks`, a per-call `SdkHook` list
+  appended after the client-wide `options.Hooks` (retries, timeouts, logging and hooks are in
+  **dotnet-configuration-resilience**). You will
+  rarely set it, but you must **count** it: a
   positional call that skips it puts your `CancellationToken` where a `RequestOptions?` is expected, and the
   call fails to compile with `CS1503: Argument N: cannot convert from 'System.Threading.CancellationToken'
   to '{RootNamespace}.Core.RequestOptions?'`. Pass `cancellationToken:` by name and the problem cannot arise.
@@ -120,7 +124,7 @@ var body = new {RequestType}
 
 ## Enums
 
-Enums are `OpenStringEnum<T>` / `OpenIntEnum<T>` records, not C# enums: use the static constants
+Enums are `OpenStringEnum<T>` / `OpenIntEnum<T>` classes, not C# enums: use the static constants
 (`{EnumType}.SomeConstant`). There is no `FromValue`; resolve a raw value with
 `{EnumType}.TryGetKnownValue(value, out var known)`. See **dotnet-models**.
 

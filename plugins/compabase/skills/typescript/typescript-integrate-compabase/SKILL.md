@@ -1,6 +1,6 @@
 ---
 name: "typescript-integrate-compabase"
-description: "MANDATORY FIRST STEP for Compabase TypeScript SDK (`compabase`) work in a TypeScript or JavaScript project: load before writing any code — integrating Compabase (get ceidg nip by nip, get companies, get companies count), or when the SDK errors, fails to compile or behaves unexpectedly. Sets the plan-first workflow, the contract sheet and which companion skills to load. TypeScript/JavaScript only; never load it for another language."
+description: "MANDATORY FIRST STEP for Compabase TypeScript SDK (`compabase`) work in a TypeScript or JavaScript project: load before writing any code — integrating Compabase (get ceidg nip by nip, get companies, get companies count), upgrading existing code to a new version of the SDK, or when the SDK errors, fails to compile or behaves unexpectedly. Sets the plan-first workflow, the contract sheet and which companion skills to load. TypeScript/JavaScript only; never load it for another language."
 ---
 
 # Compabase TypeScript SDK — Integration workflow (lookup layer + contract sheet)
@@ -9,7 +9,7 @@ description: "MANDATORY FIRST STEP for Compabase TypeScript SDK (`compabase`) wo
 
 - **`typescript-getting-started`** is the entry point for every SDK need: identity, install, imports, environments, auth, resources, and a **file table** naming the one file that owns each kind of fact. Load it first, always.
 - **The SDK map is your lookup surface.** The SDK ships `sdk-map.md` and `map/operations/` at its package root — and because `package.json`'s `files` list includes them, **installing the package puts the map in `node_modules/compabase/`**. `typescript-getting-started` tells you how to traverse it: read `sdk-map.md` once, then the one resource page your operations live on.
-- **The installed package is the ground truth; the file table is only the locator.** Confirm it resolves before you rely on a lookup — `node -e "console.log(require.resolve('compabase/package.json'))"`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK source this plugin ships** — at `sdk/typescript/`. Read it there, and only if neither route yields a map mark the fact `UNVERIFIED` and say what would settle it. This SDK is **not published to a registry**; it ships inside this plugin, at `sdk/typescript/`, and installs from there. `typescript-getting-started`'s *Install* section carries what to run.
+- **The installed package is the ground truth; the file table is only the locator.** Confirm it resolves before you rely on a lookup — `node -e "console.log(require.resolve('compabase/package.json'))"`. **If the resolve fails, or the directory it prints carries no `sdk-map.md`, the map is still in the SDK's own repository** — <https://github.com/context-plugins/compabase-typescript-sdk>, branch `main`. Read it there, and only if neither route yields a map mark the fact `UNVERIFIED` and say what would settle it. This SDK is **not published to a registry**, so the install is a build from its source — <https://github.com/context-plugins/compabase-typescript-sdk>. `typescript-getting-started`'s *Install* section carries what to run.
 - **Write a contract sheet with no open lookups** before you implement: exact signatures with the right request type name, every request field with its channel, wire name and default, required-vs-optional-vs-nullable members, the error arms per operation with the status each covers, which operations are paged and the bound each walk takes, and enum members for the operations in scope. `typescript-getting-started` ends with a checklist of what a sheet for this SDK is incomplete without — treat that as the checklist for your own sheet, and collect every in-scope operation in ONE pass rather than re-opening a map page per field.
 
 ## The planner agent
@@ -25,6 +25,9 @@ However you start it:
 - **Start it once per integration.** A plan revision is a follow-up message to that same agent; re-start it, carrying the clarification and the plan path, only where your host cannot message it. Never start a second one for the same integration.
 
 ## Workflow
+
+**If the task upgrades existing code to a new SDK version**, load `typescript-upgrade-compabase` before you edit anything and follow it.
+It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
 **If the user opens with a reported SDK error, a compile failure, or unexpected Compabase behaviour** (not new feature work), skip the plan-first flow: load `typescript-getting-started` and `typescript-error-handling`, look the failing symbol up on the map page or in the file the table names, and fix from what you find. Otherwise, for implementation work:
 

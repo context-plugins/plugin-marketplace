@@ -137,7 +137,7 @@ from {root_package}.core import OAuthTokenRefreshable
 class StubTokenSource:        # TokenSource and RefreshableTokenSource
     def fetch(self, credentials: {Credentials}) -> OAuthTokenRefreshable:
         return OAuthTokenRefreshable(access_token="t", token_type="Bearer")
-    def refresh(self, credentials: {Credentials}, refresh_token: str) -> None: ...  # authorization code needs it
+    def refresh(self, credentials: {Credentials}, refresh_token: str) -> None: ...  # authorization code and password need it
 
 class AsyncStubTokenSource:   # AsyncTokenSource and AsyncRefreshableTokenSource
     async def fetch(self, credentials: {Credentials}) -> OAuthTokenRefreshable:
@@ -273,11 +273,12 @@ with `json.loads` and assert on the result — there is no dumped object to read
 aliases**: a member whose Python name differs from its JSON name is under the JSON name
 (`python-models`).
 
-**A list-valued query or form parameter has a per-parameter wire format** — the `SerializationFormat`
-on its `Param` in `apis/{controller}.py`: `indexed` (`name[0]=a&name[1]=b`, URL-encoded as
-`name%5B0%5D=a`), `unindexed` (`name[]=a&name[]=b`), `plain` (`name=a&name=b`), or `csv` / `tsv` /
-`psv` (`name=a,b`). Read it before asserting on `req.url`; `"name=a" in req.url` is the assertion that
-fails against an indexed parameter. Path and header arrays always fold to one comma-separated value.
+**A list-valued query parameter has a per-parameter wire format** — the `style` keyword on its
+`param[...]` in `apis/{controller}.py`. With none it is `plain` (`name=a&name=b`); `style="csv"`,
+`"ssv"` or `"psv"` joins the members on a comma, an encoded space or an encoded pipe (`name=a,b`,
+`name=a%20b`, `name=a%7Cb`). Read it before asserting on `req.url`; `"name=a&name=b" in req.url` is
+the assertion that fails against a joined parameter. Path and header arrays always fold to one
+comma-separated value.
 
 Worth asserting once, somewhere, because they are silent when wrong:
 
@@ -498,8 +499,9 @@ never gate CI on a third party's uptime unless you mean to.
   `RaisingTransport` does — a bare `httpx2.ConnectError` bypasses the loop and reaches the test,
   unwrapped, on the first attempt
   (`python-configuration-resilience`).
-- A stubbed `401` fails one operation and the *next* call re-fetches a token
-  (`python-authentication`), so queue another `token_response()` for it.
+- A stubbed `401` to an OAuth call makes the SDK fetch a fresh token and re-send the operation once
+  (`python-authentication`), so queue another `token_response()` and a second operation response
+  after it; a stubbed `401` to a Basic, bearer or API-key call is never re-sent.
 - Mocking libraries (`unittest.mock`, `pytest-mock`) work too — the protocol is structural, so a
   `Mock()` with `send` and `close` configured satisfies it. The hand-written stub above gives you
   typed captured requests and ordered responses for free.

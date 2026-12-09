@@ -236,7 +236,7 @@ The operation's own **Returns** bullet names `T`, which can differ between sibli
 - **A model type** — a JSON body decoded through its schema. The **Type sources** table names the file
   under `src/models/` where you read its shape.
 - **A primitive** — a `text/plain` body.
-- **`undefined`** — no body; a non-empty one rejects with `DecodeError`. Resolving *is* the success
+- **`undefined`** — no body; one the server sends anyway is discarded. Resolving *is* the success
   signal: do not test the value, re-read the resulting state with a separate call if you need it, and
   use `.asApiResult()` to tell a `200` from a `204`.
 - **`EventStream<T>`** — a `text/event-stream` body. The call resolves at the response headers with

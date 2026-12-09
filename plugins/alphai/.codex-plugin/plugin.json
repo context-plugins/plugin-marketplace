@@ -1,0 +1,10 @@
+{
+  "name": "alphai",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Alphaai SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Alphai",
+    "developerName": "APIMatic"
+  }
+}

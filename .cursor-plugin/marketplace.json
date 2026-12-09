@@ -736,6 +736,11 @@
       "name": "amazon-managed-grafana",
       "source": "./plugins/amazon-managed-grafana",
       "description": "Integrate and consume the APIMatic-generated Amazon Managed Grafana SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-managed-apache-flink",
+      "source": "./plugins/amazon-managed-apache-flink",
+      "description": "Integrate and consume the APIMatic-generated Amazon Managed Apache Flink SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

@@ -536,6 +536,11 @@
       "name": "compabase",
       "source": "./plugins/compabase",
       "description": "Integrate and consume the APIMatic-generated Compabase SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "cosmic",
+      "source": "./plugins/cosmic",
+      "description": "Integrate and consume the APIMatic-generated Cosmicjs Com SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

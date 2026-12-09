@@ -781,6 +781,11 @@
       "name": "amazon-neptune",
       "source": "./plugins/amazon-neptune",
       "description": "Integrate and consume the APIMatic-generated Amazon Neptune SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-network-firewall",
+      "source": "./plugins/amazon-network-firewall",
+      "description": "Integrate and consume the APIMatic-generated Amazon Network Firewall SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

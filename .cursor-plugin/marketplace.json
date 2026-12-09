@@ -731,6 +731,11 @@
       "name": "amazon-managed-blockchain",
       "source": "./plugins/amazon-managed-blockchain",
       "description": "Integrate and consume the APIMatic-generated Amazon Managed Blockchain SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-managed-grafana",
+      "source": "./plugins/amazon-managed-grafana",
+      "description": "Integrate and consume the APIMatic-generated Amazon Managed Grafana SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

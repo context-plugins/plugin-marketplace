@@ -49,7 +49,7 @@
     {
       "name": "firecrawl",
       "source": "./plugins/firecrawl",
-      "description": "Crawl websites and convert entire domains into clean LLM-ready markdown.",
+      "description": "Integrate and consume the APIMatic-generated Firecrawl API SDK — bundled skills for C#/.NET, Python, TypeScript.",
       "version": "0.1.4"
     },
     {

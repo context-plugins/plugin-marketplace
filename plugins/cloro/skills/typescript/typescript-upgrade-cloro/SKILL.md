@@ -1,11 +1,11 @@
 ---
-name: "typescript-upgrade-cloro-dev"
-description: "Upgrading existing TypeScript or JavaScript code to a new version of the Cloro Dev TypeScript SDK (`cloro-dev`) — a package version bump on code that already calls Cloro Dev. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
+name: "typescript-upgrade-cloro"
+description: "Upgrading existing TypeScript or JavaScript code to a new version of the Cloro TypeScript SDK (`cloro`) — a package version bump on code that already calls Cloro. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
 ---
 
-# Cloro Dev TypeScript SDK — Upgrading to a new SDK version
+# Cloro TypeScript SDK — Upgrading to a new SDK version
 
-An upgrade skips the plan-first flow in `typescript-integrate-cloro-dev` (no `cloro-dev-planner`, no `cloro-dev-plan.md`). Work through these steps in order.
+An upgrade skips the plan-first flow in `typescript-integrate-cloro` (no `cloro-planner`, no `cloro-plan.md`). Work through these steps in order.
 
 ## 1. Find every change your code meets
 

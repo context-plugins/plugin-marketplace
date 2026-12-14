@@ -550,7 +550,7 @@
     {
       "name": "cloro",
       "source": "./plugins/cloro",
-      "description": "Integrate and consume the APIMatic-generated Cloro Dev SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Cloro SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "oddsrelay",

@@ -1,17 +1,17 @@
 ---
 name: "dotnet-authentication"
-description: "Load before wiring credentials into the Cloro Dev .NET SDK client in C#, or when a call throws AuthSchemeException or comes back 401/403. Covers a Bearer token: the credential each scheme takes, the CloroDevClientOptions property it goes on, the environment variable that fills it when unset, and a startup check that fails fast on a missing secret."
+description: "Load before wiring credentials into the Cloro .NET SDK client in C#, or when a call throws AuthSchemeException or comes back 401/403. Covers a Bearer token: the credential each scheme takes, the CloroClientOptions property it goes on, the environment variable that fills it when unset, and a startup check that fails fast on a missing secret."
 ---
 
-# Authenticating the Cloro Dev .NET SDK client
+# Authenticating the Cloro .NET SDK client
 
-This API authenticates with a Bearer token. Each scheme is a **nullable credentials property** on `CloroDevClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
+This API authenticates with a Bearer token. Each scheme is a **nullable credentials property** on `CloroClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
 
-| Scheme | Property on `CloroDevClientOptions` | Credential |
+| Scheme | Property on `CloroClientOptions` | Credential |
 | --- | --- | --- |
 | Bearer token | `BearerAuth` | `string?` |
 
-**That table, the provider delegate beside each static credential and the environment variables below are the entire authentication surface of this SDK.** `CloroDev.Core.Authentication` also holds scheme classes this API does not use, so read what is configurable off the properties above rather than off that folder.
+**That table, the provider delegate beside each static credential and the environment variables below are the entire authentication surface of this SDK.** `Cloro.Core.Authentication` also holds scheme classes this API does not use, so read what is configurable off the properties above rather than off that folder.
 
 ## Bearer token
 
@@ -29,7 +29,7 @@ Sends `Authorization: Bearer ACCESS_TOKEN`.
 
 ## Credential providers
 
-Every static credential above has a companion **provider** property on `CloroDevClientOptions`: a delegate the SDK asks on every request, for a secret that rotates while the process runs. Set it instead of the credential — a provider wins over both the credential property and its environment variable.
+Every static credential above has a companion **provider** property on `CloroClientOptions`: a delegate the SDK asks on every request, for a secret that rotates while the process runs. Set it instead of the credential — a provider wins over both the credential property and its environment variable.
 
 | Credential | Provider | Delegate |
 | --- | --- | --- |
@@ -47,26 +47,26 @@ options.BearerAuthProvider = async ct => await vault.ReadAsync("api-token", ct);
 
 A credentials property left `null` is read from an environment variable when the client is constructed — the SDK name in upper snake case, the property name in upper snake case, and for a multi-member credential the member:
 
-| Property on `CloroDevClientOptions` | Environment variables |
+| Property on `CloroClientOptions` | Environment variables |
 | --- | --- |
-| `BearerAuth` | `CLORO_DEV_BEARER_AUTH` |
+| `BearerAuth` | `CLORO_BEARER_AUTH` |
 
 - A value set in code always wins over the environment.
 - A variable that is unset, empty or whitespace counts as not configured.
 - Variables are read once, when the client is constructed. Changing them afterwards has no effect on an existing client.
 
-Binding `CloroDevClientOptions` from `IConfiguration` keeps both paths: a property the binding leaves `null` still falls back to its variable. The README's **Credentials from environment variables** section shows the binding.
+Binding `CloroClientOptions` from `IConfiguration` keeps both paths: a property the binding leaves `null` still falls back to its variable. The README's **Credentials from environment variables** section shows the binding.
 
 ## ⚠ Missing credentials must stop the app from starting
 
-⚠ **Configure nothing and the first call that needs the credential throws.** A credentials property on `CloroDevClientOptions` that nothing fills — code, a provider or an environment variable — fails the call with `AuthSchemeException` before anything is sent, naming the scheme. That is a request-time failure for a deployment fault: catch it at startup instead.
+⚠ **Configure nothing and the first call that needs the credential throws.** A credentials property on `CloroClientOptions` that nothing fills — code, a provider or an environment variable — fails the call with `AuthSchemeException` before anything is sent, naming the scheme. That is a request-time failure for a deployment fault: catch it at startup instead.
 
 **Validate at startup and refuse to boot.** Bind the credentials into your own options type and make the host check it before the app serves anything:
 
 ```csharp
 builder.Services
-    .AddOptions<CloroDevClientSettings>()
-    .Bind(builder.Configuration.GetSection("CloroDevClient"))
+    .AddOptions<CloroClientSettings>()
+    .Bind(builder.Configuration.GetSection("Cloro"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -76,7 +76,7 @@ builder.Services
 ```csharp
 if (string.IsNullOrWhiteSpace(settings.BearerAuth))
     throw new InvalidOperationException(
-        "CloroDevClient:BearerAuth is not configured. Set it via environment variable, " +
+        "Cloro:BearerAuth is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
@@ -86,18 +86,18 @@ if (string.IsNullOrWhiteSpace(settings.BearerAuth))
 
 Three rules for the message it fails with:
 
-- **Name the missing config key or variable**, so the operator knows what to set — `"CloroDevClient:BearerAuth is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"Cloro:BearerAuth is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 
 Check every value the schemes actually need. For this SDK that is:
 
-| Value to validate | Feeds `CloroDevClientOptions` property | Or environment variable |
+| Value to validate | Feeds `CloroClientOptions` property | Or environment variable |
 | --- | --- | --- |
-| `BearerAuth` | `BearerAuth` | `CLORO_DEV_BEARER_AUTH` |
+| `BearerAuth` | `BearerAuth` | `CLORO_BEARER_AUTH` |
 
 ## Notes
 
-- Set credentials **before** constructing the client, or inside the `AddCloroDevClient(options => ...)` callback when registering via DI. `CloroDevClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client. A provider is the one way to change a credential without a new client: the delegate you set before construction is asked on every request, so a rotated secret reaches the next call; assigning a different delegate afterwards has no effect (see **Credential providers**).
-- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddCloroDevClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app — or leave the property unset and let the SDK read its environment variable (see **Environment variables**).
+- Set credentials **before** constructing the client, or inside the `AddCloroClient(options => ...)` callback when registering via DI. `CloroClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client. A provider is the one way to change a credential without a new client: the delegate you set before construction is asked on every request, so a rotated secret reaches the next call; assigning a different delegate afterwards has no effect (see **Credential providers**).
+- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddCloroClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app — or leave the property unset and let the SDK read its environment variable (see **Environment variables**).
 

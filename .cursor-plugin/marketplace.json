@@ -24,7 +24,7 @@
     {
       "name": "coingecko",
       "source": "./plugins/coingecko",
-      "description": "Track cryptocurrency prices, market caps, trading volume, and historical exchange data via CoinGecko."
+      "description": "Integrate and consume the APIMatic-generated Coin Gecko SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "slack",

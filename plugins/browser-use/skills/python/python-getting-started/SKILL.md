@@ -28,7 +28,7 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 | Python floor | **`>=3.10`** (classifiers list `3.10–3.14`) |
 | Runtime dependencies | `httpx2 (>=2.13.1,<3.0.0)` · `certifi (>=2024.7.4)` · `pydantic[email] (>=2.11.0,<3.0.0)` · `typing-extensions (>=4.13.0,<5.0.0)` |
 | Typing | ships `py.typed` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 50 operations across 8 controllers · 112 models · 4 unions · 11 enums · 50 per-operation error unions |
+| Surface | 50 operations across 8 controllers · 77 models · 4 unions · 12 enums · 50 per-operation error unions |
 
 ## Install — from source
 
@@ -181,7 +181,7 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 3. **The file positions** — `extensions.upload_extension_extensions_post`, each annotated `FileInput` on the sync client and `AsyncFileInput` on the async one, with `list[…]` for an array part. What those admit is wider than the annotation shows and **never a `str`**, and the arm you pick decides what stays resident, who closes your handle and what the file is called on the wire — so the sheet cites **python-file-handling** for the row rather than restating it.
 4. **The 6 operations that return `None`** — the map's **Returns (parsed)** bullet says which. Their raw peers are `ApiResult[None, …]`, so `with_raw_response` is the only way to observe the status code.
 5. **Required vs `UNSET`** for every model member the task sets.
-6. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **11 typed error bodies** across 50 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
+6. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **8 typed error bodies** across 50 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
 7. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares at least one required member on 44 return types, so a truncated body fails to decode there and passes silently everywhere else.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
 8. **Retries are on by default** — the sheet says whether this integration keeps, tunes (`retry_options`) or disables them (`max_retries` set to `0`), and for which methods; a write is retried only when the policy names its method.
 9. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `browser_use` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.

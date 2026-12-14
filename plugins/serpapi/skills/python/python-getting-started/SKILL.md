@@ -28,7 +28,7 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 | Python floor | **`>=3.10`** (classifiers list `3.10–3.14`) |
 | Runtime dependencies | `httpx2 (>=2.13.1,<3.0.0)` · `certifi (>=2024.7.4)` · `pydantic[email] (>=2.11.0,<3.0.0)` · `typing-extensions (>=4.13.0,<5.0.0)` |
 | Typing | ships `py.typed` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 3 operations across 2 controllers · 2 models · 0 unions · 4 enums · 0 per-operation error unions |
+| Surface | 3 operations across 2 controllers · 2 models · 0 unions · 2 enums · 0 per-operation error unions |
 
 ## Install — from source
 

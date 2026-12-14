@@ -97,7 +97,7 @@ Binding `AirwallexClientOptions` from `IConfiguration` keeps both paths: a prope
 ```csharp
 builder.Services
     .AddOptions<AirwallexClientSettings>()
-    .Bind(builder.Configuration.GetSection("AirwallexClient"))
+    .Bind(builder.Configuration.GetSection("Airwallex"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -107,7 +107,7 @@ builder.Services
 ```csharp
 if (string.IsNullOrWhiteSpace(settings.BearerAuth))
     throw new InvalidOperationException(
-        "AirwallexClient:BearerAuth is not configured. Set it via environment variable, " +
+        "Airwallex:BearerAuth is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
@@ -117,7 +117,7 @@ if (string.IsNullOrWhiteSpace(settings.BearerAuth))
 
 Three rules for the message it fails with:
 
-- **Name the missing config key or variable**, so the operator knows what to set — `"AirwallexClient:BearerAuth is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"Airwallex:BearerAuth is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 

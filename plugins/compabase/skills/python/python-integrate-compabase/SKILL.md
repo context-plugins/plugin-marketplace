@@ -1,6 +1,6 @@
 ---
 name: "python-integrate-compabase"
-description: "MANDATORY FIRST STEP for Compabase Python SDK work in a Python project (never another language): load before writing code to integrate Compabase in Python — sanctions and pep screening for a krs company; to upgrade existing code to a new Compabase Python SDK version; or when a Compabase Python SDK call errors or behaves unexpectedly. Holds the plan-first workflow: the plan file, the contract sheet and its no-edits gate, and which python-* companion skills to load."
+description: "MANDATORY FIRST STEP for Compabase Python SDK work in a Python project (never another language): load before writing code to integrate Compabase in Python; to upgrade existing code to a new Compabase Python SDK version; or when a Compabase Python SDK call errors or behaves unexpectedly. Holds the plan-first workflow: the plan file, the contract sheet and its no-edits gate, and which python-* companion skills to load."
 ---
 
 # Compabase Python SDK — Integration workflow (lookup layer + contract sheet)

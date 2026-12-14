@@ -515,7 +515,7 @@
     {
       "name": "alphai",
       "source": "./plugins/alphai",
-      "description": "Integrate and consume the APIMatic-generated Alphaai SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Alphai SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "browser-use",

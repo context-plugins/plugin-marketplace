@@ -2,7 +2,7 @@
   "name": "alphai",
   "displayName": "Alphai",
   "version": "0.1.0",
-  "description": "Integrate and consume the APIMatic-generated Alphaai SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "description": "Integrate and consume the APIMatic-generated Alphai SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
@@ -16,6 +16,6 @@
     "./skills/typescript"
   ],
   "agents": [
-    "./scoped/agents/alphaai-planner.md"
+    "./scoped/agents/alphai-planner.md"
   ]
 }

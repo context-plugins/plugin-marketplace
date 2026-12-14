@@ -1,11 +1,11 @@
 ---
-name: "python-upgrade-alphaai"
-description: "Upgrading existing Python code to a new version of the Alphaai Python SDK — a package version bump on code that already calls Alphaai. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still type-check. Python only; never load it for another language."
+name: "python-upgrade-alphai"
+description: "Upgrading existing Python code to a new version of the Alphai Python SDK — a package version bump on code that already calls Alphai. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still type-check. Python only; never load it for another language."
 ---
 
-# Alphaai Python SDK — Upgrading to a new SDK version
+# Alphai Python SDK — Upgrading to a new SDK version
 
-An upgrade skips the plan-first flow in `python-integrate-alphaai` (no `alphaai-planner`, no `alphaai-plan.md`). Work through these steps in order.
+An upgrade skips the plan-first flow in `python-integrate-alphai` (no `alphai-planner`, no `alphai-plan.md`). Work through these steps in order.
 
 ## 1. Find every change your code meets
 
@@ -15,7 +15,7 @@ The type checker (`mypy`/`pyright`) shows only the members whose type changed or
 - Print every changed line of every model in one command, and read all of it:
 
   ```
-  git diff -U0 <old-tag> <new-tag> -- alphaai/models | grep -E '^[+-]'
+  git diff -U0 <old-tag> <new-tag> -- alphai/models | grep -E '^[+-]'
   ```
 
   Docstrings stay in: a field's docstring follows the field, and a multi-line one cannot be filtered by pattern, so read past them. Do not choose which models to read by the size of their diff: a one-line alias or default change breaks code as surely as a removed member. A `Field(...)` applies to the member it is assigned to, on the same line.
@@ -38,7 +38,7 @@ Before editing, load the companion for each kind of change the new version bring
 
 ## 3. Rewrite each use on the new version's terms
 
-Write each use of a changed member the way its companion describes using it on the new version, as you would in a fresh integration. Code that type-checks only through a `cast`, `Any`, `# type: ignore`, `getattr`/`setattr`, `model_construct` (it skips validation), a dict of wire keys passed to `model_validate`, or a module under `alphaai/core/` is a defect.
+Write each use of a changed member the way its companion describes using it on the new version, as you would in a fresh integration. Code that type-checks only through a `cast`, `Any`, `# type: ignore`, `getattr`/`setattr`, `model_construct` (it skips validation), a dict of wire keys passed to `model_validate`, or a module under `alphai/core/` is a defect.
 
 Change only what the new version forces. Keep the signature of every function, class and type in your own code unless the new SDK makes the old one impossible; convert between your types and the SDK's where your code calls the SDK. Before changing a signature, search for every caller, tests included.
 

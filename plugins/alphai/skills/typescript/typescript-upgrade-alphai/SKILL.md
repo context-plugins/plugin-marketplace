@@ -1,11 +1,11 @@
 ---
-name: "typescript-upgrade-alphaai"
-description: "Upgrading existing TypeScript or JavaScript code to a new version of the Alphaai TypeScript SDK (`alphaai`) — a package version bump on code that already calls Alphaai. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
+name: "typescript-upgrade-alphai"
+description: "Upgrading existing TypeScript or JavaScript code to a new version of the Alphai TypeScript SDK (`alphai`) — a package version bump on code that already calls Alphai. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
 ---
 
-# Alphaai TypeScript SDK — Upgrading to a new SDK version
+# Alphai TypeScript SDK — Upgrading to a new SDK version
 
-An upgrade skips the plan-first flow in `typescript-integrate-alphaai` (no `alphaai-planner`, no `alphaai-plan.md`). Work through these steps in order.
+An upgrade skips the plan-first flow in `typescript-integrate-alphai` (no `alphai-planner`, no `alphai-plan.md`). Work through these steps in order.
 
 ## 1. Find every change your code meets
 

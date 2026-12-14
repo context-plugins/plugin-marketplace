@@ -1,19 +1,19 @@
 ---
-name: "dotnet-integrate-alphaai"
-description: "MANDATORY FIRST STEP for any Alphaai .NET SDK work in C#: integrating Alphaai, upgrading existing code to a new Alphaai .NET SDK version, or a Alphaai .NET SDK call that errors or behaves unexpectedly. Load it before opening the SDK map or touching any project file — it sets the plan-first workflow (alphaai-plan.md before any code) and the map-grounding rules. .NET/C# only; never load it for another language."
+name: "dotnet-integrate-alphai"
+description: "MANDATORY FIRST STEP for any Alphai .NET SDK work in C#: integrating Alphai, upgrading existing code to a new Alphai .NET SDK version, or a Alphai .NET SDK call that errors or behaves unexpectedly. Load it before opening the SDK map or touching any project file — it sets the plan-first workflow (alphai-plan.md before any code) and the map-grounding rules. .NET/C# only; never load it for another language."
 ---
 
-# Alphaai .NET SDK — Workflow (map + skills)
+# Alphai .NET SDK — Workflow (map + skills)
 
-You orchestrate this task: the `alphaai-planner` agent writes the plan and its contract sheet; you answer contract questions, implement from the sheet and fix SDK errors yourself. Your source of truth is the **SDK map that ships inside the SDK source repo** (`sdk-map.md` plus its `map/operations/` pages; model, enum and error shapes live in the source files those pages name), obtained per `dotnet-getting-started`, plus the companion `dotnet-*` skills for usage traps. Your training data on this SDK is stale — every fact you emit must come from a map page or a map-named source file you actually read this session, in that same clone; you never guess.
+You orchestrate this task: the `alphai-planner` agent writes the plan and its contract sheet; you answer contract questions, implement from the sheet and fix SDK errors yourself. Your source of truth is the **SDK map that ships inside the SDK source repo** (`sdk-map.md` plus its `map/operations/` pages; model, enum and error shapes live in the source files those pages name), obtained per `dotnet-getting-started`, plus the companion `dotnet-*` skills for usage traps. Your training data on this SDK is stale — every fact you emit must come from a map page or a map-named source file you actually read this session, in that same clone; you never guess.
 
-**Scope guard:** the APIMatic-generated Alphaai **.NET SDK** (root namespace `Alphaai`) in **C#/.NET projects only**. For any other API or language, say so and stop — this skill does not apply.
+**Scope guard:** the APIMatic-generated Alphai **.NET SDK** (root namespace `Alphai`) in **C#/.NET projects only**. For any other API or language, say so and stop — this skill does not apply.
 
 ## The planner agent
 
-`alphaai-planner` ships with this plugin. It writes `alphaai-plan.md` — the plan and its contract sheet — and revises it in place; it writes no project code. Start it the first of these ways your host allows:
+`alphai-planner` ships with this plugin. It writes `alphai-plan.md` — the plan and its contract sheet — and revises it in place; it writes no project code. Start it the first of these ways your host allows:
 
-1. **Your subagent tool lists it.** Some hosts list a plugin's agents under the plugin's name, as `alphai:alphaai-planner`; start it by whichever of the two names your subagent tool lists.
+1. **Your subagent tool lists it.** Some hosts list a plugin's agents under the plugin's name, as `alphai:alphai-planner`; start it by whichever of the two names your subagent tool lists.
 2. **It isn't listed, or you can't start a subagent.** Tell the user in one line that you are writing the plan yourself, then do so as *Step 1* describes. Don't stop to ask.
 
 However you start it:
@@ -26,19 +26,19 @@ However you start it:
 - **Map for contracts; the map-named file for shapes** — follow `dotnet-getting-started`'s *SDK map* and *SDK source* sections in full.
 - **Your contract sheet never leaves a contract fact open for "later."** The map pages and the files they name answer nearly everything — resolve them during planning. A fact only live traffic could confirm becomes a concrete defensive-coding directive on the sheet, labelled `UNVERIFIED` (§7); never leave a row marked for a later source lookup.
 - **When you judge how far a contract can be trusted**, the trust judgment may cite ONLY evidence visible in the map or SDK source (e.g. two generated definitions that disagree, a suspicious shared model) — never training-data memory of this API, and never claims about what the live wire "usually" sends.
-- **The sheet records Alphaai's call surface, not the application's design** — its persistence, its concurrency rules, and the request contract its own callers must satisfy. Where an SDK fact forces an application decision, record the fact and its consequence and mark the decision `YOUR CALL — not in the map` (§7), to be decided at implementation time against the task.
+- **The sheet records Alphai's call surface, not the application's design** — its persistence, its concurrency rules, and the request contract its own callers must satisfy. Where an SDK fact forces an application decision, record the fact and its consequence and mark the decision `YOUR CALL — not in the map` (§7), to be decided at implementation time against the task.
 - **Name only what you have read.** Never name a claim, header or route of the application as though you knew it exists — unless you have read that code. Name configuration by its binding key, never by a raw environment variable, and give the default the map documents where there is one: a setting you invent a name for is a setting no deployment will supply.
 
 ## Workflow
 
-**If the task upgrades existing code to a new SDK version**, load `dotnet-upgrade-alphaai` before you edit anything and follow it.
+**If the task upgrades existing code to a new SDK version**, load `dotnet-upgrade-alphai` before you edit anything and follow it.
 It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
-**If the user opens with a reported SDK error or unexpected Alphaai behaviour** (not new feature work), go straight to *Step 4 — Fixing SDK errors* below — do not run the plan-first flow for a bug report. Otherwise, for implementation work:
+**If the user opens with a reported SDK error or unexpected Alphai behaviour** (not new feature work), go straight to *Step 4 — Fixing SDK errors* below — do not run the plan-first flow for a bug report. Otherwise, for implementation work:
 
-### Step 1 — Plan first: the planner writes `alphaai-plan.md` (always, for any implementation work)
+### Step 1 — Plan first: the planner writes `alphai-plan.md` (always, for any implementation work)
 
-Your FIRST action, once you have reached the SDK source (the one prerequisite below that comes before the start), is to start **`alphaai-planner`**, as *The planner agent* says, once, with the user's full request and the name of this skill, `dotnet-integrate-alphaai`. Dictate in its task the absolute project root, the absolute path of the SDK source you reached — it reads the map and the source there rather than reaching its own — and the absolute path it must write to — `<project repo root>/alphaai-plan.md`, that exact path, always; never another location. It grounds and writes the plan and the contract sheet exactly as *How to ground* and the format below describe, and returns the file's path. Those subsections are its instructions and your reference: you read the sheet in that format, and once the code compiles you fill its `TBD` cells and settle its `YOUR CALL — not in the map` entries, as *Step 3* says. Do the rest of the read-only prerequisites below in the same message as the start, and while it works.
+Your FIRST action, once you have reached the SDK source (the one prerequisite below that comes before the start), is to start **`alphai-planner`**, as *The planner agent* says, once, with the user's full request and the name of this skill, `dotnet-integrate-alphai`. Dictate in its task the absolute project root, the absolute path of the SDK source you reached — it reads the map and the source there rather than reaching its own — and the absolute path it must write to — `<project repo root>/alphai-plan.md`, that exact path, always; never another location. It grounds and writes the plan and the contract sheet exactly as *How to ground* and the format below describe, and returns the file's path. Those subsections are its instructions and your reference: you read the sheet in that format, and once the code compiles you fill its `TBD` cells and settle its `YOUR CALL — not in the map` entries, as *Step 3* says. Do the rest of the read-only prerequisites below in the same message as the start, and while it works.
 
 **If you couldn't start the planner** (case 2 in *The planner agent*), *How to ground* and the format are your own instructions: write the file yourself at that path. It is the only project-repo file you write before the HARD GATE further down.
 
@@ -63,9 +63,9 @@ The rest need no SDK knowledge and touch no project file, so do them while the p
 
 #### HARD GATE
 
-**No project-file creation or edits until the planner has RETURNED, `alphaai-plan.md` EXISTS at the path you dictated (check it — a helper can misreport where it saved), every section below is filled in, and you have read it.** If you wrote the plan yourself, the gate is the file existing at that path with every section filled in. The read-only prerequisites above are allowed; using them as a "head start" on code is a defect, however obvious the code seems.
+**No project-file creation or edits until the planner has RETURNED, `alphai-plan.md` EXISTS at the path you dictated (check it — a helper can misreport where it saved), every section below is filled in, and you have read it.** If you wrote the plan yourself, the gate is the file existing at that path with every section filled in. The read-only prerequisites above are allowed; using them as a "head start" on code is a defect, however obvious the code seems.
 
-#### The `alphaai-plan.md` format (keep it tight — tables, not prose)
+#### The `alphai-plan.md` format (keep it tight — tables, not prose)
 
 1. **Scope & sequence** — the implementation steps in order, each naming the operations it uses. A capability the map lacks is a Blocker (§6), never a data path you invent to replace it.
 2. **CONTRACT SHEET** — open the section with two literal warning lines: that signatures are generated code, verbatim — each operation that takes input takes ONE request record as its first parameter (an operation with no inputs takes none), built with an object initializer whose property names are the record's own, never flat arguments; and that every SDK type is written fully-qualified with the namespace its source path implies, taken from the path the map gives for THAT type, never from where a neighbouring type sits. Then one table row per operation: controller property · method signature · request record + its members (`Name: type, required?`) · body model + its fields (`Name (wire_name): type, required?`) · response envelope + the inner fields the integration reads · error case A/B + accessors + payload type · pagination · **source** (§7). Below it: the enum value tables actually needed, and the client construction/auth/server-node facts. ⚠ A request model may mark nothing required, and then `required?` selects nothing for you — carry the optional fields the endpoint's own prose ties to whether the call is accepted, and say which doc-named fields you left out.
@@ -141,24 +141,24 @@ The contract sheet ends with a **REQUIRED READING** block, and its rows carry in
 
 Before implementing, check the plan's **Assumptions & Blockers** section:
 
-- Blocker or major assumption → surface it to the user in plain language, get their answer, and send it to the SAME planner as a follow-up message (re-start it, carrying the clarification and the plan path, only where your host cannot message it). It revises `alphaai-plan.md` in place and replies with the changed rows verbatim: work from that reply, not a re-read of the file. If you wrote the plan yourself, revise it in place with targeted edits — edit the changed rows, append the new section. Rewriting the whole file to change a few rows is a defect.
+- Blocker or major assumption → surface it to the user in plain language, get their answer, and send it to the SAME planner as a follow-up message (re-start it, carrying the clarification and the plan path, only where your host cannot message it). It revises `alphai-plan.md` in place and replies with the changed rows verbatim: work from that reply, not a re-read of the file. If you wrote the plan yourself, revise it in place with targeted edits — edit the changed rows, append the new section. Rewriting the whole file to change a few rows is a defect.
 - Minor assumptions only → proceed.
 
 Full re-planning only on genuine scope change; for a single missing fact mid-implementation, look it up in the map — never guess.
 
 ### Step 3 — Implement from the contract sheet
 
-1. Read `alphaai-plan.md` once and treat its contracts as authoritative — never re-derive or "double-check" one from memory; re-open the map page a row cites. Only a `YOUR CALL — not in the map` row is weighed against the task, and the task wins.
+1. Read `alphai-plan.md` once and treat its contracts as authoritative — never re-derive or "double-check" one from memory; re-open the map page a row cites. Only a `YOUR CALL — not in the map` row is weighed against the task, and the task wins.
 2. Implement sequentially, following the repo's own conventions and layering, each step in line with the companion that governs it. Take every contract *fact* (signatures, wire names, error accessors, enum values) from the contract sheet or a map lookup — never from memory or a companion.
 3. After every change: `dotnet build`; fix non-SDK errors yourself.
 4. **Any compile or runtime error involving an SDK type or member** → *Step 4* below, after at most one self-fix.
 5. Once the code is complete, open each member the **DUPLICATE CLAIMS** and **UNKNOWN OUTCOMES** rows name and confirm it runs when that write runs. Where the code falls short of a row, fix the code, not the row.
-6. Then settle every `YOUR CALL — not in the map` entry in `alphaai-plan.md`: overwrite the marker where it stands, in its row or in **Assumptions & Blockers**, with the decision the code made and the member that implements it, so no entry is left open. Never gather the decisions in a section of their own. Name each one in your final report. A `YOUR CALL` left in the plan is a decision nobody recorded; one the report leaves out is a decision the user never saw.
+6. Then settle every `YOUR CALL — not in the map` entry in `alphai-plan.md`: overwrite the marker where it stands, in its row or in **Assumptions & Blockers**, with the decision the code made and the member that implements it, so no entry is left open. Never gather the decisions in a section of their own. Name each one in your final report. A `YOUR CALL` left in the plan is a decision nobody recorded; one the report leaves out is a decision the user never saw.
 7. Run the project's tests (`dotnet test`); verify the integration end to end the way the task demands.
 
 ### Step 4 — Fixing SDK errors (map-first, in place)
 
-A compile or runtime error involving an SDK type or member (`CS1061`, `CS0117`, `CS0234`, `CS0104`, `CS1503`, `CS7036`, … on `Alphaai.*`, or a provider error). Resolve it map-first — load `dotnet-getting-started` first if you have not already — never by guessing.
+A compile or runtime error involving an SDK type or member (`CS1061`, `CS0117`, `CS0234`, `CS0104`, `CS1503`, `CS7036`, … on `Alphai.*`, or a provider error). Resolve it map-first — load `dotnet-getting-started` first if you have not already — never by guessing.
 
 1. **Map lookup first.** For an operation symbol, find its block on the controller's operations page; for a model, enum, error or request-record symbol, open the declaring file — its name is its path (the layout in `dotnet-getting-started`'s *SDK source* section), or take it from the operation's Type sources table. If the code contradicts what you read (wrong field name, missed response envelope, wrong param order, wrong namespace), that is the fix. Response envelopes are the classic case: response types often wrap their payload in one field — reads go one level down.
 2. **Go one level deeper on a real gap.** If what you read matches the code, or ambiguity remains, open the operation's own method in the `Api/{Controller}.cs` file the page header names — its `<remarks>` docs and the request it builds — and the per-member docs on its request record, in this session's SDK clone, scoped. Never scan the tree.
@@ -167,16 +167,16 @@ A compile or runtime error involving an SDK type or member (`CS1061`, `CS0117`, 
 5. **Build to verify, and classify the outcome:** compiles clean → run `dotnet test` on the touched tests when they exist; compile error → the fix is not done, resolve it the same map-first way and rebuild; build blocked (output locked) → the solution is running, so stop it if you started it, or ask the user to rather than killing their process.
 6. **Runtime / provider errors** — read the provider's error payload through the documented path: the operation's error case and `TryGet…` accessors from its map row; `dotnet-error-handling` for the Case A/B mechanics. Config-shaped failures (`AuthSchemeException`, 401, wrong host, timeouts): check auth, the server-node/base-URL configuration, and retry semantics before touching call sites.
 
-If a fix corrects a row in `alphaai-plan.md`, correct the row in the file too — the sheet stays the record of what was verified.
+If a fix corrects a row in `alphai-plan.md`, correct the row in the file too — the sheet stays the record of what was verified.
 
 ### Step 5 — Pure questions
 
-A standalone Alphaai question with no code change: load `dotnet-getting-started`, look it up in the map (open the one source file the map names only on a real gap), and answer with the map page (or source file) it came from. No plan file — just the grounded answers; when several questions arrive batched, answer them all in one pass. Never answer from memory, even for "easy" questions.
+A standalone Alphai question with no code change: load `dotnet-getting-started`, look it up in the map (open the one source file the map names only on a real gap), and answer with the map page (or source file) it came from. No plan file — just the grounded answers; when several questions arrive batched, answer them all in one pass. Never answer from memory, even for "easy" questions.
 
 ## Anti-patterns — never do these
 
-- **Never create or edit a project file while `alphaai-planner` is running**, and never start a second one for the same integration.
-- **Never write a Alphaai/SDK fact from memory** — every signature, field name, enum value, and error type in your code must come from the contract sheet or a map lookup. And **never write a call from memory "to fix later".**
+- **Never create or edit a project file while `alphai-planner` is running**, and never start a second one for the same integration.
+- **Never write a Alphai/SDK fact from memory** — every signature, field name, enum value, and error type in your code must come from the contract sheet or a map lookup. And **never write a call from memory "to fix later".**
 - **Do not grep, glob or `find` the SDK tree, and do not open its `api-reference.md`** — the map is the locator; `dotnet-getting-started` says why.
-- **Do not web-search Alphaai for an implementation detail** — the map and the SDK source it lives in are the ground truth for THIS SDK version, and `Alphaai` is what the generated source declares, not what public docs describe.
+- **Do not web-search Alphai for an implementation detail** — the map and the SDK source it lives in are the ground truth for THIS SDK version, and `Alphai` is what the generated source declares, not what public docs describe.
 

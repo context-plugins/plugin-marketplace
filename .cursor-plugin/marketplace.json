@@ -100,7 +100,7 @@
     {
       "name": "activecampaign",
       "source": "./plugins/activecampaign",
-      "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for Python."
     },
     {
       "name": "adanos-market-sentiment-api",

@@ -2,7 +2,7 @@
   "name": "activecampaign",
   "displayName": "Activecampaign",
   "version": "0.1.0",
-  "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for Python.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
@@ -11,9 +11,7 @@
   "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/activecampaign",
   "repository": "https://github.com/context-plugins/plugin-marketplace",
   "skills": [
-    "./skills/dotnet",
-    "./skills/python",
-    "./skills/typescript"
+    "./skills/python"
   ],
   "agents": [
     "./scoped/agents/activecampaign-planner.md"

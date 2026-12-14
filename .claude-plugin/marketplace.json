@@ -220,7 +220,7 @@
     {
       "name": "amazon-b2b-data-interchange",
       "source": "./plugins/amazon-b2b-data-interchange",
-      "description": "Integrate and consume the APIMatic-generated Amazon B2b Data Interchange SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon B2b Data Interchange SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-certificate-manager",

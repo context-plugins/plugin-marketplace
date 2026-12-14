@@ -300,7 +300,7 @@
     {
       "name": "amazon-comprehend",
       "source": "./plugins/amazon-comprehend",
-      "description": "Integrate and consume the APIMatic-generated Amazon Comprehend SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Comprehend SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-compute-optimizer",

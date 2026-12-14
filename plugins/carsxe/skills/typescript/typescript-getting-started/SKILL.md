@@ -30,7 +30,7 @@ Verified against `package.json` and `sdk-map.md` of the package at version `1.0.
 | Runtime dependency | `zod` (`^4.1.0`) — the only one |
 | Module format | dual ESM + CommonJS folder dialects (`dist/esm`, `dist/commonjs`) behind one export |
 | Typing | the package ships its own `.d.ts` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 22 operations · 10 resources · 42 models · 21 open enums · 21 per-operation error subclasses |
+| Surface | 22 operations · 10 resources · 42 models · 11 open enums · 21 per-operation error subclasses |
 
 ## Install
 
@@ -46,7 +46,7 @@ Do not vendor its `src/` into your project, point `tsconfig` `paths` at a throwa
 
 ## Imports — one entry, and only one
 
-**Every** public name is re-exported from the package root — the client, `ClientOptions`, 63 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
+**Every** public name is re-exported from the package root — the client, `ClientOptions`, 53 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
 
 ```ts
 import { CarsxeClient, ApiError, CarsxeError } from "carsxe";

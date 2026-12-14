@@ -1,0 +1,10 @@
+{
+  "name": "square",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Square SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Square",
+    "developerName": "APIMatic"
+  }
+}

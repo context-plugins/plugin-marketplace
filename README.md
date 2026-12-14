@@ -132,7 +132,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-codepipeline`](plugins/amazon-codepipeline/) | Amazon Codepipeline | .NET, TS, Python |
 | [`amazon-cognito`](plugins/amazon-cognito/) | Amazon Cognito | .NET, TS, Python |
 | [`amazon-comprehend`](plugins/amazon-comprehend/) | Amazon Comprehend | TS |
-| [`amazon-compute-optimizer`](plugins/amazon-compute-optimizer/) | Amazon Compute Optimizer | .NET, TS, Python |
+| [`amazon-compute-optimizer`](plugins/amazon-compute-optimizer/) | Amazon Compute Optimizer | TS |
 | [`amazon-config`](plugins/amazon-config/) | Amazon Config | .NET, TS, Python |
 | [`amazon-connect`](plugins/amazon-connect/) | Amazon Connect | .NET, TS, Python |
 | [`amazon-control-tower`](plugins/amazon-control-tower/) | Amazon Control Tower | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->390<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,283<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->388<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,261<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

@@ -1,11 +1,11 @@
 ---
-name: "typescript-upgrade-shortcut-software"
-description: "Upgrading existing TypeScript or JavaScript code to a new version of the Shortcut Software TypeScript SDK (`shortcut-software`) — a package version bump on code that already calls Shortcut Software. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
+name: "typescript-upgrade-shortcut"
+description: "Upgrading existing TypeScript or JavaScript code to a new version of the Shortcut TypeScript SDK (`shortcut`) — a package version bump on code that already calls Shortcut. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
 ---
 
-# Shortcut Software TypeScript SDK — Upgrading to a new SDK version
+# Shortcut TypeScript SDK — Upgrading to a new SDK version
 
-An upgrade skips the plan-first flow in `typescript-integrate-shortcut-software` (no `shortcut-software-planner`, no `shortcut-software-plan.md`). Work through these steps in order.
+An upgrade skips the plan-first flow in `typescript-integrate-shortcut` (no `shortcut-planner`, no `shortcut-plan.md`). Work through these steps in order.
 
 ## 1. Find every change your code meets
 

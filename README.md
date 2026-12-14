@@ -86,7 +86,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`0xinsider-com`](plugins/0xinsider-com/) | 0xinsider Com | .NET, TS, Python |
 | [`1password`](plugins/1password/) | 1password | .NET, TS, Python |
 | [`6sense`](plugins/6sense/) | 6sense | .NET, TS, Python |
-| [`act`](plugins/act/) | Act | .NET, TS, Python |
+| [`act`](plugins/act/) | Act | TS, Python |
 | [`act-on`](plugins/act-on/) | Act On | .NET, TS, Python |
 | [`activecampaign`](plugins/activecampaign/) | Activecampaign | .NET, TS, Python |
 | [`adanos-market-sentiment-api`](plugins/adanos-market-sentiment-api/) | Adanos Market Sentiment Api | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->402<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,414<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->401<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,404<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

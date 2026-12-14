@@ -198,7 +198,7 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 1. **Sync or async** — the client class, where it is held, and its `close()`/`aclose()`.
 2. **The keyword-only boundary** for each operation: what is positional (each required parameter without a fixed value, path → query → header → body) and what sits after `*`. Every keyword-only parameter has a real default, so write no defensive `None`s.
 3. **The 8 operations that return `None`** — the map's **Returns (parsed)** bullet says which. Their raw peers are `ApiResult[None, …]`, so `with_raw_response` is the only way to observe the status code.
-4. **The 1 operation that returns an event stream** — `streaming.get_stream`. The payload is `EventStream[T]` (`AsyncEventStream[T]` on the async client); iterating yields `T`, each event's decoded data, so the sheet names `T` and how the loop ends:
+4. **The 1 operation that returns an event stream** — `streaming.get_stream`. The payload is `EventStream[T]` (`AsyncEventStream[T]` on the async client); iterating yields `T`, one value per event, so the sheet names `T` and how the loop ends:
    1. A drained `for` closes it; any early `break` or `return` needs `with`. The row cites **python-event-streams** for the lifecycle, including what an abandoned stream holds.
    2. A union `T` arrives already routed by its wire discriminator, so the loop narrows on the class (`match` / `isinstance`), never on a `type` string.
    3. The raw peer's `Success` reflects the initial status only; a frame the type rejects raises `ResponseDecodeError` from the loop in both modes.

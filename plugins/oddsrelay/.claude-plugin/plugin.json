@@ -2,7 +2,7 @@
   "name": "oddsrelay",
   "displayName": "Oddsrelay",
   "version": "0.1.0",
-  "description": "Integrate and consume the APIMatic-generated Oddsrelay SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "description": "Integrate and consume the APIMatic-generated Oddsrelay SDK — bundled skills for C#/.NET.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
@@ -11,9 +11,7 @@
   "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/oddsrelay",
   "repository": "https://github.com/context-plugins/plugin-marketplace",
   "skills": [
-    "./skills/dotnet",
-    "./skills/python",
-    "./skills/typescript"
+    "./skills/dotnet"
   ],
   "agents": [
     "./scoped/agents/oddsrelay-planner.md"

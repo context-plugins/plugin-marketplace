@@ -29,7 +29,7 @@
     {
       "name": "slack",
       "source": "./plugins/slack",
-      "description": "Send messages, manage channels, and automate workflows in Slack workspaces."
+      "description": "Integrate and consume the APIMatic-generated Slack Web API SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "sportsdata",

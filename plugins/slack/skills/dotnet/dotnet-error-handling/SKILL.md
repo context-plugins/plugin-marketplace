@@ -45,7 +45,8 @@ Three rules follow from the shape, and the rest of this skill applies them:
   `SdkConnectionException` means *it did not*; `SdkException` is *everything the SDK raises*. A ladder that
   handles only `ApiException<TError>` is incomplete — see *Connection failures* below.
 - **The raw cause is always `InnerException`** — the `JsonException`, the `HttpRequestException`, the
-  per-attempt timeout's rejection, the token endpoint's own failure — never the thing you catch.
+  timed-out attempt's `OperationCanceledException`, the token endpoint's own failure — never the thing you
+  catch.
 - **Your own cancellation is never wrapped.** An `OperationCanceledException` from a token *you* cancelled
   passes through untouched; a `catch (SdkException)` does not see it.
 
@@ -201,8 +202,9 @@ catch (ApiException<RawError> ex)
 
 Case B needs no `.Errors` using. `RawError`'s public members are `StatusCode`,
 `ReadAsBytes`/`ReadAsString`/`ReadAsJson<T>`; note
-`ReadAsJson<T>()` **throws `JsonException`** when the body isn't valid JSON — and a `RawError` body may not be
-(a gateway or proxy can answer with HTML or plain text), so prefer `ReadAsString()` unless you know it's JSON.
+`ReadAsJson<T>()` **throws `JsonException`** when the body isn't valid JSON, or carries `null` for a member
+`T` declares non-nullable — and a `RawError` body may not be JSON at all (a gateway or proxy can answer with
+HTML or plain text), so prefer `ReadAsString()` unless you know it's JSON.
 
 ## Result-style alternative — `ApiResult<TResponse, TError>` (no throwing)
 
@@ -421,10 +423,11 @@ signalled by an empty body, match on *empty*, not on *unparseable*.
 Whatever converts SDK failures into your own type carries only a caller-safe message — never an SDK or
 framework exception's `ToString()` or `Message` on the wire.
 
-**A successful reply can still hand you `null`.** An omitted optional member reads `null`,
-and so does a JSON `null` on a required string, list, model or enum. An absent required member, or `null` on a
-number, `bool` or `Guid`, throws `ResponseDeserializationException`. Check the members you depend on after the
-call, and every object you reach them through (`x.Y` before `x.Y.Z`).
+**A successful reply can still hand you `null`.** An omitted optional member reads `null`, and a JSON `null`
+inside a list or a map reads as a `null` item or value, whatever the element type says. An absent required
+member, or a JSON `null` on a member the model declares non-nullable, throws
+`ResponseDeserializationException`. Check the optional members you depend on after the call, and every object
+you reach them through (`x.Y` before `x.Y.Z`).
 
 ## Notes
 
@@ -442,6 +445,6 @@ call, and every object you reach them through (`x.Y` before `x.Y.Z`).
   `AuthSchemeException`, not what your `catch` sees — so log `InnerException` to learn *why* auth failed.
   An `AuthSchemeException` is never wrapped in another.
 - Retries run before anything is thrown; a call that sends a file is never retried, and with the defaults
-  neither is a `POST`/`PATCH`/`DELETE` — except that an OAuth2 `401` is re-sent once on any verb, a file
-  upload excepted. A transport failure on a write leaves its outcome *unknown* — tell the
+  a `POST`/`PATCH` is retried only on a `408`, `425`, `429` or `503` — and an OAuth2 `401` is re-sent once on
+  any method, a file upload excepted. A transport failure on a write leaves its outcome *unknown* — tell the
   caller that, not "it failed". See **dotnet-configuration-resilience**.

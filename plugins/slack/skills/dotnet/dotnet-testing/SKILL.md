@@ -273,12 +273,13 @@ Assert.Contains("\"expected_field\"", sentJson);
   stub above. Method, URI and headers on the captured `HttpRequestMessage` survive and can be asserted.
 - Mocking libraries (Moq, NSubstitute) work too — mock `HttpMessageHandler.SendAsync` (it's `protected`,
   so use `Protected()` with Moq). The hand-written stub above avoids that friction.
-- **Retries run before the call returns.** A stubbed `408`/`429`/`500`/`502`/`503`/`504` (not every `5xx`) on
-  `GET`/`HEAD`/`PUT`/`OPTIONS` is retried — stub `503` then `200` and count requests; a `POST` is retried on
-  nothing but an OAuth2 `401`, which every verb re-sends once (see `dotnet-configuration-resilience`). Status and transport faults are separate triggers
-  (`RetryAttempt.Reason` is `RetryReason.Status(...)` or `RetryReason.Failure(...)`), so a `503` stub proves
-  nothing about a connection failure — and the one-send `POST` is worth a test, since widening
-  `HttpMethodsToRetry` silently removes it. A thrown `HttpRequestException` surfaces as
+- **Retries run before the call returns.** A stubbed `408`/`425`/`429`/`500`/`502`/`503`/`504` (not every
+  `5xx`) on `GET`/`HEAD`/`PUT`/`DELETE`/`OPTIONS` is retried — stub `503` then `200` and count requests. A
+  `POST` or `PATCH` is retried only on `408`/`425`/`429`/`503`, and an OAuth2 `401` is re-sent once on every
+  method (see `dotnet-configuration-resilience`). Status and transport faults are separate triggers, so a `503`
+  stub proves nothing about a connection failure — and the one-send `POST` on a `500` or a connection failure
+  is worth a test, since adding `HttpMethod.Post` to `IdempotentMethods` silently removes it. To test one call
+  without retries, pass `new RequestOptions { MaxRetries = 0 }`. A thrown `HttpRequestException` surfaces as
   `SdkConnectionException` with the raw exception as `InnerException`, and an exhausted per-attempt timeout
   as `SdkTimeoutException`:
   ```csharp
@@ -294,13 +295,15 @@ Assert.Contains("\"expected_field\"", sentJson);
   ```
 - **Your own cancellation surfaces as `OperationCanceledException`**, never an `SdkException` — assert the
   framework type, and expect a `catch (SdkException)` in the code under test *not* to fire.
-- For DI-based code, the SDK's `Add{Api}Client` resolves the **default (unnamed)** `IHttpClientFactory`
-  client, so register your stub on that one, then resolve `{Api}Client` from the provider:
+- For DI-based code, the SDK's `Add{Api}Client` returns the `IHttpClientBuilder` of its own named client, so
+  chain your stub onto it, then resolve `{Api}Client` from the provider:
   ```csharp
-  services.Add{Api}Client(o => { /* ... */ });
-  services.AddHttpClient(Options.DefaultName).ConfigurePrimaryHttpMessageHandler(() => stubHandler);
+  services.Add{Api}Client(o => { /* ... */ })
+      .ConfigurePrimaryHttpMessageHandler(() => stubHandler);
   var client = services.BuildServiceProvider().GetRequiredService<{Api}Client>();
   ```
+  When the code under test calls `Add{Api}Client` itself, reach the same client by its name after that call:
+  `services.AddHttpClient({RootNamespace}.ServiceCollectionExtensions.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => stubHandler)`.
 - To look up an operation's signature, its request type, or a `{Operation}Error`'s accessor names, take them
   from the contract sheet (grounded from the SDK map/source) — not a decompiled or
   reflected view of the installed package, and not memory.

@@ -24,7 +24,7 @@ Usage companions: `dotnet-client-initialization`, `dotnet-authentication`, `dotn
 | Auth | **OAuth 2.0** authorization code — set `SlackAuth` |
 | Environments | `ServerEnvironment.Production` *(default)*<br>base URL per server group (2 groups): `sdk-map.md` *Servers & auth* |
 | Log environment variable | `SLACK_WEB_API_LOG` |
-| Target framework | `netstandard2.0` (C# `LangVersion 14`) |
+| Target frameworks | `net10.0`, `netstandard2.0` (C# `LangVersion 14`) |
 
 ## Namespaces (using-directives)
 
@@ -124,7 +124,7 @@ The status and headers of a successful call (`Retry-After`, rate-limit budgets, 
 
 ## The `dotnet-*` skill names are not unique across plugins
 
-Every APIMatic .NET plugin ships this same set of `dotnet-*` skill names, and a copy from another plugin may describe a different runtime. **Load the copy that ships with this plugin**: write plugin-qualified names where your harness supports them, and where it does not, confirm the copy you loaded describes the runtime this SDK ships — `RequestOptions` carrying both a log level and `Hooks`, and a `src/SlackWebApi/Core/Hooks/SdkHook.cs` in the source. The `X-APIMatic-Gen-Version` wire header does not distinguish these runtimes, so it is not the check.
+Every APIMatic .NET plugin ships this same set of `dotnet-*` skill names, and a copy from another plugin may describe a different runtime. **Load the copy that ships with this plugin**: write plugin-qualified names where your harness supports them, and where it does not, confirm the copy you loaded describes the runtime this SDK ships — `RequestOptions` carrying `Timeout` and `MaxRetries` beside a log level and `Hooks`, and a `src/SlackWebApi/Core/Hooks/SdkHook.cs` in the source. The `X-APIMatic-Gen-Version` wire header does not distinguish these runtimes, so it is not the check.
 
 ## Integration workflow — load the companion skill at each step
 

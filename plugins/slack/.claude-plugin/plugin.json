@@ -1,14 +1,14 @@
 {
   "name": "slack",
-  "displayName": "Slack Web API",
-  "version": "0.3.2",
+  "displayName": "Slack",
+  "version": "0.1.0",
   "description": "Integrate and consume the APIMatic-generated Slack Web API SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
   },
   "license": "MIT",
-  "homepage": "https://context.apimatic.io/",
+  "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/slack",
   "repository": "https://github.com/context-plugins/plugin-marketplace",
   "skills": [
     "./skills/dotnet",

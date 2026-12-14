@@ -34,7 +34,7 @@
     {
       "name": "sportsdata",
       "source": "./plugins/sportsdata",
-      "description": "Track live scores, player stats, and schedule data across major sports leagues."
+      "description": "Integrate and consume the APIMatic-generated SportsDataIO SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "square",

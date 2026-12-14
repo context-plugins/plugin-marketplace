@@ -1,11 +1,11 @@
 ---
-name: "python-upgrade-cosmicjs-com"
-description: "Upgrading existing Python code to a new version of the Cosmicjs Com Python SDK — a package version bump on code that already calls Cosmicjs Com. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still type-check. Python only; never load it for another language."
+name: "python-upgrade-cosmic"
+description: "Upgrading existing Python code to a new version of the Cosmic Python SDK — a package version bump on code that already calls Cosmic. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still type-check. Python only; never load it for another language."
 ---
 
-# Cosmicjs Com Python SDK — Upgrading to a new SDK version
+# Cosmic Python SDK — Upgrading to a new SDK version
 
-An upgrade skips the plan-first flow in `python-integrate-cosmicjs-com` (no `cosmicjs-com-planner`, no `cosmicjs-com-plan.md`). Work through these steps in order.
+An upgrade skips the plan-first flow in `python-integrate-cosmic` (no `cosmic-planner`, no `cosmic-plan.md`). Work through these steps in order.
 
 ## 1. Find every change your code meets
 
@@ -15,7 +15,7 @@ The type checker (`mypy`/`pyright`) shows only the members whose type changed or
 - Print every changed line of every model in one command, and read all of it:
 
   ```
-  git diff -U0 <old-tag> <new-tag> -- cosmicjs_com/models | grep -E '^[+-]'
+  git diff -U0 <old-tag> <new-tag> -- cosmic/models | grep -E '^[+-]'
   ```
 
   Docstrings stay in: a field's docstring follows the field, and a multi-line one cannot be filtered by pattern, so read past them. Do not choose which models to read by the size of their diff: a one-line alias or default change breaks code as surely as a removed member. A `Field(...)` applies to the member it is assigned to, on the same line.
@@ -38,7 +38,7 @@ Before editing, load the companion for each kind of change the new version bring
 
 ## 3. Rewrite each use on the new version's terms
 
-Write each use of a changed member the way its companion describes using it on the new version, as you would in a fresh integration. Code that type-checks only through a `cast`, `Any`, `# type: ignore`, `getattr`/`setattr`, `model_construct` (it skips validation), a dict of wire keys passed to `model_validate`, or a module under `cosmicjs_com/core/` is a defect.
+Write each use of a changed member the way its companion describes using it on the new version, as you would in a fresh integration. Code that type-checks only through a `cast`, `Any`, `# type: ignore`, `getattr`/`setattr`, `model_construct` (it skips validation), a dict of wire keys passed to `model_validate`, or a module under `cosmic/core/` is a defect.
 
 Change only what the new version forces. Keep the signature of every function, class and type in your own code unless the new SDK makes the old one impossible; convert between your types and the SDK's where your code calls the SDK. Before changing a signature, search for every caller, tests included.
 

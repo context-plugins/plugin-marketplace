@@ -1,11 +1,11 @@
 ---
-name: "dotnet-upgrade-cosmicjs-com"
-description: "Upgrading existing C# code to a new version of the Cosmicjs Com .NET SDK — a package version bump on code that already calls Cosmicjs Com. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. .NET/C# only; never load it for another language."
+name: "dotnet-upgrade-cosmic"
+description: "Upgrading existing C# code to a new version of the Cosmic .NET SDK — a package version bump on code that already calls Cosmic. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. .NET/C# only; never load it for another language."
 ---
 
-# Cosmicjs Com .NET SDK — Upgrading to a new SDK version
+# Cosmic .NET SDK — Upgrading to a new SDK version
 
-An upgrade skips the plan-first flow in `dotnet-integrate-cosmicjs-com` (no `cosmicjs-com-planner`, no `cosmicjs-com-plan.md`). Work through these steps in order.
+An upgrade skips the plan-first flow in `dotnet-integrate-cosmic` (no `cosmic-planner`, no `cosmic-plan.md`). Work through these steps in order.
 
 ## 1. Find every change your code meets
 
@@ -15,7 +15,7 @@ Compile errors show only the members whose type changed or that were removed. Ot
 - Print every changed line of every model in one command, and read all of it. Doc comments are filtered out, so what is left is real:
 
   ```
-  git diff -U0 <old-tag> <new-tag> -- src/CosmicjsCom/Models | grep -E '^[+-]' | grep -vE '^[+-]\s*///'
+  git diff -U0 <old-tag> <new-tag> -- src/Cosmic/Models | grep -E '^[+-]' | grep -vE '^[+-]\s*///'
   ```
 
   Do not choose which models to read by the size of their diff: a one-line attribute change breaks code as surely as a removed member. An attribute applies to the member declared below it, so read the two together.
@@ -36,7 +36,7 @@ Before editing, load the companion for each kind of change the new version bring
 
 ## 3. Rewrite each use on the new version's terms
 
-Write each use of a changed member the way its companion describes using it on the new version, as you would in a fresh integration. Code that compiles only through a string comparison on a typed member, a cast, a serializer, a `[JsonConverter]`, reflection or a file under `src/CosmicjsCom/Core/` is a defect.
+Write each use of a changed member the way its companion describes using it on the new version, as you would in a fresh integration. Code that compiles only through a string comparison on a typed member, a cast, a serializer, a `[JsonConverter]`, reflection or a file under `src/Cosmic/Core/` is a defect.
 
 Change only what the new version forces. Keep the signature of every method, record and type in your own code unless the new SDK makes the old one impossible; convert between your types and the SDK's where your code calls the SDK. Before changing a signature, search for every caller, tests included.
 

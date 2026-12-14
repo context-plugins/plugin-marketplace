@@ -1,11 +1,11 @@
 ---
-name: "typescript-upgrade-cosmicjs-com"
-description: "Upgrading existing TypeScript or JavaScript code to a new version of the Cosmicjs Com TypeScript SDK (`cosmicjs-com`) — a package version bump on code that already calls Cosmicjs Com. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
+name: "typescript-upgrade-cosmic"
+description: "Upgrading existing TypeScript or JavaScript code to a new version of the Cosmic TypeScript SDK (`cosmic`) — a package version bump on code that already calls Cosmic. Load it before editing any file for the upgrade; it sets the upgrade workflow, the companion skill to load for each kind of change, and how to find the changes that still compile. TypeScript/JavaScript only; never load it for another language."
 ---
 
-# Cosmicjs Com TypeScript SDK — Upgrading to a new SDK version
+# Cosmic TypeScript SDK — Upgrading to a new SDK version
 
-An upgrade skips the plan-first flow in `typescript-integrate-cosmicjs-com` (no `cosmicjs-com-planner`, no `cosmicjs-com-plan.md`). Work through these steps in order.
+An upgrade skips the plan-first flow in `typescript-integrate-cosmic` (no `cosmic-planner`, no `cosmic-plan.md`). Work through these steps in order.
 
 ## 1. Find every change your code meets
 

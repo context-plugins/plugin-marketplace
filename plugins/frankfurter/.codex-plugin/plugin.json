@@ -1,6 +1,6 @@
 {
   "name": "frankfurter",
-  "version": "0.1.0",
+  "version": "0.3.2",
   "description": "Integrate and consume the APIMatic-generated Frankfurter API SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "skills": "./skills",
   "interface": {

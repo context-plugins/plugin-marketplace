@@ -1,7 +1,7 @@
 {
   "name": "coingecko",
   "displayName": "Coingecko",
-  "version": "0.1.0",
+  "version": "0.3.2",
   "description": "Integrate and consume the APIMatic-generated Coin Gecko SDK — bundled skills for C#/.NET, Python, TypeScript.",
   "author": {
     "name": "APIMatic",

@@ -1,7 +1,7 @@
 {
   "name": "amazon-global-accelerator",
   "displayName": "Amazon Global Accelerator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Integrate and consume the APIMatic-generated Amazon Global Accelerator SDK — bundled skills for TypeScript.",
   "author": {
     "name": "APIMatic",

@@ -178,7 +178,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-health-dashboard`](plugins/amazon-health-dashboard/) | Amazon Health Dashboard | .NET, TS, Python |
 | [`amazon-healthimaging`](plugins/amazon-healthimaging/) | Amazon Healthimaging | .NET, TS, Python |
 | [`amazon-healthomics`](plugins/amazon-healthomics/) | Amazon Healthomics | .NET, TS, Python |
-| [`amazon-iam`](plugins/amazon-iam/) | Amazon Iam | .NET, TS, Python |
+| [`amazon-iam`](plugins/amazon-iam/) | Amazon Iam | .NET, TS |
 | [`amazon-iam-access-analyzer`](plugins/amazon-iam-access-analyzer/) | Amazon Iam Access Analyzer | .NET, TS, Python |
 | [`amazon-iam-identity-center`](plugins/amazon-iam-identity-center/) | Amazon Iam Identity Center | .NET, TS, Python |
 | [`amazon-incident-manager`](plugins/amazon-incident-manager/) | Amazon Incident Manager | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->399<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,346<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->398<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,334<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

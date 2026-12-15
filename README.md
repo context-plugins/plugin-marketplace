@@ -119,7 +119,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-cloud-map`](plugins/amazon-cloud-map/) | Amazon Cloud Map | .NET, TS, Python |
 | [`amazon-cloud-wan`](plugins/amazon-cloud-wan/) | Amazon Cloud Wan | .NET, TS, Python |
 | [`amazon-cloud9`](plugins/amazon-cloud9/) | Amazon Cloud9 | .NET, TS, Python |
-| [`amazon-cloudformation`](plugins/amazon-cloudformation/) | Amazon Cloudformation | .NET, TS, Python |
+| [`amazon-cloudformation`](plugins/amazon-cloudformation/) | Amazon Cloudformation | .NET, TS |
 | [`amazon-cloudhsm`](plugins/amazon-cloudhsm/) | Amazon Cloudhsm | .NET, TS, Python |
 | [`amazon-cloudsearch`](plugins/amazon-cloudsearch/) | Amazon Cloudsearch | .NET, TS, Python |
 | [`amazon-cloudtrail`](plugins/amazon-cloudtrail/) | Amazon Cloudtrail | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->404<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,405<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->403<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,393<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

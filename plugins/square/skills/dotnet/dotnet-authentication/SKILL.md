@@ -1,26 +1,18 @@
 ---
 name: "dotnet-authentication"
-description: "Authentication for the Square .NET SDK in C# — this API authenticates with an API key in a header and the OAuth 2.0 authorization-code grant, and this skill gives the credential each scheme takes, the SquareClientOptions property to set it on, and the startup check that keeps a missing secret from surfacing as a 401. Load before wiring credentials into the client, or when a call comes back 401/403."
+description: "Load before wiring credentials into the Square .NET SDK client in C#, or when a call throws AuthSchemeException or comes back 401/403. Covers the OAuth 2.0 authorization-code grant and an API key in a header: the credential each scheme takes, the SquareClientOptions property it goes on, the environment variable that fills it when unset, and a startup check that fails fast on a missing secret."
 ---
 
 # Authenticating the Square .NET SDK client
 
-This API authenticates with an API key in a header and the OAuth 2.0 authorization-code grant. APIMatic surfaces each scheme as a **nullable credentials property** on `SquareClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
+This API authenticates with the OAuth 2.0 authorization-code grant and an API key in a header. Each scheme is a **nullable credentials property** on `SquareClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
 
 | Scheme | Property on `SquareClientOptions` | Credential |
 | --- | --- | --- |
-| API key — `Authorization` header | `Oauth2ClientSecret` | `string` |
-| OAuth 2.0 authorization code | `Oauth2` | `OAuth2AuthorizationCodeCredentials` |
+| OAuth 2.0 authorization code | `Oauth2` | `OAuth2AuthorizationCodeCredentials?` |
+| API key — `Authorization` header | `Oauth2ClientSecret` | `string?` |
 
-**That table is the entire authentication surface of this SDK.** `Square.Core.Authentication` ships *every* scheme class APIMatic supports as shared runtime code, including kinds this API does not use, so read what is configurable off the properties above rather than off that folder.
-
-## API key (header)
-
-The key travels in the `Authorization` request header. The header name is fixed by the generated scheme — you supply only the value:
-
-```csharp
-options.Oauth2ClientSecret = "API_KEY";
-```
+**That table, the provider delegate beside each static credential and the environment variables below are the entire authentication surface of this SDK.** `Square.Core.Authentication` also holds scheme classes this API does not use, so read what is configurable off the properties above rather than off that folder.
 
 ## OAuth 2.0 — authorization code (3-legged, with PKCE)
 
@@ -46,60 +38,83 @@ options.Oauth2 = new OAuth2AuthorizationCodeCredentials
 
 The SDK sends the user to `https://connect.squareup.com/oauth2/authorize`, exchanges the returned code for a token at `https://connect.squareup.com/oauth2/token`, and refreshes it when it expires; if the refresh fails, it invokes `PromptForAuthorizationCode` again to re-authorize.
 
-`PromptForAuthorizationCode` runs inside the call that needs a new token, under the scheme's fetch lock, so it must not make an SDK call that uses this scheme. It counts against the per-attempt `options.Retry.Timeout`, 100 s by default, and when the call is retryable (by default a `GET`, `HEAD`, `PUT` or `OPTIONS`) a timed-out attempt is retried and prompts again. A prompt that throws anything but `OperationCanceledException` fails the call with `AuthSchemeException`. `State` is sent as you set it and never checked, so your redirect handler must verify it.
+`PromptForAuthorizationCode` runs inside the call that needs a new token, so it must not make an SDK call that uses this scheme. It runs outside the per-attempt `options.Timeout`, so it is never timed or reported as a timeout; pass a `CancellationToken` to the call if the prompt can hang. A prompt that throws anything but `OperationCanceledException` fails the call with `AuthSchemeException`. `State` is sent as you set it and never checked, so your redirect handler must verify it.
 
-⚠ **`ClientSecret` is required here — PKCE does not make it optional.** This SDK builds the token request with `OAuth2AuthorizationCodeStrategy.ForBasicAuthRequest`, which sends the client id and secret as HTTP Basic credentials on the exchange. Omit it and the call fails with an `AuthSchemeException` wrapping an `InvalidOperationException`, at one of two very different moments:
+⚠ **`ClientSecret` is required here — PKCE does not make it optional.** The code exchange sends the client id and secret as HTTP Basic credentials. Omit it and the call fails with an `AuthSchemeException` wrapping an `InvalidOperationException`:
 
-- **PKCE disabled** (`Pkce = null`) — throws *before* `PromptForAuthorizationCode` runs.
-- **PKCE enabled** (the default `S256`) — throws *after* the prompt has already run. The user completes a full browser round-trip, and only then does the exchange fail. This is the expensive one.
+- **PKCE disabled** (`Pkce = null`) — *before* `PromptForAuthorizationCode` runs.
+- **PKCE enabled** (the default `S256`) — *after* the user has completed the browser round-trip.
 
-The public-client carve-out — a secret-less PKCE flow — belongs to the form-body token request, which this SDK does not use. Do not plan around it here.
+## API key (header)
+
+The key travels in the `Authorization` request header. The header name is fixed — you supply only the value:
+
+```csharp
+options.Oauth2ClientSecret = "API_KEY";
+```
+
+## Credential providers
+
+Every static credential above has a companion **provider** property on `SquareClientOptions`: a delegate the SDK asks on every request, for a secret that rotates while the process runs. Set it instead of the credential — a provider wins over both the credential property and its environment variable.
+
+| Credential | Provider | Delegate |
+| --- | --- | --- |
+| `options.Oauth2ClientSecret` | `options.Oauth2ClientSecretProvider` | `CredentialProvider<string>?` |
+
+```csharp
+options.Oauth2ClientSecretProvider = async ct => await vault.ReadAsync("api-key", ct);
+```
+
+- The provider runs inside every attempt, before the request is sent, and outside the per-attempt `options.Timeout`, so it is never timed — keep it fast, cache in your own code when the source is slow, and pass a `CancellationToken` to the call if it can hang.
+- A provider that returns `null` means the credential is unavailable for that call: the call fails with `AuthSchemeException` naming the scheme, even on an operation that accepts anonymous callers. Under **OR**, the next configured alternative is tried first.
+- A provider that throws fails the call with `AuthSchemeException` wrapping the exception; an `OperationCanceledException` for the call's own token passes through unwrapped.
 
 ## Token caching & refresh
 
 - Tokens are cached in-memory, **per client instance**, and reused until **30s** before expiry.
-- **This grant refreshes.** The authorization-code grant is wired to `IOAuth2RefreshableTokenStrategy` / `OAuth2RefreshableScheme`, so an expired access token is exchanged for a new one using the refresh token.
-- On `401`, the cached token is invalidated and re-acquired on the next call — the failing request is **not** retried. For the authorization-code grant, invalidation drops the refresh token along with the access token, so "re-acquired" means the *full* grant runs again and `PromptForAuthorizationCode` fires: a `401` there is an interactive re-authorization, not a silent refresh. **Plan for that in a non-interactive host** — a background worker will block on a prompt nobody can answer.
-- **Invalidation is a hint, not a barrier.** `Invalidate()` clears the cache without taking the fetch lock, so a token fetch already in flight can complete and re-populate it. That is deliberate — the refreshed token post-dates the invalidation — but it means "invalidate then immediately read" is not a guarantee of a fresh token.
+- **`options.Oauth2` requests the whole catalogue (`ADDON_CONFIGURATIONS_READ ADDON_CONFIGURATIONS_WRITE APPOINTMENTS_ALL_READ APPOINTMENTS_ALL_WRITE APPOINTMENTS_BUSINESS_SETTINGS_READ APPOINTMENTS_READ APPOINTMENTS_WRITE BANK_ACCOUNTS_READ CASH_DRAWER_READ CHANNELS_CREATE CHANNELS_READ CHANNELS_UPDATE CUSTOMERS_READ CUSTOMERS_WRITE DEVICES_READ DEVICE_CREDENTIAL_MANAGEMENT DISCOUNT_CODES_READ DISCOUNT_CODES_WRITE DISPUTES_READ DISPUTES_WRITE EMPLOYEES_READ EMPLOYEES_WRITE GIFTCARDS_READ GIFTCARDS_WRITE INVENTORY_READ INVENTORY_WRITE INVOICES_READ INVOICES_WRITE ITEMS_READ ITEMS_WRITE LOYALTY_READ LOYALTY_WRITE MERCHANT_PROFILE_READ MERCHANT_PROFILE_WRITE ONLINE_STORE_SITE_READ ONLINE_STORE_SNIPPETS_READ ONLINE_STORE_SNIPPETS_WRITE ORDERS_READ ORDERS_WRITE PAYMENTS_READ PAYMENTS_WRITE PAYMENTS_WRITE_ADDITIONAL_RECIPIENTS PAYMENTS_WRITE_IN_PERSON PAYMENTS_WRITE_SHARED_ONFILE PAYOUTS_READ PAYOUTS_WRITE PERMISSION_SETS_READ PERMISSION_SETS_WRITE RESERVATIONS_READ RESERVATIONS_WRITE RESTAURANT_CHECKS_READ SETTLEMENTS_READ SUBSCRIPTIONS_READ SUBSCRIPTIONS_WRITE TIMECARDS_READ TIMECARDS_SETTINGS_READ TIMECARDS_SETTINGS_WRITE TIMECARDS_WRITE VENDOR_READ VENDOR_WRITE BANK_ACCOUNTS_WRITE PAYMENT_METHODS_READ`) on every token request**, so one token — and one consent — covers every operation.
+- **This grant refreshes**: the SDK keeps the `refresh_token` the server issues and renews silently; when the refresh fails the full grant runs again.
+- On `401`, the rejected token is dropped, a new one is obtained and the failing request is **re-sent once** — under every retry setting, including `RetryOptions.Disabled()` and a per-request `MaxRetries` of 0; a second `401` is returned to you. A request whose body cannot be re-sent (a binary or file upload) is not re-sent, but its `401` still drops the cached token, so the next call recovers. For the authorization-code grant the refresh token is tried first, so the re-send is silent unless the refresh itself fails — then `PromptForAuthorizationCode` fires inside the call. **Plan for that in a non-interactive host** — a background worker will block on a prompt nobody can answer.
+- After a `401` clears the cache, a token fetch already in flight can still re-populate it, so the next call is not guaranteed a newly fetched token.
 
-⚠ **If the token response omits `expires_in`, the token never expires as far as the SDK is concerned.** `expires_in` is RECOMMENDED but not required by RFC 6749, and the SDK's expiry check short-circuits to "not expired" when it is absent — so the first token is cached for the life of the client and the only thing that ever replaces it is a `401`. That is usually fine and occasionally not: a token revoked server-side keeps being sent until a request fails with it. If your provider omits `expires_in` and you need proactive rotation, supply your own token strategy (below) rather than trying to bound the cache.
+Setting `Scope` on the credentials replaces the per-scheme behaviour above with one token requested with that value; an empty `Scope` requests none. Set it to the scopes your client is registered for when the API declares more than it grants you: the default asks for the whole catalogue, and an authorization server that enforces per-client scope registration answers `invalid_scope` to that request.
 
-### Supplying your own token source
-
-The token strategy is a public extension point: `SquareClientOptions` exposes a strategy property beside each credentials property, and the generated client falls back to the built-in strategy only when you leave it null. The strategy is used only when the credentials property beside it is also set, and `GetToken` receives that object.
-
-| Grant | Strategy property on `SquareClientOptions` | Type |
-| --- | --- | --- |
-| Authorization code | `Oauth2TokenStrategy` | `IOAuth2RefreshableTokenStrategy<OAuth2AuthorizationCodeCredentials>` |
-
-```csharp
-options.Oauth2 = new OAuth2AuthorizationCodeCredentials { /* its required members */ };
-options.Oauth2TokenStrategy = new MyTokenStrategy();   // Task<OAuthTokenRefreshable> GetToken(creds, ct)
-                                                       // Task<OAuthTokenRefreshable?> TryRefreshToken(creds, refreshToken, ct)
-```
-
-Reach for it when the token must come from somewhere other than the SDK's own call to the token endpoint — a shared cache across processes, a secrets broker, a sidecar that already holds a valid token, or a test double. The per-client in-memory cache above still wraps whatever you return.
+⚠ **If the token response omits `expires_in`, the SDK treats the token as never expiring**: it is cached for the client's lifetime and replaced only after a `401`, so a token revoked server-side keeps being sent until a request fails with it — a failure the one re-send above recovers, at the cost of a round trip.
 
 ## Combining the schemes
 
-This SDK generates more than one credentials property, and its operations compose them. You configure the composition by setting the relevant properties on `SquareClientOptions` — the generated client wires the rest.
+This SDK has more than one credentials property, and its operations compose them; you choose by which properties on `SquareClientOptions` you set.
 
 ## Operations that need no credentials
 
-Some operations on this API are public: the generated endpoint uses `NoneAuthScheme` and sends no credential, whatever you set on `SquareClientOptions`. You still construct the same client — there is no separate unauthenticated client — and the credentials you configured are simply not applied to those calls.
+Some operations on this API are public: they send no credential, whatever you set on `SquareClientOptions`. You still construct the same client — there is no separate unauthenticated client — and the credentials you configured are simply not applied to those calls.
+
+## Environment variables
+
+A credentials property left `null` is read from an environment variable when the client is constructed — the SDK name in upper snake case, the property name in upper snake case, and for a multi-member credential the member:
+
+| Property on `SquareClientOptions` | Environment variables |
+| --- | --- |
+| `Oauth2ClientSecret` | `SQUARE_OAUTH2_CLIENT_SECRET` |
+
+`options.Oauth2` has no environment default.
+
+- A value set in code always wins over the environment.
+- A variable that is unset, empty or whitespace counts as not configured.
+- Variables are read once, when the client is constructed. Changing them afterwards has no effect on an existing client.
+
+Binding `SquareClientOptions` from `IConfiguration` keeps both paths: a property the binding leaves `null` still falls back to its variable. The README's **Credentials from environment variables** section shows the binding.
 
 ## ⚠ Missing credentials must stop the app from starting
 
-⚠ **Configure nothing and the request goes out unauthenticated — no exception.** An unset credentials property on `SquareClientOptions` yields a no-op scheme, not an error, so the call reaches the provider with no credential and comes back `401`. The SDK will never tell you that you forgot to supply one; only the provider will, one round-trip later and one layer away from the cause.
-
-**A required credential that is not configured is a deployment fault, not a request fault.** If the app boots with a blank secret, an operator sees a provider outage, retry logic hammers a call that can never succeed, and the actual cause — an unset environment variable — is two layers away from the symptom.
+⚠ **Configure nothing and the first call that needs the credential throws.** A credentials property on `SquareClientOptions` that nothing fills — code, a provider or an environment variable — fails the call with `AuthSchemeException` before anything is sent, naming the scheme. That is a request-time failure for a deployment fault: catch it at startup instead.
 
 **Validate at startup and refuse to boot.** Bind the credentials into your own options type and make the host check it before the app serves anything:
 
 ```csharp
 builder.Services
     .AddOptions<SquareClientSettings>()
-    .Bind(builder.Configuration.GetSection("SquareClient"))
+    .Bind(builder.Configuration.GetSection("Square"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -107,29 +122,33 @@ builder.Services
 `ValidateOnStart()` is the load-bearing call — without it, `IOptions<T>` validation is lazy and fires on first resolution, which is a request, which is exactly the late failure you are trying to avoid. For a console app, an explicit guard is equally acceptable as long as it runs **before** the app is ready:
 
 ```csharp
-if (string.IsNullOrWhiteSpace(settings.Oauth2ClientSecret))
+if (string.IsNullOrWhiteSpace(settings.ClientId))
     throw new InvalidOperationException(
-        "SquareClient:Oauth2ClientSecret is not configured. Set it via environment variable, " +
+        "Square:ClientId is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
+**If the SDK's environment variables supply the credential**, `ValidateOnStart()` sees nothing: the SDK reads the variable itself, and a settings type bound from `IConfiguration` would refuse to boot a host the SDK authenticates. Check the variable instead, with the same guard before the host is ready — the **Or environment variable** column below names it.
+
+**If a provider supplies the credential**, there is nothing to check at startup: the delegate is asked on every request, so the check belongs where the provider reads the secret, and a provider that returns `null` fails the call with `AuthSchemeException`.
+
 Three rules for the message it fails with:
 
-- **Name the missing config key**, so the operator knows what to set — `"SquareClient:Oauth2ClientSecret is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"Square:ClientId is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 
 Check every value the schemes actually need. For this SDK that is:
 
-| Value to validate | Feeds `SquareClientOptions` property |
-| --- | --- |
-| `Oauth2ClientSecret` | `Oauth2ClientSecret` |
-| `ClientId` | `Oauth2` |
-| `ClientSecret` | `Oauth2` |
-| `RedirectUri` | `Oauth2` |
+| Value to validate | Feeds `SquareClientOptions` property | Or environment variable |
+| --- | --- | --- |
+| `ClientId` | `Oauth2` | — |
+| `ClientSecret` | `Oauth2` | — |
+| `RedirectUri` | `Oauth2` | — |
+| `Oauth2ClientSecret` | `Oauth2ClientSecret` | `SQUARE_OAUTH2_CLIENT_SECRET` |
 
 ## Notes
 
-- Set credentials **before** constructing the client, or inside the `AddSquareClient(options => ...)` callback when registering via DI. `SquareClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client.
-- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddSquareClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app.
+- Set credentials **before** constructing the client, or inside the `AddSquareClient(options => ...)` callback when registering via DI. `SquareClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client. A provider is the one way to change a credential without a new client: the delegate you set before construction is asked on every request, so a rotated secret reaches the next call; assigning a different delegate afterwards has no effect (see **Credential providers**).
+- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddSquareClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app — or leave the property unset and let the SDK read its environment variable (see **Environment variables**).
 

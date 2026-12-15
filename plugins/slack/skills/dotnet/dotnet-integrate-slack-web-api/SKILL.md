@@ -1,6 +1,6 @@
 ---
 name: "dotnet-integrate-slack-web-api"
-description: "MANDATORY FIRST STEP for any Slack Web API .NET SDK work in C#: integrating Slack Web API, or a Slack Web API .NET SDK call that errors or behaves unexpectedly. Load it before opening the SDK map or touching any project file — it sets the plan-first workflow (slack-web-api-plan.md before any code) and the map-grounding rules. .NET/C# only; never load it for another language."
+description: "MANDATORY FIRST STEP for any Slack Web API .NET SDK work in C#: integrating Slack Web API, upgrading existing code to a new Slack Web API .NET SDK version, or a Slack Web API .NET SDK call that errors or behaves unexpectedly. Load it before opening the SDK map or touching any project file — it sets the plan-first workflow (slack-web-api-plan.md before any code) and the map-grounding rules. .NET/C# only; never load it for another language."
 ---
 
 # Slack Web API .NET SDK — Workflow (map + skills)
@@ -30,6 +30,9 @@ However you start it:
 - **Name only what you have read.** Never name a claim, header or route of the application as though you knew it exists — unless you have read that code. Name configuration by its binding key, never by a raw environment variable, and give the default the map documents where there is one: a setting you invent a name for is a setting no deployment will supply.
 
 ## Workflow
+
+**If the task upgrades existing code to a new SDK version**, load `dotnet-upgrade-slack-web-api` before you edit anything and follow it.
+It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
 **If the user opens with a reported SDK error or unexpected Slack Web API behaviour** (not new feature work), go straight to *Step 4 — Fixing SDK errors* below — do not run the plan-first flow for a bug report. Otherwise, for implementation work:
 
@@ -88,7 +91,7 @@ The CONTRACT SHEET also carries a **CROSS-OPERATION INVARIANTS** table, directly
 | # | Concern | The decision the plan must record |
 | --- | --- | --- |
 | 1 | **Credential fail-fast** | Where credentials are bound — code, the SDK's own environment variables, a provider or `IConfiguration` — and that the host refuses to start when one is missing or blank, rather than discovering it as an `AuthSchemeException` on the first call in production. The check follows the source: the SDK's variable itself when that supplies the credential, the provider's own source when a provider does. A multi-part credential needs **every** part checked, because a blank part is not a missing one. |
-| 2 | **Secret sourcing & rotation** | Where the secret comes from, and that the DI registration builds the options object **once at registration** and captures it in the singleton — so a rotated secret does not take effect until the process restarts. If rotation without a restart is required, say how. |
+| 2 | **Secret sourcing & rotation** | Where the secret comes from, and that the DI registration builds the options object **once, when the client is first resolved**, and captures it in the singleton — so a rotated secret does not take effect until the process restarts. If rotation without a restart is required, say how. |
 | 3 | **Total timeout budget** | The number the caller actually gets, not the knob — state the budget and where it is enforced. What `Timeout` bounds, and what bounds a whole call: `dotnet-configuration-resilience`. |
 | 4 | **Write-retry ownership** | Which of the scope's writes the SDK may resend and which it may not — the retried verbs are under *Retries* in `dotnet-configuration-resilience`. |
 | 5 | **Idempotency & ambiguous writes** | For each write in scope: its real key — a member of its request record (*Idempotency* in `dotnet-getting-started`) — or that none exists, and then its reconciliation path. The `Idempotency-Key` header every non-GET call sends is **not** a key and must not be cited as one. |

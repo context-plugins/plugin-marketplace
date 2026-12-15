@@ -1,18 +1,20 @@
 {
   "name": "twilio",
-  "displayName": "Twilio SDK",
-  "version": "0.4.1",
-  "description": "Integrate and consume the APIMatic-generated Twilio SDK SDK — bundled skills for C#/.NET, python, TypeScript.",
+  "displayName": "Twilio",
+  "version": "0.4.2",
+  "description": "Integrate and consume the APIMatic-generated Twilio SDK SDK — bundled skills for Python, TypeScript.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
   },
   "license": "MIT",
-  "homepage": "https://context.apimatic.io/",
+  "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/twilio",
   "repository": "https://github.com/context-plugins/plugin-marketplace",
   "skills": [
-    "./skills/dotnet",
     "./skills/python",
     "./skills/typescript"
+  ],
+  "agents": [
+    "./scoped/agents/twilio-sdk-planner.md"
   ]
 }

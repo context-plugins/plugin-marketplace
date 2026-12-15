@@ -9,7 +9,7 @@
     {
       "name": "paypal",
       "source": "./plugins/paypal",
-      "description": "Process global payments, subscriptions, and payouts with PayPal."
+      "description": "Integrate and consume the APIMatic-generated PayPal Server SDK SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "alpaca",
@@ -19,27 +19,27 @@
     {
       "name": "binance",
       "source": "./plugins/binance",
-      "description": "Trade crypto assets, monitor market data, and manage orders on Binance."
+      "description": "Integrate and consume the APIMatic-generated Binance SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "coingecko",
       "source": "./plugins/coingecko",
-      "description": "Track cryptocurrency prices, market caps, trading volume, and historical exchange data via CoinGecko."
+      "description": "Integrate and consume the APIMatic-generated Coin Gecko SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "slack",
       "source": "./plugins/slack",
-      "description": "Send messages, manage channels, and automate workflows in Slack workspaces."
+      "description": "Integrate and consume the APIMatic-generated Slack Web API SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "sportsdata",
       "source": "./plugins/sportsdata",
-      "description": "Track live scores, player stats, and schedule data across major sports leagues."
+      "description": "Integrate and consume the APIMatic-generated SportsDataIO SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "square",
       "source": "./plugins/square",
-      "description": "Process payments, manage inventory, and track sales with Square."
+      "description": "Integrate and consume the APIMatic-generated Square SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "finnhub",
@@ -49,23 +49,23 @@
     {
       "name": "firecrawl",
       "source": "./plugins/firecrawl",
-      "description": "Crawl websites and convert entire domains into clean LLM-ready markdown.",
+      "description": "Integrate and consume the APIMatic-generated Firecrawl API SDK — bundled skills for C#/.NET, Python, TypeScript.",
       "version": "0.1.4"
     },
     {
       "name": "twilio",
       "source": "./plugins/twilio",
-      "description": "Send and receive programmable SMS, voice calls, and multi-channel messages globally."
+      "description": "Integrate and consume the APIMatic-generated Twilio SDK SDK — bundled skills for Python, TypeScript."
     },
     {
       "name": "frankfurter",
       "source": "./plugins/frankfurter",
-      "description": "Track current and historical foreign exchange rates published by the European Central Bank."
+      "description": "Integrate and consume the APIMatic-generated Frankfurter API SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "notion",
       "source": "./plugins/notion",
-      "description": "Create and query Notion pages, databases, blocks, comments, and users."
+      "description": "Integrate and consume the APIMatic-generated Notion API SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "0xarchive",
@@ -95,12 +95,12 @@
     {
       "name": "act",
       "source": "./plugins/act",
-      "description": "Integrate and consume the APIMatic-generated Act SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Act SDK — bundled skills for Python, TypeScript."
     },
     {
       "name": "activecampaign",
       "source": "./plugins/activecampaign",
-      "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Activecampaign SDK — bundled skills for Python."
     },
     {
       "name": "adanos-market-sentiment-api",
@@ -220,7 +220,7 @@
     {
       "name": "amazon-b2b-data-interchange",
       "source": "./plugins/amazon-b2b-data-interchange",
-      "description": "Integrate and consume the APIMatic-generated Amazon B2b Data Interchange SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon B2b Data Interchange SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-certificate-manager",
@@ -235,7 +235,7 @@
     {
       "name": "amazon-cloud-map",
       "source": "./plugins/amazon-cloud-map",
-      "description": "Integrate and consume the APIMatic-generated Amazon Cloud Map SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloud Map SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-cloud-wan",
@@ -260,12 +260,12 @@
     {
       "name": "amazon-cloudsearch",
       "source": "./plugins/amazon-cloudsearch",
-      "description": "Integrate and consume the APIMatic-generated Amazon Cloudsearch SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudsearch SDK — bundled skills for C#/.NET, TypeScript."
     },
     {
       "name": "amazon-cloudtrail",
       "source": "./plugins/amazon-cloudtrail",
-      "description": "Integrate and consume the APIMatic-generated Amazon Cloudtrail SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudtrail SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-codeartifact",
@@ -300,12 +300,12 @@
     {
       "name": "amazon-comprehend",
       "source": "./plugins/amazon-comprehend",
-      "description": "Integrate and consume the APIMatic-generated Amazon Comprehend SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Comprehend SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-compute-optimizer",
       "source": "./plugins/amazon-compute-optimizer",
-      "description": "Integrate and consume the APIMatic-generated Amazon Compute Optimizer SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Compute Optimizer SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-config",
@@ -380,7 +380,7 @@
     {
       "name": "amazon-dynamodb",
       "source": "./plugins/amazon-dynamodb",
-      "description": "Integrate and consume the APIMatic-generated Amazon Dynamodb SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Dynamodb SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-ebs",
@@ -465,12 +465,12 @@
     {
       "name": "amazon-forecast",
       "source": "./plugins/amazon-forecast",
-      "description": "Integrate and consume the APIMatic-generated Amazon Forecast SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Forecast SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-fraud-detector",
       "source": "./plugins/amazon-fraud-detector",
-      "description": "Integrate and consume the APIMatic-generated Amazon Fraud Detector SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Fraud Detector SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-freertos",
@@ -485,7 +485,7 @@
     {
       "name": "amazon-global-accelerator",
       "source": "./plugins/amazon-global-accelerator",
-      "description": "Integrate and consume the APIMatic-generated Amazon Global Accelerator SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Global Accelerator SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-glue-databrew",
@@ -515,7 +515,7 @@
     {
       "name": "alphai",
       "source": "./plugins/alphai",
-      "description": "Integrate and consume the APIMatic-generated Alphaai SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Alphai SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "browser-use",
@@ -540,22 +540,22 @@
     {
       "name": "cosmic",
       "source": "./plugins/cosmic",
-      "description": "Integrate and consume the APIMatic-generated Cosmicjs Com SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Cosmic SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "shortcut",
       "source": "./plugins/shortcut",
-      "description": "Integrate and consume the APIMatic-generated Shortcut Software SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Shortcut SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "cloro",
       "source": "./plugins/cloro",
-      "description": "Integrate and consume the APIMatic-generated Cloro Dev SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Cloro SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "oddsrelay",
       "source": "./plugins/oddsrelay",
-      "description": "Integrate and consume the APIMatic-generated Oddsrelay SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Oddsrelay SDK — bundled skills for C#/.NET."
     },
     {
       "name": "sapling",
@@ -565,7 +565,7 @@
     {
       "name": "amazon-billing-and-cost-management",
       "source": "./plugins/amazon-billing-and-cost-management",
-      "description": "Integrate and consume the APIMatic-generated Amazon Billing And Cost Management SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Billing And Cost Management SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-cloudwatch",
@@ -575,7 +575,7 @@
     {
       "name": "amazon-cognito",
       "source": "./plugins/amazon-cognito",
-      "description": "Integrate and consume the APIMatic-generated Amazon Cognito SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Cognito SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-connect",
@@ -585,7 +585,7 @@
     {
       "name": "amazon-datazone",
       "source": "./plugins/amazon-datazone",
-      "description": "Integrate and consume the APIMatic-generated Amazon Datazone SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Datazone SDK — bundled skills for Python, TypeScript."
     },
     {
       "name": "amazon-ec2",
@@ -600,7 +600,7 @@
     {
       "name": "amazon-healthomics",
       "source": "./plugins/amazon-healthomics",
-      "description": "Integrate and consume the APIMatic-generated Amazon Healthomics SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Healthomics SDK — bundled skills for Python, TypeScript."
     },
     {
       "name": "amazon-iam",
@@ -615,12 +615,12 @@
     {
       "name": "amazon-iam-identity-center",
       "source": "./plugins/amazon-iam-identity-center",
-      "description": "Integrate and consume the APIMatic-generated Amazon Iam Identity Center SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Iam Identity Center SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-incident-manager",
       "source": "./plugins/amazon-incident-manager",
-      "description": "Integrate and consume the APIMatic-generated Amazon Incident Manager SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Incident Manager SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-inspector",
@@ -650,7 +650,7 @@
     {
       "name": "amazon-iot-fleetwise",
       "source": "./plugins/amazon-iot-fleetwise",
-      "description": "Integrate and consume the APIMatic-generated Amazon Iot Fleetwise SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Fleetwise SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-iot-greengrass",
@@ -660,7 +660,7 @@
     {
       "name": "amazon-iot-sitewise",
       "source": "./plugins/amazon-iot-sitewise",
-      "description": "Integrate and consume the APIMatic-generated Amazon Iot Sitewise SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Iot Sitewise SDK — bundled skills for Python, TypeScript."
     },
     {
       "name": "amazon-iot-twinmaker",
@@ -670,12 +670,12 @@
     {
       "name": "amazon-kendra",
       "source": "./plugins/amazon-kendra",
-      "description": "Integrate and consume the APIMatic-generated Amazon Kendra SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Kendra SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-keyspaces",
       "source": "./plugins/amazon-keyspaces",
-      "description": "Integrate and consume the APIMatic-generated Amazon Keyspaces SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Keyspaces SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-kinesis-firehose",

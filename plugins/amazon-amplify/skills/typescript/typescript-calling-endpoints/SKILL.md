@@ -240,9 +240,9 @@ The operation's own **Returns** bullet names `T`, which can differ between sibli
   signal: do not test the value, re-read the resulting state with a separate call if you need it, and
   use `.asApiResult()` to tell a `200` from a `204`.
 - **`EventStream<T>`** — a `text/event-stream` body. The call resolves at the response headers with
-  nothing read, and `for await` over the stream yields each event's decoded `data` as a `T`; the
-  stream holds its connection until the loop ends or you `close()` it. Load
-  **typescript-event-streams** before you write the loop.
+  nothing read, and `for await` over the stream yields each event's decoded `data` as a `T`, or the
+  whole event as `{ event, data }` where the spec types it; the stream holds its connection until the
+  loop ends or you `close()` it. Load **typescript-event-streams** before you write the loop.
 
 ### A paged operation
 

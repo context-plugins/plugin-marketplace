@@ -79,18 +79,18 @@ This SDK has 2 named servers and a single environment, so the constructor takes 
 | Server field | Base URL |
 | --- | --- |
 | `default` | `https://slack.com/api` |
-| `auth_server` | `https://slack.com/oauth/v2` |
+| `secondary` | `https://slack.com/oauth` |
 
 Consequences to state on every contract sheet that touches configuration:
 
 - Omitting `server_config` falls through to the config's own defaults rather than writing `None` over them.
-- The token endpoint (`/oauth.v2.access`) resolves against the `default` server rather than a client-wide base URL, so `server_config` is what moves token traffic.
+- The token endpoint (`/oauth.access`) resolves against the `default` server rather than a client-wide base URL, so `server_config` is what moves token traffic.
 - `ServerConfig` is a frozen pydantic model with `extra="forbid"`: a misspelled keyword raises `ValidationError` at construction rather than being ignored.
 - `timeout` is validated too — the base client raises `ValueError` for any non-positive value.
 
 ## Auth pattern (one scheme)
 
-OAuth 2.0 authorization code, exposed as the client's `slack_auth=` keyword taking `AuthorizationCodeCredentials` **or a plain dict**. The client fetches and caches the bearer token itself, lazily, from `/oauth.v2.access` on the `default` server.
+OAuth 2.0 authorization code, exposed as the client's `slack_auth=` keyword taking `AuthorizationCodeCredentials` **or a plain dict**. The client fetches and caches the bearer token itself, lazily, from `/oauth.access` on the `default` server.
 
 ```python
 from slack_web_api import Client
@@ -103,7 +103,7 @@ client = Client(slack_auth=AuthorizationCodeCredentials(client_id="…", client_
 client = Client(slack_auth={"client_id": "…", "client_secret": "…", "redirect_uri": "…", "prompt_for_authorization_code": prompt})   # equivalent
 ```
 
-**Every credentials keyword is optional** — omit it and requests go out unauthenticated, with nothing failing at construction; `python-authentication` covers how to catch that, and what a *failed token fetch* raises.
+**Every credentials keyword is optional at construction** — but an operation that requires one you omitted raises `AuthSchemeError` before anything is sent, naming the keyword; only an operation whose map **Auth** bullet says `optional` goes out without it. `python-authentication` covers credential functions, scopes, the one `401` re-send, and what a *failed token fetch* raises.
 
 ## Controllers
 
@@ -173,7 +173,7 @@ Before you write the code for each step, load the named companion skill — even
 1. **Client construction & lifetime** — load **python-client-initialization** before you write `Client(...)` or `AsyncClient(...)`.
 2. **Authentication** — load **python-authentication** before you set credentials.
 3. **Calling an endpoint** — load **python-calling-endpoints** before the first `client.<controller>.<operation>(...)` call.
-4. **Models** — load **python-models** the moment a request/response member is not a plain string or number.
+4. **Models** — load **python-models** the moment a request/response member is not a plain string or number. A model's extras for unknown fields are read through `additional_properties`, a spec property of that name becomes `additional_properties_value`, and a model whose schema says `additionalProperties: false` refuses every extra — confirm it in the model's file.
 5. **Error handling** — load **python-error-handling** before you write any `try/except`.
 6. **Configuration & resilience** — load **python-configuration-resilience** when you set the base URL, timeouts, retries, proxies, TLS, or logging.
 7. **Testing** — load **python-testing** before you stub the SDK.
@@ -187,7 +187,7 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 3. **Every operation returns a payload** — no operation in this SDK returns `None`, so the `with_raw_response` peer is needed only where the status code itself matters.
 4. **Required vs `UNSET`** for every model member the task sets.
 5. **The `ApiError.error` union** for each operation in scope — no operation in this SDK documents a typed error body, so `.error` is always `RawError`.
-6. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares at least one required member on 250 return types, so a truncated body fails to decode there and passes silently everywhere else.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
+6. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares at least one required member on 72 return types, so a truncated body fails to decode there and passes silently everywhere else.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
 7. **Retries are on by default** — the sheet says whether this integration keeps, tunes (`retry_options`) or disables them (`max_retries` set to `0`), and for which methods; a write is retried only when the policy names its method.
 8. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `slack_web_api` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.
 9. **What limits a whole call.** `timeout` limits only each wait (`python-configuration-resilience`). In async code, state the budget and the one place `asyncio.wait_for` enforces it for every call, and what the boundary returns for its `asyncio.TimeoutError`; in sync code, say there is none.

@@ -1,8 +1,8 @@
 {
   "name": "amazon-datazone",
   "displayName": "Amazon Datazone",
-  "version": "0.1.0",
-  "description": "Integrate and consume the APIMatic-generated Amazon Datazone SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "version": "0.1.1",
+  "description": "Integrate and consume the APIMatic-generated Amazon Datazone SDK — bundled skills for Python, TypeScript.",
   "author": {
     "name": "APIMatic",
     "email": "developer@apimatic.io"
@@ -11,7 +11,6 @@
   "homepage": "https://github.com/context-plugins/plugin-marketplace/tree/main/plugins/amazon-datazone",
   "repository": "https://github.com/context-plugins/plugin-marketplace",
   "skills": [
-    "./skills/dotnet",
     "./skills/python",
     "./skills/typescript"
   ],

@@ -64,7 +64,7 @@ Binding `AwsApiGatewayClientOptions` from `IConfiguration` keeps both paths: a p
 ```csharp
 builder.Services
     .AddOptions<AwsApiGatewayClientSettings>()
-    .Bind(builder.Configuration.GetSection("AwsApiGatewayClient"))
+    .Bind(builder.Configuration.GetSection("AwsApiGateway"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -74,7 +74,7 @@ builder.Services
 ```csharp
 if (string.IsNullOrWhiteSpace(settings.Sigv4))
     throw new InvalidOperationException(
-        "AwsApiGatewayClient:Sigv4 is not configured. Set it via environment variable, " +
+        "AwsApiGateway:Sigv4 is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
@@ -84,7 +84,7 @@ if (string.IsNullOrWhiteSpace(settings.Sigv4))
 
 Three rules for the message it fails with:
 
-- **Name the missing config key or variable**, so the operator knows what to set — `"AwsApiGatewayClient:Sigv4 is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"AwsApiGateway:Sigv4 is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 

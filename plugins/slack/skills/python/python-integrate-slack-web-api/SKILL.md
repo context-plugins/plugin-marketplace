@@ -1,6 +1,6 @@
 ---
 name: "python-integrate-slack-web-api"
-description: "MANDATORY FIRST STEP for Slack Web API Python SDK work in a Python project (never another language): load before writing code to integrate Slack Web API in Python — approve an app for installation on a workspace, list approved apps for an org or workspace, list app requests for a team/workspace — or when a Slack Web API Python SDK call errors or behaves unexpectedly. Holds the plan-first workflow: the plan file, the contract sheet and its no-edits gate, and which python-* companion skills to load."
+description: "MANDATORY FIRST STEP for Slack Web API Python SDK work in a Python project (never another language): load before writing code to integrate Slack Web API in Python — approve an app for installation on a workspace, list approved apps for an org or workspace, list app requests for a team/workspace; to upgrade existing code to a new Slack Web API Python SDK version; or when a Slack Web API Python SDK call errors or behaves unexpectedly. Holds the plan-first workflow: the plan file, the contract sheet and its no-edits gate, and which python-* companion skills to load."
 ---
 
 # Slack Web API Python SDK — Integration workflow (lookup layer + contract sheet)
@@ -29,6 +29,9 @@ However you start it:
 - **Start it once per integration.** A plan revision is a follow-up message to that same agent; re-start it, carrying the clarification and the plan path, only where your host cannot message it. Never start a second one for the same integration.
 
 ## Workflow
+
+**If the task upgrades existing code to a new SDK version**, load `python-upgrade-slack-web-api` before you edit anything and follow it.
+It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
 **If the user opens with a reported SDK error or unexpected Slack Web API behaviour** (not new feature work), skip the plan-first flow: load `python-getting-started` and `python-error-handling`, look the failing symbol up in the module the table names, and fix from what you find. Otherwise, for implementation work:
 

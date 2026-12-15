@@ -1,6 +1,6 @@
 ---
 name: python-client-initialization
-description: Load before constructing an APIMatic-generated Python SDK client or wiring it into an application — a script, an ASGI app (FastAPI, Starlette), a WSGI app or a forking worker (Gunicorn, Celery). Covers the keyword-only constructor, choosing the sync or async class, transport ownership and the close/aclose obligation, and how long the client lives.
+description: Load before constructing an APIMatic-generated Python SDK client or wiring it into an application — a script, an ASGI app (FastAPI, Starlette), a WSGI app or a forking worker (Gunicorn, Celery). Covers the keyword-only constructor, choosing the sync or async class, transport ownership and the close/aclose obligation, how long the client lives, and inbound webhooks.
 ---
 
 # Initializing an APIMatic Python SDK client
@@ -13,6 +13,8 @@ the SDK you are using:
 - `{Api}Client` / `Async{Api}Client` — the two client classes.
 - `{scheme}` — an auth scheme's keyword, one per scheme the API declares (see `python-authentication`).
 - `{group}` — an API group accessor on the client.
+- `{Event}` — a webhook event type in UpperCamelCase, as its class spells it (`payment_status.updated`
+  → `PaymentStatusUpdatedWebhookEvent`).
 
 ## Shape of the client
 
@@ -86,8 +88,9 @@ client = {Api}Client(
 Construction validates `timeout` (`ValueError`) and dict-form credentials (`ValidationError`), but a
 clean construction does not mean a working client: **`base_url` is taken unchecked** — a typo or the
 wrong environment surfaces as a connection error or a `401` at the first call — and **credentials are
-never exercised**: a managed-OAuth token is fetched on the first call, and an omitted credentials
-keyword means no auth (`python-authentication`).
+never exercised**: a managed-OAuth token is fetched on the first call, and a credentials keyword
+omitted in code and unset in the environment fails each operation that requires it with
+`AuthSchemeError` (`python-authentication`).
 
 ### Transport ownership and the close obligation
 
@@ -206,6 +209,81 @@ Two consequences. First, **the client's `timeout=` does not reach the wire** —
 transport, or you get the underlying library's default; a per-call `request_options` timeout still
 arrives on the request (`python-configuration-resilience`). Second, **the client still closes it** —
 don't close it yourself while the client is alive, and don't share one transport between two clients.
+
+## Inbound webhooks — what `{root_package}.webhooks` does and does not give you
+
+An SDK whose spec declares webhooks ships a `{root_package}.webhooks` package, and `webhook-reference.md`
+beside `api-reference.md` lists its events and signature settings and names each class exactly. An SDK
+whose spec declares none has no `webhooks` package, and no client keyword turns one on.
+
+**Build the request from the bytes the provider sent.** `WebhookRequest(body=..., headers=...)`, imported
+from `{root_package}`, is keyword-only. `body` is the raw body as `bytes`, or a binary stream read to its
+end from where it stands and never rewound. `headers` is a mapping or name/value pairs; pass the pairs to
+keep every value of a repeated field. Names are lowercased, and a repeated field becomes one comma-joined
+value. Never re-serialise a body your framework has already parsed: the signature was computed over the
+bytes as sent, and `json.dumps` does not give them back.
+
+**Verify before you parse, on the same request.** If the spec declares signature verification,
+`{root_package}.webhooks` has `{Api}SignatureVerifier`. `{Api}SignatureVerifier(options)` takes a
+`WebhookOptions`, or a dict with the same keys:
+
+- `secret` (required): a string, or a function given each `WebhookRequest` that returns one, so a
+  secret rotates or is picked per tenant without rebuilding the verifier.
+- `replay_tolerance`: seconds either side of now, default `300.0`; `None` turns the window off. The
+  window applies only where the API sends a timestamp header.
+
+A blank secret string, an unknown key or a negative tolerance raises `ValidationError` when the options
+are built. `verifier.verify(request)` returns `True` or `False`: a missing header, a stale timestamp and
+a wrong signature are all `False`. It raises only `RuntimeError`, when a secret function returns a blank
+secret. The secret function runs after the header and timestamp checks, on every `verify` that gets
+that far. `verify` is synchronous and does no I/O of its own, so in async code cache the secret rather
+than fetching it from that function. Without that class, verification is yours to write against the
+provider's published scheme: compute the HMAC over `request.body` exactly as received, and compare with
+`hmac.compare_digest`.
+
+**Parsing verifies nothing.** `parse_webhook_event(request)` only decodes the body, so call it on a
+request `verify` accepted. What it returns depends on whether the spec names an event type:
+
+- **It names one**, in a body property or a header. The return is `{Api}WebhookEvent`, a union of:
+  - one frozen dataclass per event type, `{Event}WebhookEvent`, whose `type` is that value and whose
+    `payload` is its model;
+  - `UnknownWebhookEvent`, whose `type` is any string and whose `payload` is an `Unknown`
+    (`.root` gives the body back, as it arrived).
+
+  A type the SDK does not list parses as `UnknownWebhookEvent` with the type kept, so handle it. A
+  listed type whose body its model rejects is malformed and raises `ValueError`. Two events that share a type share one class,
+  whose `payload` is the union of their models. Match on the class: comparing `event.type` does not
+  narrow `payload`. End the `match` with `case _: assert_never(event)`
+  (`typing_extensions.assert_never` before Python 3.11) so the type checker reports an event the SDK
+  gains and you do not handle.
+- **It names none.** The return is `{Api}EventPayload`, whose last arm is `Unknown`: the body decoded
+  as the first payload model, in the order listed, that accepts it, or `Unknown` when none does. Events whose bodies share a
+  shape cannot be told apart, and a new event whose body fits a known model parses as that model.
+
+Either shape raises `ValueError` for a body that is not JSON or is `null`, for a delivery without the
+event type the spec names, or for a listed event type whose body its model rejects. Build one verifier per process, as you do the client; the parse function
+keeps no state.
+
+```python
+from {root_package} import WebhookRequest
+from {root_package}.webhooks import (
+    {Api}SignatureVerifier,
+    {Event}WebhookEvent,
+    UnknownWebhookEvent,
+    parse_webhook_event,
+)
+
+verifier = {Api}SignatureVerifier({"secret": webhook_secret})  # once, at startup
+
+webhook_request = WebhookRequest(body=raw_body, headers=raw_headers)
+if not verifier.verify(webhook_request):
+    ...  # reject the delivery
+match parse_webhook_event(webhook_request):
+    case {Event}WebhookEvent(payload=payload):
+        handle(payload)
+    case UnknownWebhookEvent(type=event_type):
+        ...  # an event this SDK does not model: log it and acknowledge
+```
 
 ## Next
 

@@ -28,7 +28,7 @@ This page owns the SDK's *identity and surface* (install, imports, controllers, 
 | Python floor | **`>=3.10`** (classifiers list `3.10–3.14`) |
 | Runtime dependencies | `httpx2 (>=2.13.1,<3.0.0)` · `certifi (>=2024.7.4)` · `pydantic[email] (>=2.11.0,<3.0.0)` · `typing-extensions (>=4.13.0,<5.0.0)` |
 | Typing | ships `py.typed` — **a type error against this SDK is a real contract violation, not noise** |
-| Surface | 58 operations across 9 controllers · 43 models · 0 unions · 33 enums · 52 per-operation error unions |
+| Surface | 45 operations across 9 controllers · 38 models · 0 unions · 12 enums · 44 per-operation error unions |
 
 ## Install — from source
 
@@ -47,7 +47,7 @@ Install it as a package, into site-packages. Do not vendor its source into your 
 
 Python does not re-export child modules transitively, so `from compabase import models` alone does **not** make enums, error unions, or runtime types reachable. Import each kind of type from the module that owns it.
 
-`compabase/__init__.py` exports exactly 5 names beside the `compabase.models` subpackage it re-exports:
+`compabase/__init__.py` exports exactly 7 names beside the `compabase.models` and `compabase.webhooks` subpackages it re-exports:
 
 ```python
 from compabase import (
@@ -56,6 +56,8 @@ from compabase import (
     Client,
     CompabaseClient,
     ServerConfig,
+    Unknown,
+    WebhookRequest,
 )
 ```
 
@@ -186,7 +188,7 @@ Beyond the usual signatures and model members, a Python sheet is incomplete with
 2. **The keyword-only boundary** for each operation: what is positional (each required parameter without a fixed value, path → query → header → body) and what sits after `*`. Every keyword-only parameter has a real default, so write no defensive `None`s.
 3. **Every operation returns a payload** — no operation in this SDK returns `None`, so the `with_raw_response` peer is needed only where the status code itself matters.
 4. **Required vs `UNSET`** for every model member the task sets.
-5. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **1 typed error body** across 58 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
+5. **The `ApiError.error` union** for each operation in scope, copied from the **Error arms** bullet of its block in `map/operations/` — this SDK has **1 typed error body** across 45 operations, so never assume an arm is shared. Every union ends in `RawError`; an operation with no typed arm is `RawError` alone.
 6. **That a decode failure raises `ResponseDecodeError`, not `ApiError`, in both response modes. And that the 2xx path declares at least one required member on 8 return types, so a truncated body fails to decode there and passes silently everywhere else.** Any sheet row for a call whose result is used must name the members the implementer has to assert on.
 7. **Retries are on by default** — the sheet says whether this integration keeps, tunes (`retry_options`) or disables them (`max_retries` set to `0`), and for which methods; a write is retried only when the policy names its method.
 8. **Whether logging is on, and how loud** — the sheet says whether this integration raises the `compabase` logger, which `logging_options` dumps it turns on — a JSON body is logged as sent — and any per-call `log_level`.

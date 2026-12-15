@@ -1,0 +1,10 @@
+{
+  "name": "twilio",
+  "version": "0.4.2",
+  "description": "Integrate and consume the APIMatic-generated Twilio SDK SDK — bundled skills for Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Twilio",
+    "developerName": "APIMatic"
+  }
+}

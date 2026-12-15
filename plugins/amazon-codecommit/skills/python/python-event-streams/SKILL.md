@@ -18,9 +18,14 @@ EventStream[T]        # sync client   -- `for x in stream`,       `with`,       
 AsyncEventStream[T]   # async client  -- `async for x in stream`, `async with`, `await aclose()`
 ```
 
-Iterating yields `T`, each event's decoded `data`. The `event`, `id` and `retry` fields are parsed and
-dropped — there is no frame object. Where the operation declares a terminating sentinel (such as
-`[DONE]`), the SDK consumes it, closes the stream and never yields it.
+Iterating yields `T`, one value per event. For most operations that is the event's decoded `data`,
+and the name on its `event:` line is not surfaced. Where an API names its events on the `event:`
+line and sends only the payload as `data`, `T` is the **whole event**: each value holds `event`, the
+name it arrived under, and `data`, its typed payload. The operation's source says which: its
+`decoder=` is `item_event_decoder[...]` for a whole event, and `json_event_decoder[...]` or
+`text_event_decoder[...]` for the `data` alone. The `id` and `retry` fields are parsed and dropped —
+there is no frame object. Where the operation declares a terminating sentinel (such as `[DONE]`),
+the SDK consumes it, closes the stream and never yields it.
 
 ## Start here
 
@@ -61,10 +66,17 @@ iterating it again raises `ValueError` at the `iter()` call, not at the first `n
 | a string or another scalar | `EventStream[str]`, `EventStream[int]`, … | nothing — it is the value |
 | an object schema | `EventStream[{Model}]` | nothing — it is the model |
 | a `oneOf` with a discriminator | `EventStream[{Union}]` | `match` on the arm's class, or `isinstance` |
+| a `oneOf` keyed on `event`, on an operation that reads the whole event | `EventStream[{Union}]` | the same; each arm holds `event` and its typed `data` |
 
 A union arrives **already routed** by its wire discriminator, so narrowing is a check on the Python
 type, never on a `type` string. An event whose tag the union does not list arrives as `Unknown`, its JSON in
 `.root`, and the stream goes on — so give the `match` a `case Unknown():` arm.
+
+**Where the tag travelled does not change your code.** When the SDK reads the whole event, the name
+on the `event:` line picks the arm and the loop is the same `match`. Keep the `case Unknown():` arm:
+a name the SDK was not generated with arrives as `Unknown`, its `.root` holding
+`{"event": ..., "data": ...}`, and the stream goes on. An event with no `event:` line is named
+`message`.
 
 ⚠️ An `OptionalNullable[T]` member is a **tri-state** (`T | None | UnsetType`), and both `None` and
 `UNSET` are falsy. `x or <default>` narrows to `T`, and so does `isinstance(x, T)`; `if x is not None`
@@ -76,6 +88,7 @@ does **not** — it leaves `T | UnsetType`.
 |---|---|---|
 | a non-2xx status (the head) | raises `ApiError` at the call | returns `Failure` — no raise |
 | a frame the event type rejects | raises `ResponseDecodeError` from the loop, **after** the stream closed; pydantic's `ValidationError` on `__cause__` | same |
+| a whole-event stream whose `data` is not JSON | raises `ResponseDecodeError` from the loop, whatever the event is named | same |
 | an event over 1 MiB, or bad UTF-8 | raises `ResponseDecodeError` from the loop; the `ValueError` / `UnicodeDecodeError` on `__cause__` | same |
 | the wire stalls | raises `SdkTimeoutError` from the loop; `httpx2.ReadTimeout` on `__cause__` | same |
 | the connection drops mid-stream | raises `SdkConnectionError` from the loop; an `httpx2` error such as `RemoteProtocolError` or `ReadError` on `__cause__` | same |
@@ -122,4 +135,6 @@ finalized by reference counting, so its `ResourceWarning` arrives later and furt
 Stub the transport (`python-testing`) and hand the SDK a response whose `iter_bytes(None)` yields
 event frames — `b"data: {...}\n\n"`, one blank line ending each event. The SDK reads the body in the
 transport's own chunks, so split a frame across two chunks to prove the loop does not depend on
-where the network cuts.
+where the network cuts. For an operation that reads the whole event, put the name on its own line
+before the data — `b"event: {name}\ndata: {...}\n\n"`; a frame without an `event:` line arrives under
+the name `message`.

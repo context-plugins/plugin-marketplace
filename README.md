@@ -140,7 +140,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-data-lifecycle-manager`](plugins/amazon-data-lifecycle-manager/) | Amazon Data Lifecycle Manager | .NET, TS, Python |
 | [`amazon-data-pipeline`](plugins/amazon-data-pipeline/) | Amazon Data Pipeline | .NET, TS, Python |
 | [`amazon-datasync`](plugins/amazon-datasync/) | Amazon Datasync | .NET, TS, Python |
-| [`amazon-datazone`](plugins/amazon-datazone/) | Amazon Datazone | .NET, TS, Python |
+| [`amazon-datazone`](plugins/amazon-datazone/) | Amazon Datazone | TS, Python |
 | [`amazon-deadline-cloud`](plugins/amazon-deadline-cloud/) | Amazon Deadline Cloud | .NET, TS, Python |
 | [`amazon-detective`](plugins/amazon-detective/) | Amazon Detective | .NET, TS, Python |
 | [`amazon-device-farm`](plugins/amazon-device-farm/) | Amazon Device Farm | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->376<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,129<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->375<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,119<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

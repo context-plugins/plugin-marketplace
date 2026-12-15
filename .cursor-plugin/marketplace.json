@@ -29,7 +29,7 @@
     {
       "name": "slack",
       "source": "./plugins/slack",
-      "description": "Send messages, manage channels, and automate workflows in Slack workspaces."
+      "description": "Integrate and consume the APIMatic-generated Slack Web API SDK — bundled skills for Python, TypeScript."
     },
     {
       "name": "sportsdata",
@@ -39,7 +39,7 @@
     {
       "name": "square",
       "source": "./plugins/square",
-      "description": "Process payments, manage inventory, and track sales with Square."
+      "description": "Integrate and consume the APIMatic-generated Square SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "finnhub",
@@ -250,7 +250,7 @@
     {
       "name": "amazon-cloudformation",
       "source": "./plugins/amazon-cloudformation",
-      "description": "Integrate and consume the APIMatic-generated Amazon Cloudformation SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Cloudformation SDK — bundled skills for C#/.NET, TypeScript."
     },
     {
       "name": "amazon-cloudhsm",
@@ -420,12 +420,12 @@
     {
       "name": "amazon-elastic-load-balancing",
       "source": "./plugins/amazon-elastic-load-balancing",
-      "description": "Integrate and consume the APIMatic-generated Amazon Elastic Load Balancing SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Elastic Load Balancing SDK — bundled skills for C#/.NET, TypeScript."
     },
     {
       "name": "amazon-elasticache",
       "source": "./plugins/amazon-elasticache",
-      "description": "Integrate and consume the APIMatic-generated Amazon Elasticache SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Elasticache SDK — bundled skills for C#/.NET, TypeScript."
     },
     {
       "name": "amazon-emr",
@@ -590,7 +590,7 @@
     {
       "name": "amazon-ec2",
       "source": "./plugins/amazon-ec2",
-      "description": "Integrate and consume the APIMatic-generated Amazon Ec2 SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Ec2 SDK — bundled skills for C#/.NET."
     },
     {
       "name": "amazon-healthimaging",
@@ -605,7 +605,7 @@
     {
       "name": "amazon-iam",
       "source": "./plugins/amazon-iam",
-      "description": "Integrate and consume the APIMatic-generated Amazon Iam SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Iam SDK — bundled skills for C#/.NET, TypeScript."
     },
     {
       "name": "amazon-iam-access-analyzer",

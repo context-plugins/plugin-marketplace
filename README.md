@@ -119,7 +119,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-cloud-map`](plugins/amazon-cloud-map/) | Amazon Cloud Map | .NET, TS, Python |
 | [`amazon-cloud-wan`](plugins/amazon-cloud-wan/) | Amazon Cloud Wan | .NET, TS, Python |
 | [`amazon-cloud9`](plugins/amazon-cloud9/) | Amazon Cloud9 | .NET, TS, Python |
-| [`amazon-cloudformation`](plugins/amazon-cloudformation/) | Amazon Cloudformation | .NET, TS, Python |
+| [`amazon-cloudformation`](plugins/amazon-cloudformation/) | Amazon Cloudformation | .NET, TS |
 | [`amazon-cloudhsm`](plugins/amazon-cloudhsm/) | Amazon Cloudhsm | .NET, TS, Python |
 | [`amazon-cloudsearch`](plugins/amazon-cloudsearch/) | Amazon Cloudsearch | .NET, TS, Python |
 | [`amazon-cloudtrail`](plugins/amazon-cloudtrail/) | Amazon Cloudtrail | .NET, TS, Python |
@@ -151,15 +151,15 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-documentdb`](plugins/amazon-documentdb/) | Amazon Documentdb | .NET, TS, Python |
 | [`amazon-dynamodb`](plugins/amazon-dynamodb/) | Amazon Dynamodb | .NET, TS, Python |
 | [`amazon-ebs`](plugins/amazon-ebs/) | Amazon Ebs | .NET, TS, Python |
-| [`amazon-ec2`](plugins/amazon-ec2/) | Amazon Ec2 | .NET, TS, Python |
+| [`amazon-ec2`](plugins/amazon-ec2/) | Amazon Ec2 | .NET |
 | [`amazon-ec2-auto-scaling`](plugins/amazon-ec2-auto-scaling/) | Amazon Ec2 Auto Scaling | .NET, TS, Python |
 | [`amazon-ec2-image-builder`](plugins/amazon-ec2-image-builder/) | Amazon Ec2 Image Builder | .NET, TS, Python |
 | [`amazon-ecr`](plugins/amazon-ecr/) | Amazon Ecr | .NET, TS, Python |
 | [`amazon-ecs`](plugins/amazon-ecs/) | Amazon Ecs | .NET, TS, Python |
 | [`amazon-efs`](plugins/amazon-efs/) | Amazon Efs | .NET, TS, Python |
 | [`amazon-eks`](plugins/amazon-eks/) | Amazon Eks | .NET, TS, Python |
-| [`amazon-elastic-load-balancing`](plugins/amazon-elastic-load-balancing/) | Amazon Elastic Load Balancing | .NET, TS, Python |
-| [`amazon-elasticache`](plugins/amazon-elasticache/) | Amazon Elasticache | .NET, TS, Python |
+| [`amazon-elastic-load-balancing`](plugins/amazon-elastic-load-balancing/) | Amazon Elastic Load Balancing | .NET, TS |
+| [`amazon-elasticache`](plugins/amazon-elasticache/) | Amazon Elasticache | .NET, TS |
 | [`amazon-emr`](plugins/amazon-emr/) | Amazon Emr | .NET, TS, Python |
 | [`amazon-entity-resolution`](plugins/amazon-entity-resolution/) | Amazon Entity Resolution | .NET, TS, Python |
 | [`amazon-eventbridge`](plugins/amazon-eventbridge/) | Amazon Eventbridge | .NET, TS, Python |
@@ -178,7 +178,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-health-dashboard`](plugins/amazon-health-dashboard/) | Amazon Health Dashboard | .NET, TS, Python |
 | [`amazon-healthimaging`](plugins/amazon-healthimaging/) | Amazon Healthimaging | .NET, TS, Python |
 | [`amazon-healthomics`](plugins/amazon-healthomics/) | Amazon Healthomics | .NET, TS, Python |
-| [`amazon-iam`](plugins/amazon-iam/) | Amazon Iam | .NET, TS, Python |
+| [`amazon-iam`](plugins/amazon-iam/) | Amazon Iam | .NET, TS |
 | [`amazon-iam-access-analyzer`](plugins/amazon-iam-access-analyzer/) | Amazon Iam Access Analyzer | .NET, TS, Python |
 | [`amazon-iam-identity-center`](plugins/amazon-iam-identity-center/) | Amazon Iam Identity Center | .NET, TS, Python |
 | [`amazon-incident-manager`](plugins/amazon-incident-manager/) | Amazon Incident Manager | .NET, TS, Python |
@@ -212,7 +212,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`sapling`](plugins/sapling/) | Sapling | .NET, TS, Python |
 | [`serpapi`](plugins/serpapi/) | Serpapi | .NET, TS, Python |
 | [`shortcut`](plugins/shortcut/) | Shortcut | .NET, TS, Python |
-| [`slack`](plugins/slack/) | Slack Web API | .NET, TS, Python |
+| [`slack`](plugins/slack/) | Slack | TS, Python |
 | [`sportsdata`](plugins/sportsdata/) | SportsDataIO | .NET, TS, Python |
 | [`square`](plugins/square/) | Square | .NET, TS, Python |
 | [`twilio`](plugins/twilio/) | Twilio | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->405<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,408<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->398<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,334<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

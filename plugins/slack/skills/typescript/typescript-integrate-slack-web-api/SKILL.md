@@ -1,6 +1,6 @@
 ---
 name: "typescript-integrate-slack-web-api"
-description: "MANDATORY FIRST STEP for Slack Web API TypeScript SDK (`slack-web-api`) work in a TypeScript or JavaScript project: load before writing any code — integrating Slack Web API (admin apps approve, admin apps restrict, admin apps approved list), or when the SDK errors, fails to compile or behaves unexpectedly. Sets the plan-first workflow, the contract sheet and which companion skills to load. TypeScript/JavaScript only; never load it for another language."
+description: "MANDATORY FIRST STEP for Slack Web API TypeScript SDK (`slack-web-api`) work in a TypeScript or JavaScript project: load before writing any code — integrating Slack Web API (admin apps approve, admin apps restrict, admin apps approved list), upgrading existing code to a new version of the SDK, or when the SDK errors, fails to compile or behaves unexpectedly. Sets the plan-first workflow, the contract sheet and which companion skills to load. TypeScript/JavaScript only; never load it for another language."
 ---
 
 # Slack Web API TypeScript SDK — Integration workflow (lookup layer + contract sheet)
@@ -25,6 +25,9 @@ However you start it:
 - **Start it once per integration.** A plan revision is a follow-up message to that same agent; re-start it, carrying the clarification and the plan path, only where your host cannot message it. Never start a second one for the same integration.
 
 ## Workflow
+
+**If the task upgrades existing code to a new SDK version**, load `typescript-upgrade-slack-web-api` before you edit anything and follow it.
+It sets the upgrade workflow; the plan-first flow below is for new implementation work.
 
 **If the user opens with a reported SDK error, a compile failure, or unexpected Slack Web API behaviour** (not new feature work), skip the plan-first flow: load `typescript-getting-started` and `typescript-error-handling`, look the failing symbol up on the map page or in the file the table names, and fix from what you find. Otherwise, for implementation work:
 
@@ -151,7 +154,7 @@ Full re-planning only on genuine scope change; for a single missing fact mid-imp
 7. **Any error involving an SDK type or member** — `TS2339` (property does not exist), `TS2345`/`TS2322` (argument or assignment mismatch), `TS2551` (did you mean), `TS2307` (cannot find module — usually a deep import), `TS2739`/`TS2741` (missing required members), or an unexpected rejection at runtime — → go back to `typescript-getting-started`'s map section and file table, and read the one page or file that owns the fact. Do not attempt more than one self-fix of an SDK-name error before doing that lookup: rewriting from the same knowledge that produced the error is guessing. A failure that is not an `ApiError` — `DecodeError`, `EncodeError`, `ConnectionError`, `TimeoutError`, `AuthError` — is still in the `SlackWebApiError` family, told apart by `err.kind` (`typescript-error-handling`).
 8. Once the code is complete, open each member the **DUPLICATE CLAIMS** and **UNKNOWN OUTCOMES** rows name and confirm it runs when that write runs. Where the code falls short of a row, fix the code, not the row.
 9. **Observability and sensitive data.** Logging is **off by default** and is configured through `ClientOptions.logging`: say whether the integration turns it on, at what level, and which correlation id from the provider's error bodies reaches your own logs. If the scope carries data you would not want in a log, follow the **Sensitive data** rules in `typescript-getting-started`.
-10. Run the project's tests; verify the integration end to end the way the task demands. Retrying is **on by default**, so if the task needs a different policy, tune it through `ClientOptions.retry` rather than wrapping the call. The SDK has no hooks or middleware, so anything the task needs there is yours to build on the `ClientOptions.fetch` seam or to deliberately omit — say which you did for both.
+10. Run the project's tests; verify the integration end to end the way the task demands. Retrying is **on by default**, so if the task needs a different policy, tune it through `ClientOptions.retry` rather than wrapping the call. Code that must run on every request — a trace or tenant header, a metric, a rate-limit read — goes in a hook, through `ClientOptions.hooks` or one call's `RequestOptions.hooks`. The SDK has no middleware, so anything that must wrap the whole call is yours to build on the `ClientOptions.fetch` seam or to deliberately omit — say which you did for both.
 
 ### Step 3 — Answering pure questions
 

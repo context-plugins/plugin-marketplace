@@ -21,11 +21,11 @@ Verified against `package.json` and `sdk-map.md` of the package at version `1.7.
 | Version | `1.7.0` (API spec version `1.7.0`) |
 | Client class | `SlackWebApiClient` (`src/client.ts`) |
 | Options type | `ClientOptions` (`src/client-options.ts`) |
-| Client construction | `new SlackWebApiClient(options: ClientOptions = {})` — the argument is optional, as is **every** field on it, so `new SlackWebApiClient()` compiles. Fields: `serverOptions` · `retry` · `logging` · `fetch` · `slackAuth` · `slackAuthStrategy`. `retry` is the `RetryOptions` policy |
+| Client construction | `new SlackWebApiClient(options: ClientOptions = {})` — the argument is optional, as is **every** field on it, so `new SlackWebApiClient()` compiles. Fields: `serverOptions` · `retry` · `logging` · `hooks` · `fetch` · `slackAuth` · `slackAuthStrategy`. `retry` is the `RetryOptions` policy |
 | Auth | **OAuth 2 authorization code** — set `ClientOptions.slackAuth` |
 | Environments | no selector — one environment; 2 server groups |
 | Base-URL config | `serverOptions.<group>.baseUrl` (`src/servers.ts`) |
-| Log environment variable | `SLACK_WEB_API_CLIENT_LOG` |
+| Log environment variable | `SLACK_WEB_API_LOG` |
 | Node floor | `>=20.3` (`engines.node`) |
 | Runtime dependency | `zod` (`^4.1.0`) — the only one |
 | Module format | dual ESM + CommonJS folder dialects (`dist/esm`, `dist/commonjs`) behind one export |
@@ -46,7 +46,7 @@ Do not vendor its `src/` into your project, point `tsconfig` `paths` at a throwa
 
 ## Imports — one entry, and only one
 
-**Every** public name is re-exported from the package root — the client, `ClientOptions`, 446 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
+**Every** public name is re-exported from the package root — the client, `ClientOptions`, 446 model types with the schema value beside each, the error classes, and the runtime types (`ApiPromise`, `Pageable`, `PageableApiResult`, `ApiResult`, `RequestOptions`, `RetryOptions`, `RequestRetryOptions`, `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext`, `Declared`, `Undeclared`, `Schema`, `EnumSchema`, `Encoded`, `JsonValue`).
 
 ```ts
 import { SlackWebApiClient, ApiError, SlackWebApiError } from "slack-web-api";
@@ -71,29 +71,29 @@ Consequences to state on every contract sheet that touches configuration:
 
 ## Auth pattern (1 scheme)
 
-Authentication is **per operation**: every operation declares the requirement it enforces and the SDK sends exactly that. Each block on a map page carries an **Auth** bullet, `none` included. There is no client-global switch and no per-call override. 253 of the 253 operations require a credential and 0 are public.
+Authentication is **per operation**: every operation declares the requirement it enforces and the SDK sends exactly that. Each block on a map page carries an **Auth** bullet, `none` included. There is no client-global switch and no per-call override. 253 of the 253 operations declare a requirement and 0 are public.
 
-| `ClientOptions` field | Scheme kind | What the SDK sends |
-| --- | --- | --- |
-| `slackAuth` | OAuth 2 authorization code | `Authorization: Bearer <access token>` |
+| `ClientOptions` field | Scheme kind | What the SDK sends | Read from when unset |
+| --- | --- | --- | --- |
+| `slackAuth` | OAuth 2 authorization code | `Authorization: Bearer <access token>` | — (pass it in code) |
 
 ```ts
 const client = new SlackWebApiClient({
-  slackAuth: { clientId: process.env.CLIENT_ID!, redirectUri: process.env.REDIRECT_URI!, promptForAuthorizationCode: async (url) => { /* send the user to url */ return "YOUR_AUTHORIZATION_CODE"; } },
+  slackAuth: { clientId: "YOUR_CLIENT_ID", redirectUri: "https://app.example.com/callback", promptForAuthorizationCode: async (url) => { /* send the user to url */ return "YOUR_AUTHORIZATION_CODE"; } },
 });
 ```
 
-**Every credential field is optional.** Omit one and the request goes out without it, with no error at construction; the server answers `401`, or `200` if it serves anonymous traffic. On an unexpected `401`, check the operation's **Auth** bullet against the fields you set.
+**A field left unset is read from the environment**, from the variables the table names, once, when the client is built; a value passed to the constructor always wins. The authorization-code grant has no variable, so it is passed in code. **Every credential field is optional at construction, and required at the call.** Leave one unset and the client still builds; a call whose operation requires it rejects with `AuthError` naming the field, before anything is sent. So a `401` means the API rejected the credential that went out — check the operation's **Auth** bullet against the fields you set.
 
-**OAuth 2 fetches and caches its own token.** The token request goes through **the same client** — same `fetch`, same `retry` policy — as a `POST`, retried only when `httpMethodsToRetry` names `POST`. **A refused token endpoint rejects with `AuthError`**, which is *not* an `ApiError`; the endpoint's `ApiError` is its `cause`.
+**OAuth 2 fetches and caches its own token.** The token request goes through **the same client** — same `fetch`, same `retry` policy — as a `POST`, retried only when `httpMethodsToRetry` names `POST`. **A refused token endpoint rejects with `AuthError`**, which is *not* an `ApiError`; the endpoint's `ApiError` is its `cause`. A `401` on an OAuth 2 call drops the token it carried and sends the call once more with a fresh one; the second `401` is the answer.
 
 | Flow | Token endpoint | Client credentials travel |
 | --- | --- | --- |
-| `slackAuth` | `default` + `/oauth.v2.access` | as `Authorization: Basic` |
+| `slackAuth` | `default` + `/oauth.access` | as `Authorization: Basic` |
 
-`slackAuthStrategy` on `ClientOptions` substitutes the whole token request. The **token endpoint follows the base URL of its group** (named in the table), so it tracks the environment and any override.
+`slackAuthStrategy` on `ClientOptions` substitutes the whole token request, not the credentials: a call is refused unless the grant's credentials field is set too. The **token endpoint follows the base URL of its group** (named in the table), so it tracks the environment and any override.
 
-Credential functions, scheme composition, 401 invalidation, token caching and the token-request strategy's shape: `sdk-map.md` § *Servers & auth* and `typescript-authentication`.
+Credential functions, scheme composition, 401 re-authentication, token caching and the token-request strategy's shape: `sdk-map.md` § *Servers & auth* and `typescript-authentication`.
 
 ## Resources
 
@@ -101,7 +101,7 @@ Resources are **memoized lazy getters** on the client (`client.<attr>`); reach o
 
 56 resources: `sdk-map.md` § *Operations — by resource* names every operation, with the page that documents it.
 
-Every operation has the same call shape — `op(request, options?)`, one **flat, channel-blind** request object first and `RequestOptions` (`{ signal, retry, logging }`) second — and returns `ApiPromise<T, E>`, or `Pageable<TPage, TItem, E>` for a paged operation. No operation is paged — every one of them is a single request.
+Every operation has the same call shape — `op(request, options?)`, one **flat, channel-blind** request object first and `RequestOptions` (`{ signal, retry, logging, hooks }`) second — and returns `ApiPromise<T, E>`, or `Pageable<TPage, TItem, E>` for a paged operation. No operation is paged — every one of them is a single request.
 
 ## SDK map — look up first, open the file second
 
@@ -139,12 +139,13 @@ Open the one file the map's **Type sources** table names — never derive the pa
 | `ClientOptions` fields | `src/client-options.ts` |
 | Environments, base URLs, override merging | `src/servers.ts` |
 | Auth scheme wiring, token endpoint, credential placement | `src/auth-schemes.ts`, `src/core/auth/credentials.ts`, `src/core/auth/oauth2-strategies.ts` |
-| The transport: the attempt loop, `fetch` resolution, 401 invalidation, 2xx-vs-error split | `src/core/raw-client.ts` |
+| The transport: the attempt loop, `fetch` resolution, 401 re-authentication, 2xx-vs-error split | `src/core/raw-client.ts` |
 | Error classes and `ErrorKind` | `src/core/errors.ts`, `src/core/api-error.ts` |
 | `ApiPromise`, `ApiResult`, `.asApiResult()`, the `Symbol.species` behaviour | `src/core/api-promise.ts` |
 | `Pageable` and `PageableApiResult` — the lazy walk a paged operation returns, `.pages()`, and `.asApiResult()` on a walk | `src/core/pagination/pageable.ts` |
 | The four paging states — offset, page, cursor and link — and the stop rule each applies | `src/core/pagination/states/offset-state.ts`, `src/core/pagination/states/page-state.ts`, `src/core/pagination/states/cursor-state.ts`, `src/core/pagination/states/link-state.ts` |
-| `RequestOptions` (it is `{ signal, retry, logging }` and nothing else) | `src/core/api-request.ts` |
+| `RequestOptions` (it is `{ signal, retry, logging, hooks }` and nothing else) | `src/core/api-request.ts` |
+| `HookOptions`, `BeforeRequestHook`, `AfterResponseHook`, `HookContext` | `src/core/hooks.ts` |
 | `RetryOptions` and its defaults, `RequestRetryOptions`, backoff, `Retry-After`, `RetryAttempt` | `src/core/retry.ts` |
 | `LoggingOptions` and its defaults (`defaultLoggingOptions`), `RequestLoggingOptions`, `Logger`, `LogDetails` | `src/core/logging.ts` |
 | Schema decode/encode, `SchemaError`, `Encoded<T>` | `src/core/validation/schema-error.ts` and its directory |
@@ -168,7 +169,7 @@ Every model's schema const — the value export beside its type — carries `enc
 
 ## Sensitive data — check the request models before you log anything
 
-Whether this API's **request** models carry fields you must never log — card or bank numbers, personal data, message content — is a shape question: each request model's declaring file (the map's **Type sources** table names it) lists every field. If the scope touches such a field: `logRequestBody` stays off, because it logs a JSON request body **verbatim** and masks a form body only by deny-list; no call on those paths passes a per-call `RequestOptions.logging` level, which turns the request body on for that call whatever the client set; `ClientOptions.logging.level` is set explicitly in production, because without a `logger` or a `level` the `SLACK_WEB_API_CLIENT_LOG` environment variable turns logging and both header switches on with no code change; and your own diagnostics never echo a request body on those paths (`typescript-configuration-resilience` has the details).
+Whether this API's **request** models carry fields you must never log — card or bank numbers, personal data, message content — is a shape question: each request model's declaring file (the map's **Type sources** table names it) lists every field. If the scope touches such a field: `logRequestBody` stays off, because it logs a JSON request body **verbatim** and masks a form body only by deny-list; no call on those paths passes a per-call `RequestOptions.logging` level, which turns the request body on for that call whatever the client set; `ClientOptions.logging.level` is set explicitly in production, because without a `logger` or a `level` the `SLACK_WEB_API_LOG` environment variable turns logging and both header switches on with no code change; and your own diagnostics never echo a request body on those paths (`typescript-configuration-resilience` has the details).
 
 The SDK never logs a response body, but your own code may. Responses are often safer — many APIs return masked variants of what requests carry raw — but that too is a model-shape fact: check the response model's file before assuming.
 
@@ -191,13 +192,14 @@ Beyond the usual signatures and model members, a contract sheet for the Slack We
 1. **Which host each deployment talks to**, and where that is set. Any host but the one this SDK knows is a `serverOptions` base-URL override (see *Hosts*) — give the override path on the sheet.
 2. **no operation resolves to `undefined` — every one of them carries a body** — `await` gives you nothing to inspect, so **`.asApiResult()` is the only way to observe their status and headers** — decide the mode at write time, not by retrofit.
 3. **The exact request type name per operation**, taken from the **Signature** bullet.
-4. **Every request field with its channel, wire name and default**, because the request object is flat and channel-blind and the SDK fans fields out. An omitted field that has a default is still sent with that default, so a defaulted header shapes the response whether or not the sheet mentions it. Every non-GET operation sends an `Idempotency-Key` header, minted once per call and invisible to you, unless it takes that header as a request field — `typescript-configuration-resilience` has what that key does and does not deduplicate. Any caller-supplied idempotency or request-id field is the only idempotency that spans calls, and `RequestOptions` is `{ signal, retry, logging }` only.
+4. **Every request field with its channel, wire name and default**, because the request object is flat and channel-blind and the SDK fans fields out. An omitted field that has a default is still sent with that default, so a defaulted header shapes the response whether or not the sheet mentions it. Every non-GET operation sends an `Idempotency-Key` header, minted once per call and not on the request object, unless it takes that header as a request field — `typescript-configuration-resilience` has what that key does and does not deduplicate. Any caller-supplied idempotency or request-id field is the only idempotency that spans calls, and `RequestOptions` is `{ signal, retry, logging, hooks }` only; a call's `beforeRequest` hook sees the minted key and can replace it.
 5. **Required vs optional vs required-nullable** for every model member the task sets — `f: T` required, `f?: T` omit the key, `f: T | null` required and nullable.
 6. **The error arms for each operation in scope, with the status each covers — and the warning that arm tags are schema-derived, not status codes.** Every operation rejects with its own `ApiError` subclass narrowed on `err.payload.kind`. A tag comes from the arm's body schema and is resolved per operation, so the same tag means different statuses on different operations, and a shared helper that switches on `kind` across operations is a bug — `typescript-error-handling` has the naming rule, the always-present `"undeclared"` arm and the matcher precedence. No operation declares a typed error body, so all 253 reject with the base `ApiError`.
 7. **That a malformed or drifted 2xx body rejects with `DecodeError`, not `ApiError`, in both response modes** — and the members the implementer has to assert on, because a thin or truncated body decodes without complaint.
 8. **The retry policy this integration needs.** Retrying is on by default — `ClientOptions.retry` sets it for the client and `RequestOptions.retry` overrides it per call — so the sheet says whether the defaults fit, which writes (if any) join `httpMethodsToRetry`, since a write is repeated only when the policy names its method, and the per-attempt timeout.
 9. **The logging this integration needs.** Logging is off by default — `ClientOptions.logging` sets it for the client and `RequestOptions.logging` sets one call's level — so the sheet says whether it stays off and, where it is on, the level, the logger, and whether headers and the request body are logged (**Sensitive data**, above).
-10. **That the SDK performs no streaming at all**, and that `ClientOptions.fetch` is the one seam where it can be added — so whatever the task needs there is yours to build or deliberately omit. Say which.
-11. **That no operation is paged** — every call is one request, so any list the task pages is driven by hand, with a bound of its own.
-12. A **REQUIRED READING** block naming the `typescript-*` companions that govern the steps, with inline `MUST load` pointers.
+10. **The hooks this integration needs, if any.** There are none by default — `ClientOptions.hooks` runs on every call and `RequestOptions.hooks` adds to them for one call — so the sheet names each header, trace or metric the task puts on the wire or reads off it, which list it goes in (`beforeRequest` or `afterResponse`), and whether it is client-wide or per call.
+11. **That the SDK performs no streaming at all**, and that `ClientOptions.fetch` is the one seam where it can be added — so whatever the task needs there is yours to build or deliberately omit. Say which.
+12. **That no operation is paged** — every call is one request, so any list the task pages is driven by hand, with a bound of its own.
+13. A **REQUIRED READING** block naming the `typescript-*` companions that govern the steps, with inline `MUST load` pointers.
 

@@ -236,13 +236,13 @@ The operation's own **Returns** bullet names `T`, which can differ between sibli
 - **A model type** — a JSON body decoded through its schema. The **Type sources** table names the file
   under `src/models/` where you read its shape.
 - **A primitive** — a `text/plain` body.
-- **`undefined`** — no body; a non-empty one rejects with `DecodeError`. Resolving *is* the success
+- **`undefined`** — no body; one the server sends anyway is discarded. Resolving *is* the success
   signal: do not test the value, re-read the resulting state with a separate call if you need it, and
   use `.asApiResult()` to tell a `200` from a `204`.
 - **`EventStream<T>`** — a `text/event-stream` body. The call resolves at the response headers with
-  nothing read, and `for await` over the stream yields each event's decoded `data` as a `T`; the
-  stream holds its connection until the loop ends or you `close()` it. Load
-  **typescript-event-streams** before you write the loop.
+  nothing read, and `for await` over the stream yields each event's decoded `data` as a `T`, or the
+  whole event as `{ event, data }` where the spec types it; the stream holds its connection until the
+  loop ends or you `close()` it. Load **typescript-event-streams** before you write the loop.
 
 ### A paged operation
 
@@ -279,11 +279,13 @@ strategies, their stop rules and the bounded shape.
 
 ## Cancellation and per-call retry
 
-`RequestOptions` = `{ signal?: AbortSignal; retry?: RequestRetryOptions; logging?: RequestLoggingOptions }`
+`RequestOptions` = `{ signal?: AbortSignal; retry?: RequestRetryOptions; logging?: RequestLoggingOptions; hooks?: HookOptions }`
 is the entire per-call surface. `retry` overrides `maxRetries`, `timeout` and `statusCodesToRetry` for
-this call, field by field — a field you leave out keeps the client's value — and `logging` takes only a
-`level`. Headers, base URL, auth and the other retry and logging fields are client-level only
-(**typescript-client-initialization**, **typescript-configuration-resilience**).
+this call, field by field — a field you leave out keeps the client's value — `logging` takes only a
+`level`, and `hooks` adds this call's `beforeRequest` and `afterResponse` functions after the client's.
+A header for one call goes in its `beforeRequest` hook; base URL, auth and the other retry and logging
+fields are client-level only (**typescript-client-initialization**,
+**typescript-configuration-resilience**).
 
 ```ts
 await client.{resource}.{operation}({ /* ... */ }, { retry: { maxRetries: 0 } });    // one attempt

@@ -200,7 +200,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`browserstack`](plugins/browserstack/) | Browserstack | .NET, TS, Python |
 | [`carsxe`](plugins/carsxe/) | Carsxe | .NET, TS, Python |
 | [`cloro`](plugins/cloro/) | Cloro | .NET, TS, Python |
-| [`coingecko`](plugins/coingecko/) | Coin Gecko | .NET, TS, Python |
+| [`coingecko`](plugins/coingecko/) | Coingecko | .NET, TS, Python |
 | [`compabase`](plugins/compabase/) | Compabase | .NET, TS, Python |
 | [`cosmic`](plugins/cosmic/) | Cosmic | .NET, TS, Python |
 | [`finnhub`](plugins/finnhub/) | Finnhub API | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->405<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,424<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->405<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,428<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

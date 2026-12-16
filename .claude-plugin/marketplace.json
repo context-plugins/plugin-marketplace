@@ -545,7 +545,7 @@
     {
       "name": "shortcut",
       "source": "./plugins/shortcut",
-      "description": "Integrate and consume the APIMatic-generated Shortcut Software SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Shortcut SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "cloro",

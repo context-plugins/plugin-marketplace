@@ -149,7 +149,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-directory-service`](plugins/amazon-directory-service/) | Amazon Directory Service | .NET, TS, Python |
 | [`amazon-dms`](plugins/amazon-dms/) | Amazon Dms | .NET, TS, Python |
 | [`amazon-documentdb`](plugins/amazon-documentdb/) | Amazon Documentdb | .NET, TS, Python |
-| [`amazon-dynamodb`](plugins/amazon-dynamodb/) | Amazon Dynamodb | .NET, TS, Python |
+| [`amazon-dynamodb`](plugins/amazon-dynamodb/) | Amazon Dynamodb | TS |
 | [`amazon-ebs`](plugins/amazon-ebs/) | Amazon Ebs | .NET, TS, Python |
 | [`amazon-ec2`](plugins/amazon-ec2/) | Amazon Ec2 | .NET, TS, Python |
 | [`amazon-ec2-auto-scaling`](plugins/amazon-ec2-auto-scaling/) | Amazon Ec2 Auto Scaling | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->391<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,294<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->389<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,272<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

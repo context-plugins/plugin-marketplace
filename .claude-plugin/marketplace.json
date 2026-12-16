@@ -380,7 +380,7 @@
     {
       "name": "amazon-dynamodb",
       "source": "./plugins/amazon-dynamodb",
-      "description": "Integrate and consume the APIMatic-generated Amazon Dynamodb SDK — bundled skills for C#/.NET, Python, TypeScript."
+      "description": "Integrate and consume the APIMatic-generated Amazon Dynamodb SDK — bundled skills for TypeScript."
     },
     {
       "name": "amazon-ebs",

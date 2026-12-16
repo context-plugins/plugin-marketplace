@@ -1,6 +1,6 @@
 ---
 name: typescript-event-streams
-description: Consuming a server-sent-events (text/event-stream) operation on an APIMatic-generated TypeScript SDK — what EventStream<T> yields (each event's decoded data, nothing else), how the loop must end so the connection is released, narrowing a union on the yielded value, what rejects and when (the loop raises the same error family as the call, and there is no SSE error class), and bounding the wait with the client's idleTimeout. Load before writing the loop over an operation that resolves to an event stream, in addition to `typescript-calling-endpoints`.
+description: Consuming a server-sent-events (text/event-stream) operation on an APIMatic-generated TypeScript SDK — what EventStream<T> yields (each event's decoded data, or the whole event where the spec types it), how the loop must end so the connection is released, narrowing a union on the yielded value, what rejects and when (the loop raises the same error family as the call, and there is no SSE error class), and bounding the wait with the client's idleTimeout. Load before writing the loop over an operation that resolves to an event stream, in addition to `typescript-calling-endpoints`.
 ---
 
 # Event streams on an APIMatic TypeScript SDK
@@ -11,7 +11,9 @@ description: Consuming a server-sent-events (text/event-stream) operation on an 
 An operation whose success response is `text/event-stream` returns `ApiPromise<EventStream<T>, E>`
 rather than a value. The promise resolves as soon as the response **headers** arrive, before anything
 is read — what is deferred is the body, and the stream holds its connection until it is released.
-`T` is the type the spec gives every event's `data`: a string, a model, an array, or a union.
+`T` is the type the spec gives every event's `data`: a string, a model, an array, or a union. Where
+the spec types the whole event instead, `T` describes `{ event, data }`, the event's name beside its
+payload; the map's **Returns** bullet says which of the two an operation is.
 
 ```ts
 const stream = await client.{resource}.{operation}({ /* ... */ });
@@ -20,9 +22,12 @@ for await (const event of stream) {
 }
 ```
 
-Iterating yields `T` itself, each event's decoded `data` and nothing else: the `event:` name and
-`id:` lines of the wire format are not surfaced, so there is no envelope to unwrap and no `kind`
-beyond what `T` declares. Nothing is read ahead of your loop, so a slow loop body slows delivery
+Iterating yields `T` itself. Unless the **Returns** bullet says otherwise, that is each event's
+decoded `data` and nothing else: the `event:` name and `id:` lines of the wire format are not
+surfaced, so there is no envelope to unwrap and no `kind` beyond what `T` declares. Where the bullet
+says each event is read whole as `{ event, data }`, `event` is the name from the `event:` line,
+`message` when the server sent none, and `data` is that event's payload, parsed as JSON; the `id:`
+line is still not surfaced. Nothing is read ahead of your loop, so a slow loop body slows delivery
 rather than buffering events in memory. Where the operation declares a terminating event (the map's
 **Returns** bullet names it, such as a `[DONE]` data line), the SDK consumes it, closes the stream and
 never yields it; a body that closes before that line arrived is a clean end too.
@@ -73,11 +78,14 @@ web `ReadableStream<T>` and takes the stream's one iteration.
 | an object schema | `{Model}` | nothing — it is the model |
 | an array schema | `{Model}[]` — one batch per event, no wrapper model | nothing |
 | a `oneOf` with a discriminator | `{Union}` | `switch (event.kind)` |
+| a `oneOf` keyed on the event's name, read whole | `{Union}`, each arm `{ event, data }` | `switch (event.event)` |
 
 Every event decodes through the **one** schema the spec declares for the stream, whatever name the
-server gave it, so a union is narrowed on its own discriminant. An error the API reports *inside* the
-stream is an event like any other: the spec declares its shape as an arm of the union, the loop
-yields it, and the stream goes on unless you `break`.
+server gave it, so a union is narrowed on its own discriminant. A stream read whole is the one
+exception: the name is part of what decodes, so a name its union does not list is a `DecodeError`
+rather than an event. An error the API reports *inside* the stream is an event like any other: the
+spec declares its shape as an arm of the union, the loop yields it, and the stream goes on unless you
+`break`.
 
 ## What can go wrong
 
@@ -85,7 +93,7 @@ yields it, and the stream goes on unless you `break`.
 |---|---|---|
 | a non-2xx status (the headers) | rejects at the call with `ApiError` (or the operation's typed subclass) | resolves `{ ok: false }` — no rejection |
 | a 2xx that is not `text/event-stream` | nothing checks the media type: the call resolves and the body is read as event frames, so a JSON body usually ends the loop cleanly with no event | same |
-| an event whose `data` does not fit the schema | the loop rejects with `DecodeError`, stream released | same |
+| an event whose `data` does not fit the schema, or whose name does not on a stream read whole | the loop rejects with `DecodeError`, stream released | same |
 | the connection dies mid-read | the loop rejects with `ConnectionError` | same |
 | the body closes before the declared sentinel arrived | the loop ends cleanly; every event the server sent was delivered | same |
 | the server sends nothing for `idleTimeout` | the loop rejects with `TimeoutError`, `timeout` = the idle bound | same |

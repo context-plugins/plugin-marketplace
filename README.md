@@ -215,7 +215,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`slack`](plugins/slack/) | Slack | TS, Python |
 | [`sportsdata`](plugins/sportsdata/) | Sportsdata | .NET, TS, Python |
 | [`square`](plugins/square/) | Square | .NET, TS, Python |
-| [`twilio`](plugins/twilio/) | Twilio | .NET, TS, Python |
+| [`twilio`](plugins/twilio/) | Twilio | TS, Python |
 | [`workfront`](plugins/workfront/) | Workfront | .NET, TS, Python |
 <!-- END:PLUGIN_TABLE -->
 
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->404<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,429<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->403<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,423<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

@@ -55,7 +55,7 @@
     {
       "name": "twilio",
       "source": "./plugins/twilio",
-      "description": "Send and receive programmable SMS, voice calls, and multi-channel messages globally."
+      "description": "Integrate and consume the APIMatic-generated Twilio SDK SDK — bundled skills for Python, TypeScript."
     },
     {
       "name": "frankfurter",

@@ -55,7 +55,7 @@ The map sits at the SDK root **inside the SDK source repo** and always matches t
 **Never grep, glob, `find` or otherwise scan the clone to locate anything** — the map and the name-is-path rule are the locator. Instead:
 
 1. Open `sdk-map.md` and follow its controller table to the operations pages in scope; read every contract fact (signature, error accessors, pagination) by lookup.
-2. **Silence means the default.** The index's defaults table states what holds for every operation (throw-only, no pagination, the default server group, inputs as one request record); an operation's block states only what differs. A block silent on pagination has none — take the default and move on rather than opening the source to confirm it.
+2. **Silence means the default.** The index's defaults table states what holds for every operation (a throwing form and an `…AsResult` sibling, no sdk paging helper, the default server group, inputs as one request record); an operation's block states only what differs. A block silent on pagination has none — take the default and move on rather than opening the source to confirm it. The one exception: a block that lists a `cursor` parameter pages by that cursor even without a Pagination bullet — call again with the returned cursor until none comes back (see **dotnet-configuration-resilience**).
 3. The **HTTP verb/route and the endpoint's behavioural prose** live on the operation method itself — the XML `<remarks>` docs in the `Api/{Controller}.cs` file the page header names; what each input means is in the per-member docs on its request record. Read them there when wire-level detail or call-acceptance semantics matter; never reconstruct a route from memory.
 
 Keep lookups cheap — the rules that keep a session's context small:
@@ -116,11 +116,11 @@ Whether this API's **request** models carry fields you must never log — card o
 
 Responses are often safer — many APIs return masked variants of what requests carry raw — but that too is a model-shape fact: check the response model's file before assuming.
 
-## Response metadata — status and headers are not on the return value
+## Response metadata — status and headers are on the `…AsResult` sibling
 
-On a success the SDK returns only the deserialized body: the HTTP status and headers of a successful call are **not on the return value**, and unless the map's error-handling model notes no-throw `{Operation}Result` siblings for this SDK, there is no non-throwing variant to get them from. On an error, what is reachable depends on the operation's error case — its map row: a Case B `RawError` carries `StatusCode`; a typed Case A body may or may not (see `dotnet-error-handling`).
+The method named after an operation returns only the deserialized body: the HTTP status and headers of a successful call are **not on its return value**. Every operation also has a no-throw `{Operation}AsResult` sibling returning `ApiResult<TResponse, TError>` — `Pageable<ApiResult<{Page}, TError>, {Item}>` for a paged operation — which carries `StatusCode` and `Headers` on a success as well as on an error; the operation's map block spells it on its **Result** line. Read a paged sibling with `.AsPages()`: enumerating its items directly stops at a failed page without surfacing the error. On an error from the throwing form, what is reachable depends on the operation's error case — its map row: a Case B `RawError` carries `StatusCode`; a typed Case A body may or may not (see `dotnet-error-handling`).
 
-The status and headers of a successful call (`Retry-After`, rate-limit budgets, a request-id echo) are reachable only through **hooks** — `SdkHook.OnResponse` on `options.Hooks`, or per call on `requestOptions.Hooks`, running once per attempt; see *Hooks* in `dotnet-configuration-resilience`.
+To see the status and headers of every attempt (`Retry-After`, rate-limit budgets, a request-id echo), or of a call made through the throwing form, use **hooks** — `SdkHook.OnResponse` on `options.Hooks`, or per call on `requestOptions.Hooks`, running once per attempt; see *Hooks* in `dotnet-configuration-resilience`.
 
 ## The `dotnet-*` skill names are not unique across plugins
 

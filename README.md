@@ -113,7 +113,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-aurora`](plugins/amazon-aurora/) | Amazon Aurora | .NET, TS, Python |
 | [`amazon-aurora-dsql`](plugins/amazon-aurora-dsql/) | Amazon Aurora Dsql | .NET, TS, Python |
 | [`amazon-b2b-data-interchange`](plugins/amazon-b2b-data-interchange/) | Amazon B2b Data Interchange | TS |
-| [`amazon-billing-and-cost-management`](plugins/amazon-billing-and-cost-management/) | Amazon Billing And Cost Management | .NET, TS, Python |
+| [`amazon-billing-and-cost-management`](plugins/amazon-billing-and-cost-management/) | Amazon Billing And Cost Management | TS |
 | [`amazon-certificate-manager`](plugins/amazon-certificate-manager/) | Amazon Certificate Manager | .NET, TS, Python |
 | [`amazon-clean-rooms`](plugins/amazon-clean-rooms/) | Amazon Clean Rooms | .NET, TS, Python |
 | [`amazon-cloud-map`](plugins/amazon-cloud-map/) | Amazon Cloud Map | TS |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->383<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,206<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->381<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,184<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

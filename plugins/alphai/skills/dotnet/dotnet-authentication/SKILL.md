@@ -1,17 +1,17 @@
 ---
 name: "dotnet-authentication"
-description: "Load before wiring credentials into the Alphaai .NET SDK client in C#, or when a call throws AuthSchemeException or comes back 401/403. Covers a Bearer token: the credential each scheme takes, the AlphaaiClientOptions property it goes on, the environment variable that fills it when unset, and a startup check that fails fast on a missing secret."
+description: "Load before wiring credentials into the Alphai .NET SDK client in C#, or when a call throws AuthSchemeException or comes back 401/403. Covers a Bearer token: the credential each scheme takes, the AlphaiClientOptions property it goes on, the environment variable that fills it when unset, and a startup check that fails fast on a missing secret."
 ---
 
-# Authenticating the Alphaai .NET SDK client
+# Authenticating the Alphai .NET SDK client
 
-This API authenticates with a Bearer token. Each scheme is a **nullable credentials property** on `AlphaaiClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
+This API authenticates with a Bearer token. Each scheme is a **nullable credentials property** on `AlphaiClientOptions`; set the ones below, then construct the client (see `dotnet-client-initialization`).
 
-| Scheme | Property on `AlphaaiClientOptions` | Credential |
+| Scheme | Property on `AlphaiClientOptions` | Credential |
 | --- | --- | --- |
 | Bearer token | `ApiKey` | `string?` |
 
-**That table, the provider delegate beside each static credential and the environment variables below are the entire authentication surface of this SDK.** `Alphaai.Core.Authentication` also holds scheme classes this API does not use, so read what is configurable off the properties above rather than off that folder.
+**That table, the provider delegate beside each static credential and the environment variables below are the entire authentication surface of this SDK.** `Alphai.Core.Authentication` also holds scheme classes this API does not use, so read what is configurable off the properties above rather than off that folder.
 
 ## Bearer token
 
@@ -30,7 +30,7 @@ Sends `Authorization: Bearer ACCESS_TOKEN`.
 
 ## Credential providers
 
-Every static credential above has a companion **provider** property on `AlphaaiClientOptions`: a delegate the SDK asks on every request, for a secret that rotates while the process runs. Set it instead of the credential — a provider wins over both the credential property and its environment variable.
+Every static credential above has a companion **provider** property on `AlphaiClientOptions`: a delegate the SDK asks on every request, for a secret that rotates while the process runs. Set it instead of the credential — a provider wins over both the credential property and its environment variable.
 
 | Credential | Provider | Delegate |
 | --- | --- | --- |
@@ -44,34 +44,30 @@ options.ApiKeyProvider = async ct => await vault.ReadAsync("api-token", ct);
 - A provider that returns `null` means the credential is unavailable for that call: the call fails with `AuthSchemeException` naming the scheme, even on an operation that accepts anonymous callers. Under **OR**, the next configured alternative is tried first.
 - A provider that throws fails the call with `AuthSchemeException` wrapping the exception; an `OperationCanceledException` for the call's own token passes through unwrapped.
 
-## Operations that need no credentials
-
-Some operations on this API are public: they send no credential, whatever you set on `AlphaaiClientOptions`. You still construct the same client — there is no separate unauthenticated client — and the credentials you configured are simply not applied to those calls.
-
 ## Environment variables
 
 A credentials property left `null` is read from an environment variable when the client is constructed — the SDK name in upper snake case, the property name in upper snake case, and for a multi-member credential the member:
 
-| Property on `AlphaaiClientOptions` | Environment variables |
+| Property on `AlphaiClientOptions` | Environment variables |
 | --- | --- |
-| `ApiKey` | `ALPHAAI_API_KEY` |
+| `ApiKey` | `ALPHAI_API_KEY` |
 
 - A value set in code always wins over the environment.
 - A variable that is unset, empty or whitespace counts as not configured.
 - Variables are read once, when the client is constructed. Changing them afterwards has no effect on an existing client.
 
-Binding `AlphaaiClientOptions` from `IConfiguration` keeps both paths: a property the binding leaves `null` still falls back to its variable. The README's **Credentials from environment variables** section shows the binding.
+Binding `AlphaiClientOptions` from `IConfiguration` keeps both paths: a property the binding leaves `null` still falls back to its variable. The README's **Credentials from environment variables** section shows the binding.
 
 ## ⚠ Missing credentials must stop the app from starting
 
-⚠ **Configure nothing and the first call that needs the credential throws.** A credentials property on `AlphaaiClientOptions` that nothing fills — code, a provider or an environment variable — fails the call with `AuthSchemeException` before anything is sent, naming the scheme. That is a request-time failure for a deployment fault: catch it at startup instead.
+⚠ **Configure nothing and the first call that needs the credential throws.** A credentials property on `AlphaiClientOptions` that nothing fills — code, a provider or an environment variable — fails the call with `AuthSchemeException` before anything is sent, naming the scheme. That is a request-time failure for a deployment fault: catch it at startup instead.
 
 **Validate at startup and refuse to boot.** Bind the credentials into your own options type and make the host check it before the app serves anything:
 
 ```csharp
 builder.Services
-    .AddOptions<AlphaaiClientSettings>()
-    .Bind(builder.Configuration.GetSection("AlphaaiClient"))
+    .AddOptions<AlphaiClientSettings>()
+    .Bind(builder.Configuration.GetSection("Alphai"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -81,7 +77,7 @@ builder.Services
 ```csharp
 if (string.IsNullOrWhiteSpace(settings.ApiKey))
     throw new InvalidOperationException(
-        "AlphaaiClient:ApiKey is not configured. Set it via environment variable, " +
+        "Alphai:ApiKey is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
@@ -91,18 +87,18 @@ if (string.IsNullOrWhiteSpace(settings.ApiKey))
 
 Three rules for the message it fails with:
 
-- **Name the missing config key or variable**, so the operator knows what to set — `"AlphaaiClient:ApiKey is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"Alphai:ApiKey is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 
 Check every value the schemes actually need. For this SDK that is:
 
-| Value to validate | Feeds `AlphaaiClientOptions` property | Or environment variable |
+| Value to validate | Feeds `AlphaiClientOptions` property | Or environment variable |
 | --- | --- | --- |
-| `ApiKey` | `ApiKey` | `ALPHAAI_API_KEY` |
+| `ApiKey` | `ApiKey` | `ALPHAI_API_KEY` |
 
 ## Notes
 
-- Set credentials **before** constructing the client, or inside the `AddAlphaaiClient(options => ...)` callback when registering via DI. `AlphaaiClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client. A provider is the one way to change a credential without a new client: the delegate you set before construction is asked on every request, so a rotated secret reaches the next call; assigning a different delegate afterwards has no effect (see **Credential providers**).
-- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddAlphaaiClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app — or leave the property unset and let the SDK read its environment variable (see **Environment variables**).
+- Set credentials **before** constructing the client, or inside the `AddAlphaiClient(options => ...)` callback when registering via DI. `AlphaiClientOptions` is read at construction; mutating it afterwards does not re-wire an existing client. A provider is the one way to change a credential without a new client: the delegate you set before construction is asked on every request, so a rotated secret reaches the next call; assigning a different delegate afterwards has no effect (see **Credential providers**).
+- Keep secrets out of source — load them from configuration (environment variables, a secret store, or any other `IConfiguration` source) instead of hardcoding, either inside the `AddAlphaiClient(options => ...)` callback for a host or via a `ConfigurationBuilder()...Build()` chain for a console app — or leave the property unset and let the SDK read its environment variable (see **Environment variables**).
 

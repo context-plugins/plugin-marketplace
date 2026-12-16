@@ -9,7 +9,7 @@
     {
       "name": "paypal",
       "source": "./plugins/paypal",
-      "description": "Process global payments, subscriptions, and payouts with PayPal."
+      "description": "Integrate and consume the APIMatic-generated PayPal Server SDK SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "alpaca",

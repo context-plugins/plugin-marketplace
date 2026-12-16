@@ -130,7 +130,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-codedeploy`](plugins/amazon-codedeploy/) | Amazon Codedeploy | .NET, TS, Python |
 | [`amazon-codeguru-profiler`](plugins/amazon-codeguru-profiler/) | Amazon Codeguru Profiler | .NET, TS, Python |
 | [`amazon-codepipeline`](plugins/amazon-codepipeline/) | Amazon Codepipeline | .NET, TS, Python |
-| [`amazon-cognito`](plugins/amazon-cognito/) | Amazon Cognito | .NET, TS, Python |
+| [`amazon-cognito`](plugins/amazon-cognito/) | Amazon Cognito | TS |
 | [`amazon-comprehend`](plugins/amazon-comprehend/) | Amazon Comprehend | TS |
 | [`amazon-compute-optimizer`](plugins/amazon-compute-optimizer/) | Amazon Compute Optimizer | TS |
 | [`amazon-config`](plugins/amazon-config/) | Amazon Config | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->381<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,184<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->379<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,162<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

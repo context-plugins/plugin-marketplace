@@ -766,6 +766,11 @@
       "name": "amazon-mediapackage",
       "source": "./plugins/amazon-mediapackage",
       "description": "Integrate and consume the APIMatic-generated Amazon Mediapackage SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-msk",
+      "source": "./plugins/amazon-msk",
+      "description": "Integrate and consume the APIMatic-generated Amazon Msk SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

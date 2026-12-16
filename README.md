@@ -191,7 +191,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-iot-greengrass`](plugins/amazon-iot-greengrass/) | Amazon Iot Greengrass | .NET, TS, Python |
 | [`amazon-iot-sitewise`](plugins/amazon-iot-sitewise/) | Amazon Iot Sitewise | .NET, TS, Python |
 | [`amazon-iot-twinmaker`](plugins/amazon-iot-twinmaker/) | Amazon Iot Twinmaker | .NET, TS, Python |
-| [`amazon-kendra`](plugins/amazon-kendra/) | Amazon Kendra | .NET, TS, Python |
+| [`amazon-kendra`](plugins/amazon-kendra/) | Amazon Kendra | TS |
 | [`amazon-keyspaces`](plugins/amazon-keyspaces/) | Amazon Keyspaces | .NET, TS, Python |
 | [`amazon-kinesis-firehose`](plugins/amazon-kinesis-firehose/) | Amazon Kinesis Firehose | .NET, TS, Python |
 | [`aws-api-gateway`](plugins/aws-api-gateway/) | Aws Api Gateway | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->373<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,096<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->371<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,074<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

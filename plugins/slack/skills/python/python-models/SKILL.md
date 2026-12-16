@@ -24,7 +24,7 @@ Python SDK; four of its settings change how you write code:
 | Config | What it means for you |
 |---|---|
 | `frozen=True` | Instances are immutable — assigning to a field raises. Use `model_copy(update={...})` to derive a changed copy. |
-| `extra="allow"` | **Unknown fields are preserved, not dropped** — see below. |
+| `extra="allow"` | **Unknown fields are preserved, not dropped**, unless the model's schema types or closes them — see below. |
 | `validate_by_name` + `validate_by_alias` | Input is accepted under **either** the Python name or the wire alias. |
 | `serialize_by_alias` | Output uses the **wire alias** by default. |
 
@@ -92,13 +92,17 @@ that model's companion alone (`{Model}Dict`), so a dict literal nests all the wa
 ```
 
 The companion is a **closed** TypedDict, so a misspelled key is a type-checker error at the call site
-rather than a runtime surprise. Three caveats:
+rather than a runtime surprise. One exception: the companion of a model with typed additional
+properties declares `extra_items`, so pyright accepts an extra key whose value has that type. Three
+caveats:
 
 - the companion is a typing construct only — it performs no runtime validation until the SDK validates
   the whole body;
 - it cannot express `UNSET`, so a dict simply omits what it does not set;
 - **the closed check only helps if a type checker actually runs.** At runtime a misspelled key is
-  accepted and sent as an extra field (see *Unknown fields are preserved* below).
+  accepted and sent as an extra field by a model that keeps any extra, and refused by a closed model.
+  A model with typed extras checks it as an extra: it is sent if its value fits the type and refused
+  otherwise (see *Additional properties* below).
 
 ## Enums are open
 
@@ -133,6 +137,9 @@ match response.{enum_field}:                   # handle the open arm explicitly
 
 An `if/elif` chain over members with no final `else` silently does nothing for an unknown value.
 
+This enum surface (the `Enum` subclass and its `{Enum}OrStr`/`{Enum}OrInt` alias) is the same in every
+APIMatic Python SDK; take it from here and do not open `{root_package}/core/` to confirm it.
+
 **Stringifying differs by enum kind.** On a `(str, Enum)`, `str(member)` and f-string interpolation
 give the **wire value** (`"{wire_value}"`), not `"{Enum}.{MEMBER}"`, so logging and comparison against
 raw strings both behave. On an `(int, Enum)`, `str(member)` raises
@@ -143,34 +150,56 @@ into a log line or an f-string. Use `member.value` (or `int(member)`) instead.
 
 Where a field can be one of several types, APIMatic generates a **type alias** under
 `{root_package}/models/unions/` — re-exported from `{root_package}.models`. There is no union class,
-no factory method and nothing to unwrap: the alias *is* a PEP 604 union of the arms, and you pass a
-variant directly.
+no factory method and nothing to unwrap: the alias *is* a union of the arms, and you pass a variant
+directly. Every alias carries `Unknown` (exported from `{root_package}`) as its last arm, the arm that
+holds a value this SDK version was not generated with.
 
 ```python
-# anyOf — a plain alias, named after its arms
-{Variant1}Or{Variant2}: TypeAlias = {Variant1} | {Variant2}
+# anyOf — a plain alias, named after its arms; the first arm that accepts the value wins
+{Variant1}Or{Variant2}: TypeAlias = Annotated[{Variant1} | {Variant2} | Unknown, Field(union_mode="left_to_right")]
 {Variant1}Or{Variant2}Dict: TypeAlias = {Variant1}Dict | {Variant2}Dict
 
 # oneOf with a discriminator — the same union, tagged by the wire key
 {Union}: TypeAlias = Annotated[
-    Annotated[{Variant1}, Tag("{value1}")] | Annotated[{Variant2}, Tag("{value2}")],
+    Annotated[{Variant1}, Tag("{value1}")] | Annotated[{Variant2}, Tag("{value2}")] | Unknown,
     WireDiscriminator("{tag}"),
 ]
 {Union}Dict: TypeAlias = {Variant1}Dict | {Variant2}Dict
 ```
 
-**Construct** by building the variant you mean; **read back** with `isinstance` (or `match`):
+**Construct** by building the variant you mean; **read back** with `match` (or `isinstance`), and
+handle `Unknown`:
 
 ```python
+from typing_extensions import assert_never
+
+from {root_package} import Unknown
+
 body = {RequestType}({union_field}={Variant1}(...))
 
-if isinstance(response.{union_field}, {Variant1}):
-    ...
-elif isinstance(response.{union_field}, {Variant2}):
-    ...
+match response.{union_field}:
+    case {Variant1}():
+        ...
+    case {Variant2}():
+        ...
+    case Unknown(root=value):
+        ...  # a variant the API added later, or a shape no arm fits: the JSON as it arrived
+    case _:
+        assert_never(response.{union_field})
 ```
 
-Four things the alias does not show:
+Six things the alias does not show:
+
+- **`Unknown` is a received value, never one you build.** A call does not fail on a variant the SDK
+  does not know: it arrives as `Unknown`, its JSON in `.root`. Where the union names the variant in a
+  field, only a tag it does not list is `Unknown` — a missing tag, or a listed tag whose fields do not
+  fit its model, is still an error. An `Unknown` you received can be sent back as it is, but
+  `Unknown(...)` raises `TypeError`; to spell an expected value in a test, use
+  `Unknown.model_validate(...)`. Never `null`: a nullable field is `{Union} | None`.
+- **A plain alias takes the first arm that fits, in the order listed.** Where two arms' shapes overlap,
+  the earlier one wins and the later one's extra keys are kept as additional properties, so check the
+  variant you got rather than assuming the most specific one. A dict you pass must fit a known arm:
+  the `…Dict` companion lists only those, so the type checker refuses one that does not.
 
 - **The tag belongs to the union, not to the variant.** Build the variant you mean and pass it; the
   union writes the tag on the way out. One model can be an arm of several unions that tag it
@@ -303,21 +332,44 @@ crosses your boundary, do one of two things:
 
 Never pass a raw member straight through to something that will encode it.
 
-## Unknown fields are preserved
+## Additional properties
 
-`extra="allow"` keeps unknown fields — at every nesting level, readable via `model_extra`, and
-**re-emitted under the key they arrived with**:
+What a model does with a key its schema does not declare follows the schema, and the model's class
+says which — read it before relying on either behaviour:
+
+| The class | An extra key |
+|---|---|
+| subclasses `SdkBaseModel`, declares no `__pydantic_extra__` | kept, with any value, at every nesting level, and **re-emitted under the key it arrived with** |
+| subclasses `SdkTypedExtrasModel`, declares `__pydantic_extra__: dict[str, T]` | must be a `T`; one wrong value, or a `null` the type does not allow, refuses the whole object |
+| sets `model_config = ConfigDict(extra="forbid")` | refused |
+
+A class on `SdkBaseModel` that declares `__pydantic_extra__: dict[str, Any]` behaves as the first row.
+
+Every model reads its extras the same way, typed by the model — `T` where it declares one, `Any`
+otherwise:
 
 ```python
-extra = response.model_extra or {}
-new_field = extra.get("{some_new_field}")
+for key, value in response.additional_properties.items():  # a read-only mapping
+    ...
+new_field = response["{some_new_field}"]  # one extra; KeyError when absent
+response.additional_properties.get("{some_new_field}")  # None when absent
 ```
 
-This makes it safe to read an object, change one member and send it back without silently discarding
-server-side state you never modelled. The symmetry also means an unknown key *you* supply is sent
-rather than rejected — convenient for a field newer than the SDK, and a silent no-op when you
-misspell a real one. If a value you set is not taking effect, check it against the sheet's member list
-before suspecting the API.
+Set extras when you build the model, through `model_validate` with the extra keys beside the declared
+ones. A keyword argument works at run time too, but pyright reports any extra keyword as an unknown
+parameter, and mypy with the pydantic plugin accepts it without checking its value. An extra cannot
+be assigned as an attribute afterwards: the model is frozen. A model on `SdkTypedExtrasModel` also
+raises `TypeError` on a write into `model_extra` or a `model_copy(update=...)` that adds a key; on
+any other model that mapping stays writable in place, but unchecked. Build a new model from the old
+one's values instead. A wrong value is refused when the model is built, by
+pydantic's `ValidationError`, which names the key; a response with one raises `ResponseDecodeError`,
+with that `ValidationError` as its `__cause__`.
+
+On a model that keeps any extra, it is safe to read an object, change one member and send it back
+without silently discarding server-side state you never modelled. The symmetry also means an unknown
+key *you* supply is sent rather than rejected — convenient for a field newer than the SDK, and a
+silent no-op when you misspell a real one. If a value you set is not taking effect, check it against
+the sheet's member list before suspecting the API. A closed model refuses the misspelling instead.
 
 ## Dates and numbers
 

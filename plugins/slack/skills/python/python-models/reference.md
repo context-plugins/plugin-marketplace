@@ -96,12 +96,18 @@ intentional — the same concept, two schemas. Never assume the response shape f
 ## Unknown fields
 
 ```python
-response.model_extra            # dict of preserved unknown keys, or None
+response.additional_properties  # read-only mapping of the extras, typed by the model
+response["key"]                 # one extra; KeyError when absent
 response.model_fields_set       # which declared fields were explicitly set
 ```
 
 Unknown keys are also reachable by attribute access **unless** the name collides with the model API
-(`json`, `copy`, `dict`, `schema`, …). Prefer `model_extra["key"]` — it never collides.
+(`json`, `copy`, `dict`, `schema`, …). Prefer the subscript — it never collides, and it is typed.
+`model_extra` is pydantic's own view of the same keys, typed `Any`.
+
+A companion `…Dict` whose model types its extras declares them with PEP 728 `extra_items`: pyright
+checks an extra key in a dict literal against it, while mypy refuses every extra key there, so under
+mypy build the model with `model_validate` and pass that instead.
 
 ## Type-checking notes
 

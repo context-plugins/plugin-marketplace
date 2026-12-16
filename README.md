@@ -168,7 +168,7 @@ The **Languages** column is the set of SDK languages that plugin ships skills fo
 | [`amazon-fault-injection-simulator`](plugins/amazon-fault-injection-simulator/) | Amazon Fault Injection Simulator | .NET, TS, Python |
 | [`amazon-firewall-manager`](plugins/amazon-firewall-manager/) | Amazon Firewall Manager | .NET, TS, Python |
 | [`amazon-forecast`](plugins/amazon-forecast/) | Amazon Forecast | TS |
-| [`amazon-fraud-detector`](plugins/amazon-fraud-detector/) | Amazon Fraud Detector | .NET, TS, Python |
+| [`amazon-fraud-detector`](plugins/amazon-fraud-detector/) | Amazon Fraud Detector | TS |
 | [`amazon-freertos`](plugins/amazon-freertos/) | Amazon Freertos | .NET, TS, Python |
 | [`amazon-gamelift`](plugins/amazon-gamelift/) | Amazon Gamelift | .NET, TS, Python |
 | [`amazon-global-accelerator`](plugins/amazon-global-accelerator/) | Amazon Global Accelerator | .NET, TS, Python |
@@ -240,7 +240,7 @@ Each supported language ships the same eight:
 The `getting-started` skill is the entry point: it directs the agent to clone and grep the real SDK
 source, so every fact is grounded in the actual contract rather than model knowledge.
 
-Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->387<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,250<!-- END:SKILL_COUNT --> skills**. See
+Across the marketplace that's **<!-- BEGIN:LANGUAGE_PACK_COUNT -->385<!-- END:LANGUAGE_PACK_COUNT --> language packs and <!-- BEGIN:SKILL_COUNT -->4,228<!-- END:SKILL_COUNT --> skills**. See
 [`plugins/paypal/README.md`](plugins/paypal/README.md) for a worked example.
 
 ## Repository structure

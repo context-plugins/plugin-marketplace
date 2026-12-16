@@ -64,7 +64,7 @@ Binding `AmazonFirewallManagerClientOptions` from `IConfiguration` keeps both pa
 ```csharp
 builder.Services
     .AddOptions<AmazonFirewallManagerClientSettings>()
-    .Bind(builder.Configuration.GetSection("AmazonFirewallManagerClient"))
+    .Bind(builder.Configuration.GetSection("AmazonFirewallManager"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -74,7 +74,7 @@ builder.Services
 ```csharp
 if (string.IsNullOrWhiteSpace(settings.Sigv4))
     throw new InvalidOperationException(
-        "AmazonFirewallManagerClient:Sigv4 is not configured. Set it via environment variable, " +
+        "AmazonFirewallManager:Sigv4 is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
@@ -84,7 +84,7 @@ if (string.IsNullOrWhiteSpace(settings.Sigv4))
 
 Three rules for the message it fails with:
 
-- **Name the missing config key or variable**, so the operator knows what to set — `"AmazonFirewallManagerClient:Sigv4 is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"AmazonFirewallManager:Sigv4 is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 

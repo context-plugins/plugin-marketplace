@@ -65,7 +65,7 @@
     {
       "name": "notion",
       "source": "./plugins/notion",
-      "description": "Create and query Notion pages, databases, blocks, comments, and users."
+      "description": "Integrate and consume the APIMatic-generated Notion API SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "0xarchive",

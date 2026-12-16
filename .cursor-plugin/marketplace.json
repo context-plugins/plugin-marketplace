@@ -60,7 +60,7 @@
     {
       "name": "frankfurter",
       "source": "./plugins/frankfurter",
-      "description": "Track current and historical foreign exchange rates published by the European Central Bank."
+      "description": "Integrate and consume the APIMatic-generated Frankfurter API SDK — bundled skills for C#/.NET, Python, TypeScript."
     },
     {
       "name": "notion",

@@ -60,7 +60,7 @@ Binding `BrowserUseClientOptions` from `IConfiguration` keeps both paths: a prop
 ```csharp
 builder.Services
     .AddOptions<BrowserUseClientSettings>()
-    .Bind(builder.Configuration.GetSection("BrowserUseClient"))
+    .Bind(builder.Configuration.GetSection("BrowserUse"))
     .ValidateDataAnnotations()      // [Required] on each credential property
     .ValidateOnStart();             // throws during startup, not on first request
 ```
@@ -70,7 +70,7 @@ builder.Services
 ```csharp
 if (string.IsNullOrWhiteSpace(settings.ApiKeyHeader))
     throw new InvalidOperationException(
-        "BrowserUseClient:ApiKeyHeader is not configured. Set it via environment variable, " +
+        "BrowserUse:ApiKeyHeader is not configured. Set it via environment variable, " +
         "user-secrets, or your secret store before starting the app.");
 ```
 
@@ -80,7 +80,7 @@ if (string.IsNullOrWhiteSpace(settings.ApiKeyHeader))
 
 Three rules for the message it fails with:
 
-- **Name the missing config key or variable**, so the operator knows what to set — `"BrowserUseClient:ApiKeyHeader is not configured"`, not `"authentication failed"`.
+- **Name the missing config key or variable**, so the operator knows what to set — `"BrowserUse:ApiKeyHeader is not configured"`, not `"authentication failed"`.
 - **Never echo the value**, present or absent — no length, no prefix, no masked form. A "configured: AC1234…" line is a secret in a log.
 - **Do not fall back to a default, a placeholder, or an unauthenticated client.** Booting degraded hides the fault and pushes it to the first caller.
 

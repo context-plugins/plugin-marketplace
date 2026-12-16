@@ -761,6 +761,11 @@
       "name": "amazon-medialive",
       "source": "./plugins/amazon-medialive",
       "description": "Integrate and consume the APIMatic-generated Amazon Medialive SDK — bundled skills for C#/.NET, Python, TypeScript."
+    },
+    {
+      "name": "amazon-mediapackage",
+      "source": "./plugins/amazon-mediapackage",
+      "description": "Integrate and consume the APIMatic-generated Amazon Mediapackage SDK — bundled skills for C#/.NET, Python, TypeScript."
     }
   ]
 }

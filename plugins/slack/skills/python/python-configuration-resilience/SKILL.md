@@ -124,8 +124,9 @@ A call is repeated only when **all** of these hold:
   multipart file read from an open stream cannot;
 - retries remain.
 
-A `401` is never in the default set; it invalidates the cached credential for the next call instead
-(`python-authentication`). Whatever you add to `status_codes_to_retry` is retried, so leave out
+A `401` is never in the default set. One to a token the SDK issued is re-sent once with a fresh
+token, with no wait and without spending a retry; one to a Basic, bearer or API-key credential is
+returned as it is (`python-authentication`). Whatever you add to `status_codes_to_retry` is retried, so leave out
 statuses that cannot succeed a second time. When the last attempt fails, you see what a single attempt
 would give you: the `ApiError`, the raw response's `Failure`, or `SdkConnectionError` with the HTTP
 library's exception on `__cause__`.
@@ -231,6 +232,32 @@ To limit a whole call, retries included, async code wraps it in `asyncio.wait_fo
 `python-error-handling` shows. Sync code has no whole-call limit through this SDK. A file or
 event-stream call returns at the head, so put the limit around the consuming code too.
 
+## Pagination
+
+An operation whose map block carries a **Paging** bullet returns a `Paginator` that fetches every page
+for you (`python-calling-endpoints`, *Iterating a paginator*). Every other operation returns one
+response, and the SDK never fetches a second page. To page one of those, loop yourself, reading the
+argument and response field names off its map block and its response model. If it takes a `page` or
+`offset` param, advance it each call and stop when a page returns fewer items than you asked for. If
+it takes a `cursor` param, pass the cursor each response returns and stop when a response returns
+none, or when the cursor did not change. Either way, carry a page cap: "fewer than `limit`" and "no
+next cursor" are both provider-supplied stop conditions, and neither is a bound.
+
+```python
+cursor = None
+for _ in range(MAX_PAGES):
+    page = client.{group}.{operation}(cursor=cursor)
+    for item in page.{items}:
+        process(item)
+    if not page.{next_cursor} or page.{next_cursor} == cursor:
+        break  # the provider's end signal, or a cursor that did not advance
+    cursor = page.{next_cursor}
+else:
+    raise RuntimeError(f"stopped after {MAX_PAGES} pages")
+```
+
+When you hit the cap, surface it or log it; never return a partial set that reads like a complete one.
+
 ## Proxies and TLS
 
 The default transport takes these directly, and you pass it in yourself to set them:
@@ -275,7 +302,7 @@ logging.getLogger("{root_package}").setLevel(logging.INFO)  # INFO: the lines; D
 | Level | What is written |
 |---|---|
 | `INFO` | `HTTP GET https://api.example.com/items?page=2` as each attempt is sent, and `HTTP GET … -> 200 (12 ms)` when its head arrives |
-| `WARNING` | the response line for any status outside 2xx, and `HTTP GET … retrying in 1.0 s (attempt 1/3): 503 Service Unavailable` before each retry |
+| `WARNING` | the response line for any status outside 2xx, and `HTTP GET … retrying in 1.0 s (attempt 1/3): 503 Service Unavailable` before each retry, and `HTTP GET … re-authenticating after 401 Unauthorized` before the one 401 re-send |
 | `ERROR` | `HTTP GET … failed after 6210 ms: ConnectError` when a call ends in an exception, with the exception attached |
 | `DEBUG` | the request headers, the request body and the response headers — each only when its flag below is on |
 

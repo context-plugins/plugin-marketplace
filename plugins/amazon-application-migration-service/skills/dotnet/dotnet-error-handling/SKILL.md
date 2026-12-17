@@ -208,12 +208,14 @@ HTML or plain text), so prefer `ReadAsString()` unless you know it's JSON.
 
 ## Result-style alternative — `ApiResult<TResponse, TError>` (no throwing)
 
-An operation may have a **sibling method** named `{Operation}Result` (next to the throwing `{Operation}`),
+Every operation has a **sibling method** named `{Operation}AsResult` (next to the throwing `{Operation}`),
 returning `Task<ApiResult<TResponse, {TError}>>`; it **does not throw** on a non-success status — the error
 is carried in the returned value instead. (`{TError}` is the same two-case shape as above: a typed
 `{Operation}Error`, or `RawError`.) `ApiResult<TResponse, TError>` is a public `readonly struct` under
-`{RootNamespace}.Core.Models`. If the controller has no `{Operation}Result`, use the throwing method with
-`try/catch`.
+`{RootNamespace}.Core.Models`. A paged operation's sibling returns
+`Pageable<ApiResult<{PageResponse}, TError>, {Item}>` instead (see **dotnet-configuration-resilience**).
+Read it with `.AsPages()`: enumerating its items directly stops at a failed page without surfacing the
+error.
 
 Unlike the throwing path, `ApiResult` exposes the HTTP **`StatusCode`** and **`Headers`** on *both* success
 and failure — so this is the variant to use when you need a 2xx's status code, rate-limit headers, or
@@ -226,9 +228,9 @@ using {RootNamespace}.Core.Models;        // ApiResult<TResponse, TError>
 using {RootNamespace}.Core.ErrorResponse; // RawError
 using {RootNamespace}.Errors;             // {Operation}Error (Case A only)
 
-// No try/catch — the *Result variant returns the outcome instead of throwing.
+// No try/catch — the AsResult sibling returns the outcome instead of throwing.
 ApiResult<{ReturnType}, {Operation}Error> result =
-    await client.{ApiGroup}.{Operation}Result(request, cancellationToken: ct);
+    await client.{ApiGroup}.{Operation}AsResult(request, cancellationToken: ct);
 
 if (result.TryGetResponse(out var response))        // success
 {

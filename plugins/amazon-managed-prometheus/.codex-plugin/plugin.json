@@ -1,0 +1,10 @@
+{
+  "name": "amazon-managed-prometheus",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Managed Prometheus SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Managed Prometheus",
+    "developerName": "APIMatic"
+  }
+}

@@ -232,6 +232,32 @@ To limit a whole call, retries included, async code wraps it in `asyncio.wait_fo
 `python-error-handling` shows. Sync code has no whole-call limit through this SDK. A file or
 event-stream call returns at the head, so put the limit around the consuming code too.
 
+## Pagination
+
+An operation whose map block carries a **Paging** bullet returns a `Paginator` that fetches every page
+for you (`python-calling-endpoints`, *Iterating a paginator*). Every other operation returns one
+response, and the SDK never fetches a second page. To page one of those, loop yourself, reading the
+argument and response field names off its map block and its response model. If it takes a `page` or
+`offset` param, advance it each call and stop when a page returns fewer items than you asked for. If
+it takes a `cursor` param, pass the cursor each response returns and stop when a response returns
+none, or when the cursor did not change. Either way, carry a page cap: "fewer than `limit`" and "no
+next cursor" are both provider-supplied stop conditions, and neither is a bound.
+
+```python
+cursor = None
+for _ in range(MAX_PAGES):
+    page = client.{group}.{operation}(cursor=cursor)
+    for item in page.{items}:
+        process(item)
+    if not page.{next_cursor} or page.{next_cursor} == cursor:
+        break  # the provider's end signal, or a cursor that did not advance
+    cursor = page.{next_cursor}
+else:
+    raise RuntimeError(f"stopped after {MAX_PAGES} pages")
+```
+
+When you hit the cap, surface it or log it; never return a partial set that reads like a complete one.
+
 ## Proxies and TLS
 
 The default transport takes these directly, and you pass it in yourself to set them:

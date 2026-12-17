@@ -425,12 +425,13 @@ If there is no such convention and the return type genuinely cannot change, thro
 silently. ⚠⚠ **A `LogWarning` at the cap followed by `return results;` is the defect.** Log it as well,
 never instead.
 
-**No-throw variant.** Where it exists, a sibling `{Operation}Result` returns
+**No-throw variant.** A paged operation's `{Operation}AsResult` sibling returns
 `Pageable<ApiResult<{PageResponse}, TError>, {Item}>` — the same streaming, but its **`.AsPages(ct)`** hands
-you an `ApiResult` per page that you inspect instead of it throwing:
+you an `ApiResult` per page that you inspect instead of it throwing. Always go through `.AsPages(ct)`
+here: enumerating the sibling's items directly stops at a failed page without surfacing the error.
 
 ```csharp
-await foreach (var result in client.{ApiGroup}.{Operation}Result(request, cancellationToken: ct).AsPages(ct))
+await foreach (var result in client.{ApiGroup}.{Operation}AsResult(request, cancellationToken: ct).AsPages(ct))
 {
     if (result.TryGetResponse(out var pageResponse))   // the page (items + any cursor/link metadata)
     {
@@ -446,7 +447,9 @@ await foreach (var result in client.{ApiGroup}.{Operation}Result(request, cancel
 > Not every list endpoint is paginated. An operation with no pagination metadata is a plain list call
 > (returns a list or a wrapper — see **dotnet-calling-endpoints**); to page one of those, drive its own
 > `page`/`perPage` query params yourself, stop when a page returns fewer than `perPage` items, and carry
-> the same page cap (see *Never leave a page loop unbounded* above).
+> the same page cap (see *Never leave a page loop unbounded* above). If it takes a `cursor` param
+> instead, pass the cursor each response returns and stop when a response returns none, under the same
+> page cap.
 
 ## Streaming (Server-Sent Events)
 
@@ -592,8 +595,9 @@ The facts that decide how you use them:
 - **They run once per attempt, outside its timeout window.** `OnRequest` fires after auth is applied — so
   it sees what actually goes out — and `OnResponse` sees every attempt's raw response; "the" observed
   value is therefore the last attempt's. A slow hook is not timed (see *Bounding a call*).
-- **This is the only supported place the success path exposes status and headers** (`Retry-After`,
-  rate-limit budgets, a request-id echo) — the operation's return value carries only the body. A
+- **This is where the throwing method's success path exposes status and headers** (`Retry-After`,
+  rate-limit budgets, a request-id echo) — its return value carries only the body, and the
+  `{Operation}AsResult` sibling returns them on its `ApiResult` (see **dotnet-error-handling**). A
   per-call hook can close over a local, which puts the observed value in scope in the same method's
   `catch`; a client-wide hook needs `AsyncLocal` or a scoped service to reach it.
 - **A hook is an observation seam, not a veto point.** An exception thrown from a hook is not retried — it

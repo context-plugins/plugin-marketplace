@@ -1,20 +1,17 @@
 ---
 name: dotnet-configuration-resilience
-description: Client configuration and resilience for an APIMatic-generated .NET SDK in C# — retries and backoff, timeouts and cancellation, base-URL/server selection, list pagination, SSE streaming, and request/response logging. Load before you register or tune the client — the option names alone do not reveal which calls retry, what a timeout actually bounds, or what you must still set yourself.
+description: Load before registering or tuning an APIMatic .NET SDK client in C# — retries and backoff, timeouts and cancellation, base-URL/server selection, list pagination, SSE streaming, request/response logging and hooks. Load it even when the option names look obvious; they don't show which calls retry or what a timeout bounds.
 ---
 
 # Configuration & resilience for an APIMatic .NET SDK
 
-> **One skill, every shape.** This file covers every configuration surface the 4.0.0 generator
-> emits. Which parts YOUR SDK exercises — which pagination strategy an operation gets, whether any
-> operation declares an idempotency-key parameter, which server variables exist — are facts of the
-> API definition, not of this skill: take them from the contract sheet or the map, and **apply
-> only the guidance that matches**.
+> **One skill, every shape.** This file covers every configuration surface the SDK can have. Which
+> ones YOUR SDK uses — the pagination strategy of each operation, any idempotency-key parameters, the
+> server variables — is in the contract sheet or the map: **apply only the guidance that matches**.
 
 Most types below live under `{RootNamespace}.Core.Configuration` and `{RootNamespace}.Servers`; the
 exception family (`SdkException` and its leaves — see **dotnet-error-handling**) sits under
 `.Core.Exceptions` and the per-call `RequestOptions` under `.Core`. Each section names its own namespace.
-All of them are generic across APIMatic .NET SDKs built by this generator.
 
 ## ServerOptions configuration for each Environment
 
@@ -56,132 +53,102 @@ client to change environment.
 
 ## Retries
 
-`RetryOptions` (built on Polly) is set on the options class via `options.Retry`. Defaults:
+`RetryOptions` (`{RootNamespace}.Core.Configuration`) is set on the options class via `options.Retry`; the
+per-attempt timeout is its own option, `options.Timeout`. Defaults:
 
 | Setting | Default |
 | --- | --- |
-| `StatusCodesToRetry` | `408, 429, 500, 502, 503, 504` |
-| `HttpMethodsToRetry` | `GET, HEAD, PUT, OPTIONS` (idempotent only — gates **every** retry trigger, see notes) |
-| `MaxRetries` | `3` |
-| `Delay` | `1s` |
-| `BackOffFactor` | `2` |
-| `UseExponentialBackoff` | `true` |
-| `MaxJitter` | `500ms` |
+| `Retry.StatusCodesToRetry` | `408, 425, 429, 500, 502, 503, 504` |
+| `Retry.IdempotentMethods` | `GET, HEAD, PUT, DELETE, OPTIONS` — gates every retry trigger except `408`, `425`, `429` and `503` (Notes) |
+| `Retry.MaxRetries` | `3` |
+| `Retry.Delay` | `1s` |
+| `Retry.BackoffFactor` | `2` (a `double`; `1` keeps the wait constant) |
+| `Retry.MaxJitter` | `500ms` |
 | `Timeout` | `100s` (**per attempt**) — **too long for any interactive path; set it explicitly** |
-| `OnRetry` | `null` |
 
-**Do the arithmetic on those defaults before you accept them.** `MaxRetries = 3` means up to 4 attempts, each
-bounded at `100s`, with `1s + 2s + 4s` of backoff between them. What that costs depends on the **verb**, because
-`HttpMethodsToRetry` gates *every* retry trigger — including the per-attempt timeout firing (see Notes):
+**Worst case on the defaults:** up to 4 attempts × `100s` + `1s + 2s + 4s` of backoff ≈ **407s** — on an
+idempotent method whether the provider hangs (a timed-out attempt is itself retried) or fails retryably, and on
+any method when it keeps answering `408`, `425`, `429` or `503` just under the timeout — and up to ≈
+**9.7 minutes** (`4 × 100s + 3 × 60s`) if every attempt returns a large `Retry-After`. An OAuth2 `401` re-send
+adds one more attempt (Notes), and every OAuth2 token request the call triggers adds its own bound on top: each
+is a call of its own under the client's `Timeout` and retries, and a call can trigger more than one (the first
+fetch, and another after a `401`). The request, a pooled connection and your caller are held open for that whole
+window, so choose every value in this table deliberately; `Timeout` has no safe default for a request-path call.
 
-| Provider behaviour | On a retryable verb (`GET`/`HEAD`/`PUT`/`OPTIONS`) | On any other verb |
-| --- | --- | --- |
-| **Hangs** (no response at all) | up to **4 × 100s + 7s ≈ 407s** — the per-attempt timeout fires and the rejection **is** retried | ≤ **100s** — one attempt, then the call ends |
-| **Fails retryably** (a `503`, a connection reset) | up to **≈ 407s** — each attempt can burn nearly the full timeout | ≤ **100s** — one attempt at the provider's own latency; never resent |
-
-So the worst case on a `GET` is ≈**7 minutes** on the defaults — almost all of it per-attempt `Timeout`,
-not backoff — and up to ≈**9.7 minutes**
-(`4 × 100s + 3 × 60s`) against a provider that answers every attempt with a large `Retry-After`, since that
-header replaces the backoff and clamps at 60s (see Notes). Either way it is nowhere near the ≈100s the
-`Timeout` value suggests. The SDK's send path is fully async, so no thread is blocked — but the request, a
-pooled connection and the caller's browser are all held open for that whole window. Treat every default in
-this table as a value you have chosen only once you have written it down; `Timeout` in particular has no
-defensible default for a request-path call.
-
-Customize — always by `with` on `Default()`: every `RetryOptions` member is `required`, so a partial
-`new RetryOptions { MaxRetries = 5 }` does not compile:
+Customize with an object initializer — every member has a default, so set only what you change:
 
 ```csharp
 using {RootNamespace}.Core.Configuration;
 
-options.Retry = RetryOptions.Default() with
-{
-    MaxRetries = 5,
-    Timeout = TimeSpan.FromSeconds(30),
-    OnRetry = attempt => Console.WriteLine(
-        $"retry #{attempt.AttemptNumber} after {attempt.Delay}")
-};
+options.Timeout = TimeSpan.FromSeconds(30);                                          // per attempt
+options.Retry = new RetryOptions { MaxRetries = 5, Delay = TimeSpan.FromSeconds(2) };
 ```
 
 Notes:
-- The *n*th retry waits `Delay * BackOffFactor^(n-1) + random(0, MaxJitter)` — so the 1st retry waits
-  `Delay` (1s), the 2nd `Delay * BackOffFactor` (2s), and so on. Set `UseExponentialBackoff = false` for a
-  constant `Delay` between attempts.
-- **`HttpMethodsToRetry` gates every trigger, not just the status one.** `ShouldHandle` reads
-  `method is in HttpMethodsToRetry && (transport fault || status is in StatusCodesToRetry)` — the method check
-  is a top-level `&&` sitting above *both* arms. So with the defaults a `POST`/`PATCH`/`DELETE` is **never**
-  resent by the SDK: not on a `503`, not on a connection reset, not on a timeout. This is the control that
-  keeps a non-idempotent write from executing twice, and it is on by default. Adding a verb to
-  `HttpMethodsToRetry` removes that protection for **every** operation that uses the verb, not just the one
-  you had in mind — read *Making a write safe under retries* below before you do.
-- **Three things trigger a retry on an eligible verb**, and one of them is easy to miss:
-  `HttpRequestException` (connection reset, DNS failure, dropped socket); `TimeoutRejectedException` — the
-  SDK's **own per-attempt `Timeout` firing**; and a response whose status is in `StatusCodesToRetry`. Because
-  the per-attempt timeout is itself a retry trigger, a hung provider on a `GET` costs the *whole* budget
-  (4 × `Timeout` + backoff), not one `Timeout`. A `TaskCanceledException` — from your own
-  `CancellationToken`, or from `HttpClient.Timeout` — is **not** in the set and ends the call where it fires.
-- **You never catch `TimeoutRejectedException` or the raw `HttpRequestException`.** Polly classifies the
-  raw exceptions *inside* the pipeline, so retry behaviour is exactly as described above; what leaves the
-  pipeline is wrapped once, by cause. An exhausted per-attempt `Timeout` reaches your `catch` as
-  `SdkTimeoutException` — message `"GET https://host/path received no response within 100 s."`,
-  `Timeout` the window that elapsed, the Polly rejection as `InnerException`. A connection reset, DNS
-  failure or dropped socket reaches you as `SdkConnectionException` — `"{call} could not be sent: …"` with
-  the `HttpRequestException` as `InnerException`. Both derive from `SdkException`, so the call's `Method`
-  and `RequestUri` are on the exception. Your **own** cancellation is the one thing that is never wrapped:
-  it surfaces as the usual `OperationCanceledException` / `TaskCanceledException`, so the *type* now tells
-  the SDK's timeout and your cancellation apart — no inner-exception sniffing needed.
-- **`Retry-After` overrides the computed backoff.** If the failing response carries a `Retry-After` header
-  (delta-seconds or an HTTP date) that value is used as the delay instead of
-  `Delay × BackOffFactor^n + jitter`. Both paths are then clamped to a hard **60s** ceiling that is not
-  configurable — a provider asking for a 10-minute pause gets 60s, and a large `BackOffFactor` cannot push a
+- The *n*th retry waits `Delay × BackoffFactor^(n-1) + random(0, MaxJitter)` — so the 1st retry waits
+  `Delay` (1s), the 2nd `Delay × BackoffFactor` (2s), and so on. `BackoffFactor = 1` keeps a constant `Delay`
+  between attempts.
+- **Which failure retries on which method.** Only a status in `StatusCodesToRetry` is retried. `408`, `425`,
+  `429` and `503` are retried on **every** method, `POST` and `PATCH` included: with them the server says it
+  did not process the request. Every other listed status, a transport failure (`HttpRequestException`:
+  connection reset, DNS failure, dropped socket) and a timed-out attempt are retried only on a method in
+  `IdempotentMethods`, because the server may already have acted. So with the defaults a `POST`/`PATCH` is
+  never resent on a `500`, a connection reset or a timeout, and is resent on a `503`. Adding a method to
+  `IdempotentMethods` removes that protection for **every** operation using it — read *Making a write safe
+  under retries* below first.
+- **An OAuth2 `401` is re-sent once, on any method.** A call authenticated by an OAuth2 scheme (alone or in an
+  AND/OR group) that gets a `401` drops the cached token, fetches a new one and is re-sent once, without a
+  delay — whatever `IdempotentMethods`, `MaxRetries`, `RetryOptions.Disabled()` or a per-call `MaxRetries` of
+  0 say. It does not spend a retry, so one call sends at most `MaxRetries + 2` requests. A static credential's
+  `401` is never re-sent.
+- **Some requests are never sent twice:** one whose body cannot be replayed — a binary body, or a multipart
+  form with a binary part. No retry, no `401` re-send: its `401` reaches you, and the next call fetches a fresh
+  token. They still get the per-attempt `Timeout`. JSON, form-url-encoded, other multipart and empty-body
+  requests follow the method rule.
+- **Nothing else retries.** Your own `CancellationToken`, and an exception from a hook, a credential provider,
+  an OAuth2 token request or a `DelegatingHandler` (any type but `HttpRequestException`), end the call where
+  they fire.
+- **What reaches your `catch`:** an exhausted per-attempt timeout as `SdkTimeoutException` (`Timeout` is the
+  window that elapsed), a connection reset, DNS failure or dropped socket as `SdkConnectionException`; the raw
+  exception is the `InnerException`, never what you catch. Your own cancellation surfaces unwrapped, as
+  `OperationCanceledException` / `TaskCanceledException`. See **dotnet-error-handling** for the family and
+  its messages.
+- **`Retry-After` overrides the computed backoff.** If the failing response carries a positive `Retry-After`
+  (delta-seconds or an HTTP date), that value is used as the delay instead of the computed backoff above.
+  Both paths are then clamped to a hard **60s** ceiling that is not
+  configurable — a provider asking for a 10-minute pause gets 60s, and a large `BackoffFactor` cannot push a
   single delay past a minute.
-- **Multipart is not blanket-excluded.** Retry eligibility is decided per request type *before* the
-  pipeline runs: a binary-body request with its payload **present** never retries (with the optional
-  payload absent it is an empty send and stays eligible); a multipart/form-data request retries
-  **unless it carries a binary part**; JSON, form-url-encoded and empty-body requests are eligible.
-  An ineligible request is **not** left unprotected — it runs on a *timeout-only* pipeline built
-  from the same `RetryOptions`, so it keeps the per-attempt `Timeout` and loses only the retry
-  strategy.
-- `Timeout` is **per attempt**, not total — to cap a whole call, use a `CancellationToken` (below). It is
-  nullable: set `Timeout = null` to disable the per-attempt timeout entirely.
-- `OnRetry`'s `RetryAttempt` also carries `Reason` — `RetryReason.Status(HttpStatusCode)` or
-  `RetryReason.Failure(Exception)` — log it to record *why* each retry fired.
-
-⚠▶▶ **A per-attempt timeout does not bound a REQUEST.** If one handler makes more than one SDK call —
-a loop over recipients or invoices, a fan-out, a send-then-schedule pair — the per-call timeouts **add up**, and
-they add up *faster* when each failure is caught so the work can continue: every swallowed timeout
-costs its full bound and the next call still runs. Two calls at 30s is a 60s request; three is 90s.
-Put one deadline on the whole handler and pass its token to every call inside it:
-
-```csharp
-using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-cts.CancelAfter(TimeSpan.FromSeconds(20));    // the REQUEST's budget, not one call's
-var deadline = cts.Token;
-// pass `deadline` — not `ct` — to every SDK call in this handler
-```
-
-**The check, and it is arithmetic, not judgement:** `calls in this handler × per-call timeout` must
-sit under the budget you are willing to make a caller wait. If it does not, the per-call timeout is
-not a bound on anything the caller can perceive. Count the calls in the loop, not the calls in the
-snippet — a handler that processes every record on file makes as many calls as there are
-records.
+- **A bad value fails at construction.** A negative `MaxRetries`, `Delay` or `MaxJitter`, a `BackoffFactor`
+  below 1, or a zero or negative `Timeout` or `StreamReadTimeout` throws `ArgumentOutOfRangeException` naming
+  the option when the client is constructed. `Timeout.InfiniteTimeSpan` disables the per-attempt timeout; to
+  cap a whole call, use a `CancellationToken` (*Bounding a call* below).
+- **Per call:** `new RequestOptions { MaxRetries = 0, Timeout = TimeSpan.FromSeconds(5) }`
+  (`{RootNamespace}.Core`), passed as the `requestOptions` argument, replaces either value for that one call —
+  on a paginated operation, for every page. An OAuth2 token request the call triggers keeps the client's values.
+- **Observing retries:** there is no retry callback. Each retry is logged as a `Warning` before its wait, event
+  1006 (`HttpRetrying`), with `Method`, `Url`, `Delay`, `Retry`, `MaxRetries` and `Reason` (the status, or
+  `SdkConnectionException`/`SdkTimeoutException` with the exception attached) as structured values; the OAuth2
+  `401` re-send logs its own event 1008. Hooks run once per attempt, so `OnResponse` sees each response that
+  led to a retry.
 
 ### Making a write safe under retries
 
-**Start from what the defaults already give you.** `HttpMethodsToRetry` gates every trigger (see Notes), so
-out of the box the SDK never resends a `POST`, `PATCH` or `DELETE` — on any trigger. Two gaps remain:
+**Start from what the defaults already give you:** the SDK does not resend a `POST` or `PATCH` on a `500`, a
+transport failure or a timeout (see Notes). Four gaps remain:
 
-- **`PUT` *is* in the default list.** HTTP calls `PUT` idempotent; your provider's `PUT` may still carry a
+- **`408`, `425`, `429` and `503` are resent on every method.** The SDK takes the status at its word: a
+  provider or a proxy that answers one of them after acting has the write twice.
+- **An OAuth2 `401` is re-sent on every method.** That write reaches the provider twice. A `401` usually means
+  the provider did nothing, but a guard or a test that counts sends sees two.
+- **`PUT` and `DELETE` *are* in the default list.** Your provider's `PUT` or `DELETE` may still carry a
   per-call side effect — an audit row, an outbound webhook, a metered charge — that a resend duplicates.
-- **"The SDK did not resend it" is not "the write did not happen."** A transport failure on a `POST` leaves
-  the outcome *unknown*: the bytes may have reached the provider before the socket died. That is a
-  reconciliation problem, and no retry setting solves it.
+- **"The SDK did not resend it" is not "the write did not happen."** A transport failure on a write leaves
+  the outcome *unknown*: the bytes may have reached the provider before the socket died. No retry setting
+  solves that — see *A write whose outcome is unknown*.
 
-**Retries can be turned off.** `RetryOptions.Disabled()` is `Default() with { MaxRetries = 0 }`, and the
-factory skips the retry strategy outright when `MaxRetries <= 0` rather than handing `0` to Polly — so there
-is no `MaxRetryAttempts >= 1` validation error and no `MaxRetries = 1` floor. `Disabled()` keeps the
-per-attempt `Timeout`; only the retries go. The pipeline is built once in the client constructor, so this is a
-per-**client** choice, not a per-call one.
+**Retries can be turned off per client or per call.** `RetryOptions.Disabled()` is
+`new RetryOptions { MaxRetries = 0 }`, and `new RequestOptions { MaxRetries = 0 }` does the same for one call.
+Both keep the per-attempt `Timeout` and the OAuth2 `401` re-send.
 
 **Decide which requirement you are meeting before you pick a remedy — they are not interchangeable:**
 
@@ -189,91 +156,59 @@ per-**client** choice, not a per-call one.
   anything counts sends — a side effect the provider records per call, an audit trail, a test asserting
   exactly one upstream write — these do not satisfy it, and nothing about the code will look wrong.
 - *"At most one write may reach the provider"* → option 4. It is the only one that holds the count at one
-  **regardless of configuration**. Two others hold it at one *today*, each with its own way of quietly
-  stopping: the default `HttpMethodsToRetry` holds until someone widens the list, and option 3 holds until
-  someone re-enables retries on that client. Neither failure announces itself.
+  **regardless of configuration**. Option 3 holds it at one *today* for transient failures, and stops quietly
+  when someone re-enables retries on that client or drops the per-call `MaxRetries`; it never stops the
+  OAuth2 `401` re-send. The method list holds nothing at one: the four statuses above are resent on any
+  method.
 
 The four, **weakest guarantee first** — so do not read the numbering as a recommendation order:
 
 1. **Make the write idempotent at the provider** — a client-supplied unique reference or idempotency key,
    where the API offers one. Makes a resend *harmless* rather than rarer; the send count stays above one.
 
-   Look at **every member of the operation's `{Operation}Request` record**, not just its body model. The
-   generator can put a provider's idempotency key in any of three places, and only one of them is the body:
+   Check **every member of the operation's `{Operation}Request` record**, not just its body model — ask the
+   contract sheet for the full record. The key can be a **header member** (a `string?` the method sends as
+   `new HeaderParam("...", request.X)`), a **form field** (a member passed to `new Param("...", request.X)`
+   in the form body — `required` on one operation and `string?` on the next, so match on the `Param`, not
+   on nullability), or a field of the **`Body` model**. Whether the provider actually rejects a duplicate
+   value is not visible in the SDK — such a field is typically just a nullable string; verify it against
+   live traffic before relying on it.
 
-   - a **header member** — a `string?` property on the record, which the method sends as
-     `new HeaderParam("...", request.X)`;
-   - a **form field** — a member the method routes into `FormUrlEncodedRequest.Create(new Param(...))`.
-     Do not search for a nullable type here: the same key can be declared **`required`** on one
-     operation and `string?` on the next. Match on the member reaching a
-     `new Param("...", request.X)` in the form body, not on its nullability;
-   - a field on the **body model** — the type of the record's `Body` member.
-
-   A body-model-only search finds nothing on the first two and concludes wrongly that the API offers no key.
-   Ask the contract sheet for the operation's full request record, not just its body shape.
-
-   Note that **whether the provider actually rejects a duplicate value is not visible in the record or the
-   model**. Such a field is typically just a nullable string, equally consistent with a uniqueness-enforced
-   key and with a free-text label. Verify against live traffic before relying on it; if it is not enforced,
-   this gives you nothing.
-
-   ⚠ **An `Idempotency-Key` header on the wire is usually not the provider's key.** The generator puts
-   one on **every** non-GET operation and on no GET. Its value is almost always `Guid.NewGuid()`, injected
-   by the generator: not a spec parameter, no doc comment, nothing the caller can reach. The exception is
-   an operation whose own spec declares `Idempotency-Key` as a parameter, where the generator defers to
-   the caller's value.
-
-   So the header's *presence* tells you nothing — only the **source of its value** does, and that is visible
-   in the method body, not the signature: `new HeaderParam("Idempotency-Key", request.X)` sends the
-   caller's key, `new HeaderParam("Idempotency-Key", Guid.NewGuid())` is injected. Three consequences, all
-   of which cut against the reading you would naturally take:
-
-   - **An injected key makes nothing safe unless your provider consumes that exact header name.** Most APIs
-     do not document `Idempotency-Key` as their mechanism, and on those it is inert.
-   - **The value is fresh per call.** `Guid.NewGuid()` is evaluated at the call site, before the resilience
-     pipeline runs — so it is stable across the SDK's *internal* retry attempts, and different on every
-     *caller-level* retry. The resend that a job re-running after a timeout produces is exactly the one it
-     cannot deduplicate.
-   - **It can sit alongside the real key, under a near-identical name.** One request can carry both the
-     injected `Idempotency-Key` *header* and a spec-declared `IdempotencyKey` *form field*; only the second
-     one means anything. Matching on the name alone picks the wrong one.
-
-   The trap is not that an injected key is useless; it is that it is *visible*. Seeing `Idempotency-Key` go
-   out on the wire, or in a log, reads as evidence that idempotency is handled. Treat it as absent until you
-   have confirmed both that the provider consumes that header name and that a record member feeds it — and note
-   the default `HttpMethodsToRetry` includes `PUT`, so a `PUT` is resent by the SDK itself under a header
-   that probably means nothing to the provider.
+   ⚠ **Every non-GET call sends an `Idempotency-Key` header.** Unless the method fills it from the record
+   (`new HeaderParam("Idempotency-Key", request.X)`), its value is `Guid.NewGuid()`: stable across the SDK's
+   own retries, new on every call you make — so it cannot deduplicate a caller-level retry — and inert
+   unless the provider documents that header. When it does, adding `HttpMethod.Post` to `IdempotentMethods`
+   lets the SDK resend a `POST` safely; that still leaves every caller-level retry unguarded. It can sit
+   beside a real `IdempotencyKey` form field under a near-identical name; only the record member counts
+   across calls. Seeing the header on the wire or in a log is not evidence that idempotency is handled:
+   treat it as absent until the provider documents that header name.
 2. **Reconcile after a failure** — on a transport failure on a write, re-read provider state to establish
    what actually happened instead of assuming nothing did. (Same reflex as an unreadable write response —
    see `dotnet-error-handling`.) Detects a duplicate; does not prevent one. How: see *A write whose outcome
    is unknown* below.
-3. **A separate client for writes**, built with `Retry = RetryOptions.Disabled()`. Removes SDK-side resends
-   entirely while keeping the per-attempt `Timeout`. Worth doing when you have widened `HttpMethodsToRetry`
-   for the read path and need the write path held at one send regardless.
+3. **Retries off for the write** — `new RequestOptions { MaxRetries = 0 }` on the write call, or a separate
+   client for writes built with `Retry = RetryOptions.Disabled()`. Removes the transient resends while
+   keeping the per-attempt `Timeout`; the OAuth2 `401` re-send stays (Notes). Prefer the per-call form on
+   one write; a separate client is worth it when every write must be held at one send.
 4. **A `DelegatingHandler` that refuses a re-send it did not authorise** — the only option that holds the
    count at one no matter how the client is configured, because a blocked attempt never reaches the
    network. Reach for this whenever a
    duplicate would be externally visible or costly to undo, and combine it with option 2 to settle the
    outcome of the one send you allowed.
 
-   Two details decide whether it works, and both are easy to get wrong:
+   Two details decide whether it works:
 
-   - **Do not keep the "already sent" marker on the `HttpRequestMessage`.** A fresh request object is built
-     for each attempt, so a marker set via `HttpRequestOptionsKey` is gone by the retry and the guard never
-     fires — measured: 4 sends, i.e. no protection at all. Keep the count in state that outlives the
-     request, such as an `AsyncLocal` scope the caller opens around the write; retries run inside the
-     caller's async context, so the scope flows into the handler on every attempt (measured: 1 send).
-   - **Do not throw an `HttpRequestException` to refuse**, and do not let the refusal path time out — both
-     are retry triggers, so the refusal itself becomes retryable. Throw a private sentinel type that derives
-     from `Exception`; it propagates out unwrapped, and your integration boundary translates it.
+   - **Keep the "already sent" count in state that outlives the request** — e.g. an `AsyncLocal` scope the
+     caller opens around the write; retries run inside the caller's async context, so the scope reaches the
+     handler on every attempt. Each attempt builds a fresh `HttpRequestMessage`, so a marker set via
+     `HttpRequestOptionsKey` is gone by the retry and the guard never fires.
+   - **Refuse by throwing a private type derived from `Exception`**, not `HttpRequestException`, and don't
+     let the refusal time out — both are retry triggers. The private type propagates unwrapped; your
+     integration boundary translates it.
 
    Count the send *before* it goes out. A request that failed on the way out may still have been received,
-   so "this may already have taken effect" is the only safe reading — surface it as an **unknown outcome**
-   to be settled by re-reading provider state (option 2), not as a definite failure.
-
-`HttpMethodsToRetry` **is** the primary control here — it gates every trigger, and keeping non-idempotent
-verbs out of it is most of the job. The options above cover what it cannot: a `PUT` with side effects, a list
-you have widened, and the unknown outcome a transport failure leaves behind.
+   so surface it as an **unknown outcome** settled by re-reading provider state (option 2), not as a
+   definite failure.
 
 **All four bound the call YOU make to the provider. None of them is a reason to change the contract
 your own callers see.** Taking an idempotency key from your callers can be a deliberate API design;
@@ -334,43 +269,36 @@ limitation does not change that.
 ## Bounding a call — the three layers, and which one is a total
 
 There are three places a bound can live, and **two of the three are per-attempt**: the two knobs named
-"Timeout" are neither of them a call budget — though one comes closer than it looks (below):
+"Timeout" are neither of them a call budget:
 
 | Layer | Scope | Default | Bounds a whole call? |
 | --- | --- | --- | --- |
-| `options.Retry.Timeout` | one attempt | `100s` | **No** — and on a retryable verb its own expiry is retried |
-| `HttpClient.Timeout` | one attempt | `100s` | **No** — same; see below |
+| `options.Timeout` (or `RequestOptions.Timeout` for one call) | one attempt | `100s` | **No** — on an idempotent method its own expiry is retried |
+| `HttpClient.Timeout` | one attempt | `100s` on a client you construct; infinite under `Add{Api}Client` | **No** — same |
 | `CancellationToken` you pass to the call | the whole call | none | **Yes** — the only one |
 
-Both per-attempt timeouts stop when the response headers arrive; reading the body after that is bounded
-only by your `CancellationToken` (on an event stream, also by `StreamReadTimeout`, below).
+**An attempt's window runs until the whole response is received, body included.** A response that stalls
+part-way is a timed-out attempt. The exceptions are a binary download and an event stream: their window
+stops when the headers arrive, after which an event stream's wait for each event is bounded by
+`StreamReadTimeout` (below). Nothing the SDK sets bounds a download's body: the call's token is not tied to
+the returned stream, so pass a token to your own reads, or dispose the `BinaryContent`.
 
-**`HttpClient.Timeout` is applied per attempt here, which is not obvious.** It is enforced by a CTS created
-inside each `SendAsync`, and the retry pipeline sits *above* `SendAsync` — so every retry gets a fresh full
-`Timeout`.
+**What runs outside the window is not timed at all:** your credential providers and your hooks. A slow
+provider or hook is never reported as a timeout; only your `CancellationToken` bounds them. An OAuth2 token
+request is not one of them: it is a request of its own, under the client's `Timeout` and retries (Notes).
 
-**Two per-attempt timeouts, and on a retryable verb only one of them ends the call.**
-`options.Retry.Timeout` expiring raises `TimeoutRejectedException` *inside* the pipeline, which *is* in the retry set — on an eligible verb the
-attempt is retried and the cost multiplies (that is the ≈407s row above); only once the retries run out does
-the SDK convert it to the `SdkTimeoutException` you catch. `HttpClient.Timeout` expiring raises
-`TaskCanceledException` inside the pipeline, which is *not* in the set — so it ends the call the first time
-it fires, on any verb — and the SDK converts that too, into the **same** `SdkTimeoutException` (with
-`Timeout = HttpClient.Timeout`), so a caller cannot tell from the type which knob fired; `Timeout` says
-which. (On a non-retryable verb the distinction collapses: neither is retried and both end the call on
-the first fire.) That asymmetry makes `HttpClient.Timeout` the cheapest bound on the wait for the response
-headers: a `10s` value bounds that wait at ≈10s whatever the verb. What it does not bound is a provider that fails *retryably* just under the limit on every attempt — that still costs
-≈ `4 × 10s + 7s ≈ 47s`. It is also the only bound left standing if you set `options.Retry.Timeout = null`. A
-good backstop and the cheapest fix for a hang before the headers; still not a call budget. (An *infinite* `HttpClient.Timeout`
-never fires, and a `TaskCanceledException` under one is not the SDK's to explain — it passes through raw.)
+**Let `options.Timeout` be the one per-attempt bound.** Both per-attempt timeouts give every retry a fresh full
+window, both surface as `SdkTimeoutException` (whose `Timeout` says which fired), and both are retried on an
+idempotent method. A client you construct yourself keeps `HttpClient.Timeout` at `100s`, which races
+`options.Timeout` and cuts an attempt short whenever it is the shorter; set it to `Timeout.InfiniteTimeSpan`, as
+`Add{Api}Client` does for its own client.
 
-Set all three — they catch different failures. The per-attempt bounds cap one attempt's wait for the headers; the token
-caps the sum, which is the only thing your caller experiences:
+Set the per-attempt timeout and the token — they catch different failures. The per-attempt bound caps one
+attempt; the token caps the sum, which is the only thing your caller experiences:
 
 ```csharp
-using {RootNamespace}.Core.Configuration;
-
-options.Retry = RetryOptions.Default() with { Timeout = TimeSpan.FromSeconds(10) };  // per attempt
-// httpClient.Timeout = TimeSpan.FromSeconds(10);   // per attempt, backstop — see dotnet-client-initialization
+options.Timeout = TimeSpan.FromSeconds(10);              // per attempt
+// httpClient.Timeout = Timeout.InfiniteTimeSpan;        // a client you construct — see dotnet-client-initialization
 
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));  // the whole call — the mechanism;
 var response = await client.{ApiGroup}.{Operation}(request, cancellationToken: cts.Token);  // for WHERE it belongs, see below
@@ -393,11 +321,11 @@ async Task<T> Bounded<T>(Func<CancellationToken, Task<T>> call, CancellationToke
 
 Then every operation goes through `Bounded(...)`, and the budget is one value in one place.
 
-**The invariant to check:** your worst case — `attempts × per-attempt timeout + total backoff` — must sit
-below the deadline your own caller is working to. If it does not, the caller times out first and your retries
-are burning provider capacity for a response nobody is still waiting for. A `TaskCanceledException` from your
-own token is **not** retried and **not** wrapped (see Notes above), so the token cuts the call cleanly and
-surfaces as itself.
+**The check:** `calls in the handler × (attempts × per-attempt timeout + backoff + its token requests)` must sit below the
+deadline your own caller is working to — count loop iterations, not lines of code. A handler that makes
+several SDK calls (a loop over recipients or invoices, a fan-out, a send-then-schedule pair) adds up their
+bounds, and faster when each failure is caught so the work continues; pass one `Bounded` deadline token to
+every call in it. Cancelling that token is not retried, so it cuts the call cleanly.
 
 ## The clock — `TimeProvider`
 
@@ -405,29 +333,22 @@ Every place the SDK reads time goes through **one** option, `options.TimeProvide
 `System.TimeProvider`, default `TimeProvider.System`): the retry backoff and the `Retry-After` arithmetic,
 the per-attempt `Timeout`, the SSE idle window (`StreamReadTimeout`, below), OAuth2 token expiry, webhook
 replay tolerance (its own `WebhookOptions.TimeProvider`) and the elapsed-milliseconds figure in the response
-log line. There is no second clock inside the engine — a component that needs time is handed this one, and
-never falls back to `TimeProvider.System` on its own.
+log line.
 
 ```csharp
 options.TimeProvider = TimeProvider.System;          // the default; set it only to substitute a clock
 ```
 
-Under `services.Add{Api}Client(...)` the option is **seeded from the container before your `configure`
-callback runs**: a `TimeProvider` you registered — in any order relative to the SDK registration — is picked
-up, and a value you assign in `configure` wins over it. The SDK **never registers** a `TimeProvider` in your
-container, so it neither collides with yours nor leaves one behind. The precedence is: explicit option >
-container registration > `TimeProvider.System`. The same seeding applies to
-`Add{Api}WebhookSignatureVerifier` for webhooks.
+Under `services.Add{Api}Client(...)`, a `TimeProvider` registered in your container — in any order relative
+to the SDK registration — is used unless your `configure` callback sets one: explicit option > container
+registration > `TimeProvider.System`. The SDK **never registers** a `TimeProvider` itself. The same applies to
+`Add{Api}WebhookSignatureVerifier`.
 
-The practical consequence is for tests: one fake clock on `options.TimeProvider` drives retries, idle
-timeouts and token expiry together, with no real sleeps. Use a provider that **implements timers** —
-`FakeTimeProvider` from `Microsoft.Extensions.TimeProvider.Testing` — because the backoff and the idle
-window are timers on the provider; a `GetUtcNow`-only fake throws when the SDK asks for one. See
-**dotnet-testing** § *Fake the clock*.
+To fake it in tests, see **dotnet-testing** § *Fake the clock*.
 
 ## Pagination
 
-Operations the API marks as paginated return **`Pageable<{PageResponse}, {Item}>`**, and the shape catches
+Paginated operations return **`Pageable<{PageResponse}, {Item}>`**, and the shape catches
 people out: `Pageable<TPage, TItem>` implements `IAsyncEnumerable<`**`TItem`**`>`, so a plain `await foreach`
 walks **individual items**, not pages. The SDK fetches each page and advances the paging state for you —
 one of five strategies (offset, cursor, keyset, `Link`-header, or page-number), chosen per operation.
@@ -476,18 +397,6 @@ me when to stop" as the *only* stop condition and you have written an unbounded 
 returning a next-page link, a cursor that fails to advance, or a filter the provider quietly ignores will
 each spin until something else kills the request.
 
-What that failure looks like in production — the request does not return slowly, it **does not return at
-all**:
-
-```
-status=0  upstream=55909
-CLIENT_ERROR:TaskCanceledException:The request was canceled due to the configured
-HttpClient.Timeout of 75 seconds elapsing.
-```
-
-Tens of thousands of provider calls billed, the caller left holding a dead request, and no error the
-provider can be blamed for. The bug is entirely on the consuming side.
-
 **Every page loop needs at least one bound that does not depend on the provider's cooperation.** Pick the
 one that matches the use case; a page cap is the cheapest and is never wrong:
 
@@ -516,12 +425,13 @@ If there is no such convention and the return type genuinely cannot change, thro
 silently. ⚠⚠ **A `LogWarning` at the cap followed by `return results;` is the defect.** Log it as well,
 never instead.
 
-**No-throw variant.** Where generated, a sibling `{Operation}Result` returns
+**No-throw variant.** A paged operation's `{Operation}AsResult` sibling returns
 `Pageable<ApiResult<{PageResponse}, TError>, {Item}>` — the same streaming, but its **`.AsPages(ct)`** hands
-you an `ApiResult` per page that you inspect instead of it throwing:
+you an `ApiResult` per page that you inspect instead of it throwing. Always go through `.AsPages(ct)`
+here: enumerating the sibling's items directly stops at a failed page without surfacing the error.
 
 ```csharp
-await foreach (var result in client.{ApiGroup}.{Operation}Result(request, cancellationToken: ct).AsPages(ct))
+await foreach (var result in client.{ApiGroup}.{Operation}AsResult(request, cancellationToken: ct).AsPages(ct))
 {
     if (result.TryGetResponse(out var pageResponse))   // the page (items + any cursor/link metadata)
     {
@@ -536,15 +446,15 @@ await foreach (var result in client.{ApiGroup}.{Operation}Result(request, cancel
 
 > Not every list endpoint is paginated. An operation with no pagination metadata is a plain list call
 > (returns a list or a wrapper — see **dotnet-calling-endpoints**); to page one of those, drive its own
-> `page`/`perPage` query params yourself and stop when a page returns fewer than `perPage` items.
-> **A hand-driven loop needs the same bound as an auto-paginated one** — "fewer than `perPage`" and
-> "no next-page link" are both provider-supplied stop conditions, and neither is a bound. Carry a page
-> cap alongside it (see *Never leave a page loop unbounded* above).
+> `page`/`perPage` query params yourself, stop when a page returns fewer than `perPage` items, and carry
+> the same page cap (see *Never leave a page loop unbounded* above). If it takes a `cursor` param
+> instead, pass the cursor each response returns and stop when a response returns none, under the same
+> page cap.
 
 ## Streaming (Server-Sent Events)
 
-Operations the API marks as streaming (`text/event-stream`) are generated to **return
-`Task<IAsyncEnumerable<{Item}>>`** — `await` the call once to open the stream, then `await foreach` the
+A streaming (`text/event-stream`) operation **returns `Task<IAsyncEnumerable<{Item}>>`** — `await` the
+call once to open the stream, then `await foreach` the
 frames as the server emits them. `{Item}` is `string` for a plain-text stream, or a typed model for a JSON
 event stream.
 
@@ -573,28 +483,17 @@ catch (SdkConnectionException ex)               // the connection dropped mid-st
 }
 ```
 
-**Idle timeout.** A stalled stream is bounded by the **`StreamReadTimeout` client option** — the maximum
-wait **between frames**, a `TimeSpan?` on `{Api}ClientOptions` defaulting to **60 s**; set it to `null` to
-wait indefinitely. It bounds only the wait for the server between frames, never your own processing time
-inside the loop. When it elapses the SDK tears the stream down and the enumeration throws
-`SdkTimeoutException` with `Timeout` set to the window that elapsed — the same leaf that reports a
-per-attempt timeout on an ordinary call, so one `catch (SdkTimeoutException)` covers both. The window is
-measured on `options.TimeProvider` (see *The clock* above), so a fake clock drives it in tests.
+**Idle timeout.** `StreamReadTimeout` on `{Api}ClientOptions` (a `TimeSpan`, default **60 s**,
+`Timeout.InfiniteTimeSpan` to wait indefinitely) bounds the wait **between frames**, never your own processing
+inside the loop. When it
+elapses the SDK tears the stream down and the enumeration throws `SdkTimeoutException` with `Timeout` set to
+the window — the same leaf as a per-attempt timeout, so one `catch (SdkTimeoutException)` covers both.
 
-**Errors** (all under `{RootNamespace}.Core.Exceptions`, all `SdkException`s that name the call):
-- **Before the stream opens** — the opening `await` throws `ApiException<TError>`, with `TError` the same
-  two-case shape as any operation: a typed `{Operation}Error` (Case A) or `RawError` (Case B), per what the
-  operation declares (see **dotnet-error-handling**).
-- **While enumerating** — there is no SSE-specific exception type; the family's ordinary leaves apply:
-  - `SdkTimeoutException` — no frame arrived within `StreamReadTimeout`; carries `Timeout`.
-  - `ResponseDeserializationException` — a frame couldn't be parsed as `{Item}`; carries `TargetType` and
-    the underlying `JsonException` (or `FormatException` for a parsed scalar) as `InnerException`. The raw
-    frame text is **not** on the exception or in its message. A plain-`string` stream cannot raise it.
-  - `SdkConnectionException` — the connection dropped mid-stream (`"{call} could not read the response
-    body: …"`, the `IOException` / `HttpRequestException` as `InnerException`).
-- Retries do **not** apply once the stream is open; cancel via the `CancellationToken`
-  (`stream.WithCancellation(ct)`) to stop early — your cancellation surfaces as `OperationCanceledException`,
-  never wrapped.
+**Errors:** the opening `await` throws `ApiException<TError>` — Case A or B, as for any operation (see
+**dotnet-error-handling**). While enumerating there is no SSE-specific type; the three leaves in the sample
+apply. The raw frame text is **not** on `ResponseDeserializationException` or in its message, and a
+plain-`string` stream cannot raise it. Retries do **not** apply once the stream is open; cancel with
+`stream.WithCancellation(ct)` to stop early.
 
 ## Logging
 
@@ -606,7 +505,7 @@ and one of the three cases is almost certainly your production path:
 | how the client is built | `LoggerFactory` null means |
 | --- | --- |
 | `services.Add{Api}Client(...)` | the extension fills it from the container's `ILoggerFactory` — **logging is already on**, at your host's minimum level, and the request line goes to your normal log sinks |
-| `new {Api}Client(httpClient, options)` by hand | `NullLoggerFactory` — nothing is written, *unless* `{APICLIENTTYPENAME}_LOG` is set (see below) |
+| `new {Api}Client(httpClient, options)` by hand | `NullLoggerFactory` — nothing is written, *unless* `{API}_LOG` is set (see below) |
 | you assign it yourself | your factory is used and the environment variable is ignored outright |
 
 The first row is the one that surprises people: in any ASP.NET Core or generic-host app the SDK is logging
@@ -628,15 +527,15 @@ options.Logging = new LoggingOptions
 };
 ```
 
-What it emits, and at which level — every row is additionally gated by `_logger.IsEnabled(level)`, so a
-factory whose minimum level is `Warning` emits no request line at all; the SDK's switches are a *second*
-gate, not the only one:
+What it emits, and at which level — each row is also filtered by your `ILoggerFactory`'s minimum level, so a
+`Warning` minimum emits no request line at all:
 
 | Event | Level | On by default |
 | --- | --- | --- |
 | request line — `HTTP {Method} {Url}` | `Information` | yes |
 | response line — `… → {Status} ({ms} ms)` | `Information` on success, `Warning` on failure | yes |
-| retry notice — delay, attempt *n*/*max*, and the reason | `Warning` | yes |
+| retry notice — delay, `retry {Retry}/{MaxRetries}`, and the reason (event 1006) | `Warning` | yes |
+| re-authentication notice — `re-authenticating after 401 Unauthorized` (event 1008, only with an OAuth2 scheme) | `Warning` | yes |
 | terminal failure, with the exception | `Error` | yes |
 | request / response headers | `Debug` | no — `LogRequestHeaders` / `LogResponseHeaders` |
 | request body | `Trace` | no — `LogRequestBody` |
@@ -659,27 +558,22 @@ not. On any endpoint that carries card data, bank details, personal data or a cr
 switching this on writes that data to your logs. Leave it off in production; turn it on for one endpoint at
 a time behind a flag you can prove is off.
 
-⚠▶▶ **An environment variable turns all of this on without a code change.** When
-`options.Logging.LoggerFactory` is *still* `null` at construction — which in practice means a client you
-constructed yourself, since `Add{Api}Client` always fills it (it calls `AddHttpClient()`, which registers an
-`ILoggerFactory`) — the SDK reads
-`{APICLIENTTYPENAME}_LOG`, the client type name upper-cased plus `_LOG`. It accepts `info`, `debug` or
-`trace`, and writes to **stderr** through a built-in console logger. `debug` additionally forces request *and* response headers on; **`trace` additionally forces
-`LogRequestBody` on**, i.e. unredacted JSON bodies to stderr on a host you may not control. Assigning
-`LoggerFactory` yourself disables the variable outright — which is the reason to set it explicitly in
-production even when you point it at `NullLoggerFactory.Instance`.
+⚠ **An environment variable turns all of this on without a code change.** When
+`options.Logging.LoggerFactory` is *still* `null` at construction — in practice a client you constructed
+yourself, since `Add{Api}Client` always fills it — the SDK reads `{API}_LOG`, the SDK name in upper snake
+case plus `_LOG`. It accepts `info`, `debug` or `trace`, and writes to **stderr** through a
+built-in console logger. `debug` also forces request *and* response headers on; **`trace` also forces
+`LogRequestBody` on** — unredacted JSON bodies to stderr on a host you may not control. Assigning
+`LoggerFactory` yourself — even `NullLoggerFactory.Instance` — disables the variable, so set it explicitly in
+production.
 
-**Per-call override.** Every generated operation takes a `RequestOptions? requestOptions = null` argument
-with two properties: `LogLevel?` — the logging override this section covers — and `Hooks`, the per-call
-hook list (see *Hooks* below). Passing `new RequestOptions { LogLevel = LogLevel.Debug }` **sets** the
-verbosity for that one call without touching the client's configuration — useful for tracing one failing
-endpoint. Two things about it are easy to get wrong:
-
-- It **replaces** the per-switch defaults in *both* directions, rather than only raising them. `Trace` turns
-  the body and headers on even when `LogRequestBody` is `false`; a value *above* `Information` — `Warning`,
-  say — switches the request line and the success response line **off** for that call.
-- It cannot lift a level your `ILoggerFactory` has filtered out. `_logger.IsEnabled(level)` is still ANDed in
-  front, so a per-call `Trace` against a factory whose minimum is `Information` logs nothing extra.
+**Per-call override.** `new RequestOptions { LogLevel = LogLevel.Debug }`, passed as the `requestOptions`
+argument every operation takes (see **dotnet-calling-endpoints**), **sets** the verbosity for that one call
+without touching the client's configuration. It replaces the per-switch defaults in *both* directions: `Trace`
+turns the body and headers on even when `LogRequestBody` is `false`, and a level above `Information` —
+`Warning`, say — turns the request line and the success response line **off** for that call. It cannot get
+past your `ILoggerFactory`'s minimum level: a per-call `Trace` against an `Information` minimum logs nothing
+extra.
 
 ### Hooks — the SDK's own request/response seam
 
@@ -698,18 +592,18 @@ options.Hooks =
 
 The facts that decide how you use them:
 
-- **They run inside the retry pipeline, once per attempt.** `OnRequest` fires after auth is applied — so
+- **They run once per attempt, outside its timeout window.** `OnRequest` fires after auth is applied — so
   it sees what actually goes out — and `OnResponse` sees every attempt's raw response; "the" observed
-  value is therefore the last attempt's.
-- **This is the only supported place the success path exposes status and headers** (`Retry-After`,
-  rate-limit budgets, a request-id echo) — the operation's return value carries only the body. A
+  value is therefore the last attempt's. A slow hook is not timed (see *Bounding a call*).
+- **This is where the throwing method's success path exposes status and headers** (`Retry-After`,
+  rate-limit budgets, a request-id echo) — its return value carries only the body, and the
+  `{Operation}AsResult` sibling returns them on its `ApiResult` (see **dotnet-error-handling**). A
   per-call hook can close over a local, which puts the observed value in scope in the same method's
   `catch`; a client-wide hook needs `AsyncLocal` or a scoped service to reach it.
-- **A hook is an observation seam, not a veto point.** An exception thrown from a hook is not retried
-  (the transport arm retries only `HttpRequestException` and the timeout rejection) — it just fails the
-  call, and a throwing `OnResponse` fails a call that succeeded on the wire. To refuse a re-send, use
-  the write-guard `DelegatingHandler` under *Make the write idempotent* — a blocked attempt must never
-  reach the network, which no observation hook can guarantee.
+- **A hook is an observation seam, not a veto point.** An exception thrown from a hook is not retried — it
+  fails the call, and a throwing `OnResponse` fails a call that succeeded on the wire. To refuse a re-send,
+  use the write-guard `DelegatingHandler` (option 4 under *Making a write safe under retries*): a blocked
+  attempt never reaches the network, which no hook can guarantee.
 
 ### When you still want a `DelegatingHandler`
 
@@ -738,51 +632,30 @@ var httpClient = new HttpClient(new LoggingHandler { InnerHandler = new HttpClie
 var client = new {Api}Client(httpClient, options);
 ```
 
-With DI, the SDK's `Add{Api}Client` resolves the **default (unnamed)** `IHttpClientFactory` client, so attach
-the handler to that one — register it and configure the default client *before* (or alongside) the SDK
-registration:
-
-```csharp
-services.AddTransient<LoggingHandler>();
-services.AddHttpClient(Options.DefaultName).AddHttpMessageHandler<LoggingHandler>();
-services.Add{Api}Client(options => { /* ... */ });   // resolves CreateClient() → the default client
-```
-
-The handler then runs on every SDK call — but so does everything else you configure on the default client,
-for **every other unnamed `CreateClient()` consumer in the app**. If that blast radius is unwelcome, skip the
-extension and register the client over a **named** `HttpClient` instead
-(`services.AddHttpClient("my-api").AddHttpMessageHandler<LoggingHandler>()`, then construct
-`new {Api}Client(factory.CreateClient("my-api"), options)`), which keeps the handler, timeout and primary
-handler scoped to this SDK. See **dotnet-client-initialization**.
-
-The `OnRetry` callback above is also a convenient place to observe retry activity.
+Under `Add{Api}Client`, chain it on the `IHttpClientBuilder` the extension returns
+(`services.Add{Api}Client(...).AddHttpMessageHandler<LoggingHandler>()`, with the handler registered as
+transient). That builder is the SDK's own named client, so no other `HttpClient` in the app gets the
+handler; see **dotnet-client-initialization**.
 
 ### Verify on the wire (first run of any new integration)
 
 **Run the built-in logger on the first execution of any new call and inspect the output** — the default
 `Information` request line is enough, so this costs one `LoggerFactory` assignment. Path/template params are
-not type-checked against the route (internally the value is
-`object?`; it is normalised *through* JSON — which is why an enum contributes its wire value and not its C#
-member name — then substituted as the resulting scalar's plain text, URL-escaped, by a plain string
-replace), and on a **successful** response the
-SDK returns only the deserialized body — it never surfaces the request URL or status (see
-**dotnet-error-handling**). So a wrong verb, a leftover `{placeholder}`, or a mis-serialized path segment
-**compiles cleanly** and produces no in-band signal; the only symptom is a runtime `404`/`422`.
+not type-checked against the route (an enum contributes its wire value, not its C# member name), and a
+**successful** call returns only the deserialized body — never the request URL or status. So a wrong verb, a
+leftover `{placeholder}`, or a mis-serialized path segment **compiles cleanly** and shows only as a runtime
+`404`/`422`.
 
 Checklist for the first printed request:
 1. the **verb** matches the operation (a `404` on a path you believe exists often means the wrong method);
-2. the **path** is fully formed. The failure to watch for is silent and unobvious: a path parameter whose
-   value is null or empty collapses to **nothing**, leaving a doubled slash (`/orders//authorize`) — not a
-   leftover marker. (An unbound `{placeholder}` would survive, but the generator supplies every declared
-   path param, so that is only reachable through a hand-set `BaseUrl`; and it prints percent-encoded,
-   `%7Bid%7D`, not as `{id}`.)
+2. the **path** is fully formed — a null or empty path parameter collapses to **nothing**, leaving a
+   doubled slash (`/orders//authorize`), not a leftover marker. Only a `{placeholder}` in a hand-set
+   `BaseUrl` survives, and it prints percent-encoded (`%7Bid%7D`);
 3. each **path-param segment** is the value the API expects — for an enum that is the **wire value**
-   (frequently ALL-CAPS), not the C# member name; the generated constants carry it. Nothing normalises
-   casing and there is no public factory, so the only way an unexpected string reaches the URL is a value
-   the server itself sent and your code echoed back — check `IsKnownValue()` before reusing one as input;
-4. the query params you set actually appear in the query string — remembering that a value is masked
-   unless its key is on the known-safe list (`cursor`, `dates`, `datetime`, `limit`, `offset`, `page`,
-   `since`, `size`, `strings`), so for anything else you are checking that the key is present, not what it
-   carries.
+   (frequently ALL-CAPS), not the C# member name; check `IsKnownValue()` before echoing a server-sent value
+   back (see **dotnet-models**);
+4. the query params you set actually appear in the query string — a value is masked unless its key is on
+   the known-safe list (see *Logging*), so for any other key you are checking that it is present, not what
+   it carries.
 
 Drop the level back once verified.

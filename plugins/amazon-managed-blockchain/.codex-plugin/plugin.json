@@ -1,0 +1,10 @@
+{
+  "name": "amazon-managed-blockchain",
+  "version": "0.1.0",
+  "description": "Integrate and consume the APIMatic-generated Amazon Managed Blockchain SDK — bundled skills for C#/.NET, Python, TypeScript.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Amazon Managed Blockchain",
+    "developerName": "APIMatic"
+  }
+}

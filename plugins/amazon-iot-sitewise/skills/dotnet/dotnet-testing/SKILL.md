@@ -143,8 +143,8 @@ Assert.Equal(typeof({ReturnType}), ex.TargetType);
 
 ## Test the result-style (`ApiResult`) variant
 
-If the operation has a `{Operation}Result` sibling (see `dotnet-error-handling`), there is nothing to catch —
-assert on the returned `ApiResult<TResponse, TError>`; status and headers are on both outcomes:
+Every operation has an `{Operation}AsResult` sibling (see `dotnet-error-handling`). With it there is nothing to
+catch — assert on the returned `ApiResult<TResponse, TError>`; status and headers are on both outcomes:
 
 ```csharp
 using {RootNamespace}.Core.Models;        // ApiResult<TResponse, TError>
@@ -156,7 +156,7 @@ public async Task ResultVariantReportsFailureWithoutThrowing()
 {
     var client = ClientReturning(HttpStatusCode.UnprocessableEntity, """{ "errors": ["bad input"] }""");
 
-    var result = await client.{ApiGroup}.{Operation}Result(request, cancellationToken: default);
+    var result = await client.{ApiGroup}.{Operation}AsResult(request, cancellationToken: default);
 
     Assert.False(result.TryGetResponse(out _));
     Assert.True(result.TryGetError(out var error));   // 'error' is the same TError as the throwing path

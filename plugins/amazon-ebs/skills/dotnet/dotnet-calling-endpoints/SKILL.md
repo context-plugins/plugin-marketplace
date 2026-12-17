@@ -146,7 +146,7 @@ var response = await client.{ApiGroup}.{Operation}(
 > **Wrap the call in error handling — a non-2xx response *throws*, it is not signalled by the return value.**
 > The bare `await` above shows only the happy path; on an API error the call throws `ApiException<TError>`.
 > Before writing a real call, **load `dotnet-error-handling`** for how to wrap it — the `try/catch` shape and
-> which `TError` to catch per operation — or use the non-throwing `{Operation}Result` variant (below).
+> which `TError` to catch per operation — or use the non-throwing `{Operation}AsResult` sibling (below).
 
 **Each operation's return type varies** — the shape, and even the type's name, differ by operation. The
 contract sheet's response-envelope column names the return type and the inner fields to read (grounded from the SDK map/source); handle it accordingly. The cases you'll meet:
@@ -172,7 +172,7 @@ contract sheet's response-envelope column names the return type and the inner fi
   bounds the read, and a drop while you read throws a raw `IOException` from your read, not
   `SdkConnectionException`.
 
-A non-throwing **`{Operation}Result`** sibling may exist — see **dotnet-error-handling**.
+Every operation also has a non-throwing **`{Operation}AsResult`** sibling — see **dotnet-error-handling**.
 
 ## Cancellation
 
